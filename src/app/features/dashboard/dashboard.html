@@ -1,0 +1,361 @@
+<div class="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-hidden">
+  <!-- Decorative Grid & Ambient Blobs -->
+  <div class="absolute inset-0 pointer-events-none z-0">
+    <div class="absolute -top-40 right-0 w-[500px] h-[500px] rounded-full bg-indigo-600/5 blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-indigo-500/5 blur-3xl"></div>
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,#0f172a_1px,transparent_1px),linear-gradient(to_bottom,#0f172a_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-25"></div>
+  </div>
+
+  <!-- Top bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-900/60 bg-slate-950/70 backdrop-blur-md relative z-10">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-sky-400 text-white shadow-lg shadow-indigo-500/20" aria-hidden="true">
+          🏏
+        </span>
+        <span class="text-base font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">Auction Arena</span>
+      </div>
+
+      @if (user(); as u) {
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-3">
+            @if (u.photoURL) {
+              <img [src]="u.photoURL" alt="" referrerpolicy="no-referrer" class="h-8 w-8 rounded-full ring-2 ring-indigo-500/30" />
+            } @else {
+              <span class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-950 text-xs font-bold text-indigo-300 border border-indigo-500/30" aria-hidden="true">
+                {{ (u.displayName || u.email || '?').charAt(0).toUpperCase() }}
+              </span>
+            }
+            <div class="hidden leading-tight sm:block text-left">
+              <p class="text-sm font-semibold text-slate-200">{{ u.displayName || 'Manager' }}</p>
+              <p class="text-xs text-slate-500 font-mono">{{ u.email }}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="logout()"
+            class="rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800 px-4 py-2 text-xs font-bold text-slate-300 transition duration-200 active:scale-[.97]"
+          >
+            Sign out
+          </button>
+        </div>
+      }
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-4 py-10 relative z-10">
+    <!-- Page header + actions -->
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between border-b border-slate-900 pb-8">
+      <div>
+        <h1 class="text-3xl font-black tracking-tight text-white">Auction Rooms</h1>
+        <p class="mt-2 text-sm text-slate-400">Join or create a live multiplayer bidding arena. Max 5 members per room.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          (click)="openJoin()"
+          class="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/40 hover:bg-slate-900 hover:border-slate-700 px-5 py-3 text-sm font-bold text-slate-200 transition duration-200 active:scale-[.97]"
+        >
+          <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z" />
+          </svg>
+          Join with Code
+        </button>
+        <button
+          type="button"
+          (click)="openCreate()"
+          class="flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 hover:shadow-lg hover:shadow-indigo-600/20 px-5 py-3 text-sm font-bold text-white transition duration-200 active:scale-[.97]"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+          </svg>
+          Create Room
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== My Lobbies ===== -->
+    <section class="mt-10">
+      <h2 class="text-xs font-bold uppercase tracking-widest text-slate-500">My Joined Rooms</h2>
+
+      @if (!mySpacesLoaded()) {
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading your rooms">
+          @for (i of [1, 2, 3]; track i) {
+            <div class="rounded-2xl border border-slate-900 bg-slate-900/20 p-5">
+              <div class="h-4 w-2/3 animate-pulse rounded bg-slate-800"></div>
+              <div class="mt-3 h-3 w-1/3 animate-pulse rounded bg-slate-900"></div>
+              <div class="mt-6 h-3 w-full animate-pulse rounded bg-slate-900"></div>
+            </div>
+          }
+        </div>
+      } @else if (mySpaces().length === 0) {
+        <div class="mt-4 rounded-2xl border border-dashed border-slate-800 bg-slate-900/10 px-6 py-16 text-center">
+          <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-slate-500 border border-slate-800/80" aria-hidden="true">
+            🏏
+          </span>
+          <h3 class="mt-4 text-base font-bold text-white">No active rooms found</h3>
+          <p class="mx-auto mt-2 max-w-sm text-sm text-slate-400">
+            You are not in any auction rooms yet. Spin up a new one or join an existing lobby with a code.
+          </p>
+          <button type="button" (click)="openCreate()" class="mt-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 hover:shadow-lg hover:shadow-indigo-600/20 px-5 py-2.5 text-xs font-bold text-white transition">
+            Create a Room
+          </button>
+        </div>
+      } @else {
+        <ul role="list" appAutoAnimate class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          @for (space of mySpaces(); track space.id) {
+            <li
+              (click)="open(space)"
+              (keydown.enter)="open(space)"
+              tabindex="0"
+              role="button"
+              [attr.aria-label]="'Open ' + space.name"
+              [class]="isOwner(space) 
+                ? 'group relative cursor-pointer overflow-hidden rounded-2xl border border-amber-500/20 bg-slate-900/40 p-5 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-xl hover:shadow-amber-500/5 transition duration-300' 
+                : 'group relative cursor-pointer overflow-hidden rounded-2xl border border-slate-900 bg-slate-900/40 p-5 hover:-translate-y-1 hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/5 transition duration-300'"
+            >
+              <!-- Top Glow Bar -->
+              <div [class]="isOwner(space)
+                ? 'absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-500 to-yellow-400 opacity-80'
+                : 'absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-indigo-500 to-sky-400 opacity-0 transition group-hover:opacity-100'">
+              </div>
+
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-bold text-slate-100 text-lg group-hover:text-white transition flex items-center gap-1.5">
+                  @if (isOwner(space)) {
+                    <span class="text-amber-400" title="Host">👑</span>
+                  }
+                  {{ space.name }}
+                </h3>
+                
+                <!-- Member Count / Capacity Limit Indicator -->
+                <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold bg-slate-950 border border-slate-800 text-indigo-400">
+                  {{ space.members.length }}/5
+                </span>
+              </div>
+
+              <div class="mt-3.5 flex items-center gap-2 text-xs text-slate-400 font-semibold">
+                @if (space.visibility === 'public') {
+                  <span class="inline-flex items-center gap-1 rounded-full bg-emerald-950/60 px-2 py-0.5 border border-emerald-500/30 text-emerald-400">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Public
+                  </span>
+                } @else {
+                  <span class="inline-flex items-center gap-1 rounded-full bg-slate-950 px-2 py-0.5 border border-slate-800 text-slate-400">
+                    Private
+                  </span>
+                }
+                
+                @if (space.auctionStatus === 'LIVE') {
+                  <span class="inline-flex items-center gap-1 rounded-full bg-red-950/60 px-2 py-0.5 border border-red-500/30 text-red-400 font-bold">
+                    LIVE BIDDING
+                  </span>
+                }
+              </div>
+
+              <div class="mt-6 flex items-center justify-between border-t border-slate-900 pt-4">
+                <span class="text-xs text-slate-500 font-medium">By {{ space.createdByName }}</span>
+                <button
+                  type="button"
+                  (click)="copyCode(space, $event)"
+                  [attr.aria-label]="'Copy join code ' + space.joinCode"
+                  class="flex items-center gap-1.5 rounded-lg bg-slate-950 border border-slate-800 px-3 py-1.5 font-mono text-xs tracking-wider text-slate-400 transition hover:bg-slate-900 hover:text-slate-200"
+                >
+                  {{ space.joinCode }}
+                  @if (copiedId() === space.id) {
+                    <svg class="h-3.5 w-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                  } @else {
+                    <svg class="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
+                    </svg>
+                  }
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- ===== Discover ===== -->
+    <section class="mt-14">
+      <h2 class="text-xs font-bold uppercase tracking-widest text-slate-500">Discover Lobbies</h2>
+
+      @if (!publicLoaded()) {
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading public rooms">
+          @for (i of [1, 2, 3]; track i) {
+            <div class="rounded-2xl border border-slate-900 bg-slate-900/20 p-5">
+              <div class="h-4 w-2/3 animate-pulse rounded bg-slate-800"></div>
+              <div class="mt-3 h-3 w-1/2 animate-pulse rounded bg-slate-900"></div>
+              <div class="mt-6 h-8 w-full animate-pulse rounded-xl bg-slate-900"></div>
+            </div>
+          }
+        </div>
+      } @else if (discover().length === 0) {
+        <p class="mt-4 rounded-2xl border border-dashed border-slate-800 bg-slate-900/5 px-6 py-10 text-center text-sm text-slate-500">
+          No public rooms discovered. Create one above and set visibility to Public!
+        </p>
+      } @else {
+        <ul role="list" appAutoAnimate class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          @for (space of discover(); track space.id) {
+            <li class="rounded-2xl border border-slate-900 bg-slate-900/40 p-5 hover:border-slate-800 transition">
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-bold text-slate-100 text-lg">{{ space.name }}</h3>
+                <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold bg-slate-950 border border-slate-800 text-slate-400">
+                  {{ space.members.length }}/5
+                </span>
+              </div>
+              <p class="mt-2 text-xs text-slate-400 font-semibold">
+                By {{ space.createdByName }}
+              </p>
+              
+              <button
+                type="button"
+                (click)="joinPublic(space)"
+                [disabled]="joiningId() === space.id || space.members.length >= 5"
+                class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-800 hover:border-slate-700 bg-slate-900/50 px-4 py-2.5 text-xs font-bold text-slate-200 transition disabled:opacity-50"
+              >
+                @if (joiningId() === space.id) {
+                  <svg class="h-4 w-4 animate-spin text-slate-500" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" />
+                  </svg>
+                  Joining…
+                } @else if (space.members.length >= 5) {
+                  Room Full
+                } @else {
+                  Join Room
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </main>
+
+  <!-- ===== Create Modal ===== -->
+  @if (showCreate()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="create-title" (keydown.escape)="closeCreate()">
+      <div class="animate-fade-in absolute inset-0 bg-slate-950/80 backdrop-blur-sm" (click)="closeCreate()" aria-hidden="true"></div>
+      <div class="animate-pop-in relative w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl z-10 text-left">
+        <h2 id="create-title" class="text-xl font-black text-white">Create Auction Room</h2>
+        <p class="mt-1.5 text-xs text-slate-400">Host your own lobby and invite up to 4 other managers.</p>
+
+        <form (ngSubmit)="submitCreate()" class="mt-6">
+          <label for="space-name" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Room Name</label>
+          <input
+            #nameInput
+            id="space-name"
+            name="spaceName"
+            type="text"
+            maxlength="50"
+            autocomplete="off"
+            placeholder="e.g. Mega Auction 2026"
+            [ngModel]="newName()"
+            (ngModelChange)="newName.set($event)"
+            class="mt-2 w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          />
+
+          <span class="mt-5 block text-xs font-bold uppercase tracking-wider text-slate-400">Visibility</span>
+          <div class="mt-2.5 grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              (click)="newVisibility.set('public')"
+              [class]="newVisibility() === 'public' 
+                ? 'border-indigo-600 bg-indigo-600/10 text-indigo-400' 
+                : 'border-slate-800 bg-slate-950 text-slate-400 hover:bg-slate-900'"
+              class="flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-xs font-bold transition"
+            >
+              Public
+            </button>
+            <button
+              type="button"
+              (click)="newVisibility.set('private')"
+              [class]="newVisibility() === 'private' 
+                ? 'border-indigo-600 bg-indigo-600/10 text-indigo-400' 
+                : 'border-slate-800 bg-slate-950 text-slate-400 hover:bg-slate-900'"
+              class="flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-xs font-bold transition"
+            >
+              Private
+            </button>
+          </div>
+          <p class="mt-2 text-[11px] text-slate-500">
+            Public rooms are listed under Discover Lobbies. Private rooms require a direct join code.
+          </p>
+
+          @if (createError()) {
+            <p role="alert" class="mt-3 text-xs text-red-400 font-semibold">{{ createError() }}</p>
+          }
+
+          <div class="mt-8 flex justify-end gap-3 border-t border-slate-800/80 pt-5">
+            <button type="button" (click)="closeCreate()" [disabled]="creating()" class="rounded-xl border border-slate-800 bg-slate-950 hover:bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-400 transition">
+              Cancel
+            </button>
+            <button type="submit" [disabled]="creating()" class="flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 text-xs font-bold text-white transition disabled:opacity-60">
+              @if (creating()) {
+                <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" />
+                </svg>
+                Creating…
+              } @else {
+                Create Room
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- ===== Join Modal ===== -->
+  @if (showJoin()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="join-title" (keydown.escape)="closeJoin()">
+      <div class="animate-fade-in absolute inset-0 bg-slate-950/80 backdrop-blur-sm" (click)="closeJoin()" aria-hidden="true"></div>
+      <div class="animate-pop-in relative w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl z-10 text-left">
+        <h2 id="join-title" class="text-xl font-black text-white">Join Auction Room</h2>
+        <p class="mt-1.5 text-xs text-slate-400">Enter the 6-character room access code shared by the host.</p>
+
+        <form (ngSubmit)="submitJoin()" class="mt-6">
+          <label for="join-code" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Room Code</label>
+          <input
+            #codeInput
+            id="join-code"
+            name="joinCode"
+            type="text"
+            maxlength="6"
+            autocomplete="off"
+            placeholder="e.g. K7P2QX"
+            [ngModel]="joinInput()"
+            (ngModelChange)="joinInput.set($event.toUpperCase())"
+            class="mt-2 w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-3.5 text-center font-mono text-xl uppercase tracking-[0.3em] text-white placeholder:tracking-normal placeholder:text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          />
+
+          @if (joinError()) {
+            <p role="alert" class="mt-3 text-xs text-red-400 font-semibold">{{ joinError() }}</p>
+          }
+
+          <div class="mt-8 flex justify-end gap-3 border-t border-slate-800/80 pt-5">
+            <button type="button" (click)="closeJoin()" [disabled]="joining()" class="rounded-xl border border-slate-800 bg-slate-950 hover:bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-400 transition">
+              Cancel
+            </button>
+            <button type="submit" [disabled]="joining()" class="flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 text-xs font-bold text-white transition disabled:opacity-60">
+              @if (joining()) {
+                <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" />
+                </svg>
+                Joining…
+              } @else {
+                Join Room
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

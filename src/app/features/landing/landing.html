@@ -1,0 +1,236 @@
+<div class="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-hidden">
+  <!-- Decorative Grid & Glowing Ambient Blobs -->
+  <div class="absolute inset-0 pointer-events-none z-0">
+    <div class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-indigo-500/10 blur-3xl animate-pulse"></div>
+    <div class="absolute top-1/3 right-0 w-[500px] h-[500px] rounded-full bg-indigo-600/5 blur-3xl"></div>
+    <div class="absolute -bottom-20 left-1/3 w-96 h-96 rounded-full bg-indigo-500/10 blur-3xl"></div>
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,#0f172a_1px,transparent_1px),linear-gradient(to_bottom,#0f172a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-35"></div>
+  </div>
+
+  <!-- ===================== NAV ===================== -->
+  <header class="fixed inset-x-0 top-0 z-50 border-b border-slate-900/60 bg-slate-950/70 backdrop-blur-md">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-sky-400 text-white shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition duration-300" aria-hidden="true">
+          🏏
+        </span>
+        <span class="text-base font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">Auction Arena</span>
+      </a>
+
+      <div class="hidden items-center gap-8 text-sm font-medium text-slate-400 md:flex">
+        <a href="#features" class="transition hover:text-white">Features</a>
+        <a href="#roadmap" class="transition hover:text-white">Roadmap</a>
+      </div>
+
+      <button
+        type="button"
+        (click)="primaryAction()"
+        [disabled]="loading()"
+        class="rounded-xl bg-indigo-600 hover:bg-indigo-500 hover:shadow-lg hover:shadow-indigo-600/30 text-white px-5 py-2.5 text-sm font-bold transition duration-300 active:scale-[.97] disabled:opacity-60"
+      >
+        {{ isSignedIn() ? 'Go to Arena' : 'Sign in' }}
+      </button>
+    </nav>
+  </header>
+
+  <!-- ===================== HERO ===================== -->
+  <section id="top" class="relative z-10 pt-36 pb-24 lg:pt-44 lg:pb-32">
+    <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 lg:grid-cols-12">
+      <!-- copy + CTA -->
+      <div class="lg:col-span-7 flex flex-col items-start">
+        <span class="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-950/40 px-3 py-1 text-xs font-semibold text-indigo-300 shadow-inner">
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-75"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-indigo-500"></span>
+          </span>
+          Live Multiplayer Auction Room
+        </span>
+
+        <h1 class="mt-6 text-4xl sm:text-6xl font-black leading-none tracking-tight">
+          Automated Real-Time
+          <span class="bg-gradient-to-r from-indigo-400 via-sky-300 to-indigo-300 bg-clip-text text-transparent block mt-2">IPL Bidding Arena.</span>
+        </h1>
+
+        <p class="mt-6 max-w-xl text-base sm:text-lg text-slate-400 leading-relaxed">
+          Experience high-stakes franchise auctions with friends. Create a room, seed the top 50 IPL superstars, and bid atomically with real-time countdown resets and live AI commentary.
+        </p>
+
+        <div class="mt-10 flex flex-col gap-4 w-full sm:w-auto sm:flex-row sm:items-center">
+          <button
+            type="button"
+            (click)="primaryAction()"
+            [disabled]="loading()"
+            class="flex items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 text-white px-6 py-4 text-sm font-bold shadow-lg shadow-indigo-600/30 transition duration-300 hover:from-indigo-500 hover:to-indigo-400 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            @if (loading()) {
+              <svg class="h-5 w-5 animate-spin text-white" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" />
+              </svg>
+              <span>Authenticating…</span>
+            } @else if (isSignedIn()) {
+              <span>Enter Auction Dashboard</span>
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
+              </svg>
+            } @else {
+              <svg class="h-5 w-5" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
+                <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 8.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
+                <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
+                <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
+              </svg>
+              <span>Continue with Google</span>
+            }
+          </button>
+
+          <a href="#features" class="text-center text-sm font-semibold text-slate-400 transition hover:text-white py-3">
+            Explore features ↓
+          </a>
+        </div>
+
+        @if (error()) {
+          <p role="alert" class="mt-4 text-sm text-red-400">{{ error() }}</p>
+        }
+      </div>
+
+      <!-- live-feed demo card -->
+      <div class="lg:col-span-5 relative group">
+        <!-- background glow -->
+        <div class="absolute -inset-1 rounded-2xl bg-gradient-to-r from-indigo-500 to-sky-400 opacity-20 blur transition group-hover:opacity-30 duration-700"></div>
+        
+        <div class="relative rounded-2xl border border-slate-800 bg-slate-900/90 shadow-2xl backdrop-blur-sm overflow-hidden">
+          <div class="flex items-center justify-between border-b border-slate-800/80 px-5 py-4">
+            <div class="flex items-center gap-2">
+              <span class="h-3 w-3 rounded-full bg-slate-800"></span>
+              <span class="h-3 w-3 rounded-full bg-slate-800"></span>
+              <span class="h-3 w-3 rounded-full bg-slate-800"></span>
+            </div>
+            <span class="flex items-center gap-1.5 text-xs font-bold tracking-tight text-indigo-400">
+              <span class="h-2 w-2 animate-pulse rounded-full bg-indigo-500"></span>
+              LIVE BID STREAM
+            </span>
+          </div>
+
+          <!-- marquee of announcements; pauses on hover -->
+          <div class="h-64 overflow-hidden px-4 py-3 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]">
+            <div class="feed-track space-y-3 hover:[animation-play-state:paused]">
+              @for (item of demoFeedLoop; track $index) {
+                <div class="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/40 p-3 hover:border-slate-700 transition">
+                  <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-950 text-xs font-bold text-indigo-300 border border-indigo-500/20">
+                    {{ item.initial }}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="flex items-baseline gap-2">
+                      <span class="text-sm font-semibold text-slate-200">{{ item.author }}</span>
+                      <span class="text-xs text-slate-500">{{ item.time }}</span>
+                    </div>
+                    <p class="truncate text-sm text-slate-400 mt-0.5">{{ item.text }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FEATURES ===================== -->
+  <section id="features" class="relative z-10 border-t border-slate-900 bg-slate-950/60 py-24">
+    <div class="mx-auto max-w-6xl px-4">
+      <div appReveal class="mx-auto max-w-2xl text-center">
+        <span class="text-sm font-bold tracking-widest uppercase text-indigo-400">Core Features</span>
+        <h2 class="mt-3 text-3xl sm:text-4xl font-black text-white">Engineered for Fair Competition</h2>
+        <p class="mt-4 text-slate-400">Everything required to host premium live bidding lobbies.</p>
+      </div>
+
+      <div class="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        @for (feature of v1Features; track feature.title) {
+          <div
+            appReveal
+            class="group rounded-2xl border border-slate-900 bg-slate-900/40 p-6 transition duration-300 hover:-translate-y-1 hover:border-slate-800 hover:bg-slate-900/60 hover:shadow-xl hover:shadow-indigo-500/5"
+          >
+            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-950 text-indigo-400 border border-slate-800 transition group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600" aria-hidden="true">
+              <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" class="h-6 w-6">
+                <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="feature.icon" />
+              </svg>
+            </span>
+            <h3 class="mt-6 font-bold text-white text-lg">{{ feature.title }}</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-400">{{ feature.description }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ROADMAP ===================== -->
+  <section id="roadmap" class="relative z-10 py-24">
+    <div class="mx-auto max-w-6xl px-4">
+      <div appReveal class="mx-auto max-w-2xl text-center">
+        <span class="text-sm font-bold tracking-widest uppercase text-indigo-400">Up Next</span>
+        <h2 class="mt-3 text-3xl sm:text-4xl font-black text-white">Roadmap Highlights</h2>
+        <p class="mt-4 text-slate-400">High-priority enhancements scheduled for release.</p>
+      </div>
+
+      <div class="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        @for (item of roadmap; track item.title) {
+          <div appReveal class="relative rounded-2xl border border-dashed border-slate-800 bg-slate-950/40 p-6">
+            <span class="absolute right-4 top-4 rounded-full bg-slate-900 px-2.5 py-0.5 text-[10px] font-bold text-slate-400 border border-slate-800">
+              Soon
+            </span>
+            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-slate-500 border border-slate-800" aria-hidden="true">
+              <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" class="h-5 w-5">
+                <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="item.icon" />
+              </svg>
+            </span>
+            <h3 class="mt-6 font-bold text-slate-200 text-lg">{{ item.title }}</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-400">{{ item.description }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CTA BAND ===================== -->
+  <section class="relative z-10 px-4 pb-24">
+    <div appReveal class="relative mx-auto max-w-4xl overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900/30 to-slate-900/40 px-8 py-16 text-center border border-indigo-500/20 backdrop-blur-sm">
+      <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-48 bg-indigo-500/10 blur-3xl"></div>
+      
+      <h2 class="text-3xl sm:text-4xl font-black text-white">Enter the Bidding Ring</h2>
+      <p class="mx-auto mt-4 max-w-md text-slate-300 text-sm sm:text-base leading-relaxed">
+        Sign in with Google, spin up a public or private lobby, and invite up to 4 other managers.
+      </p>
+      
+      <button
+        type="button"
+        (click)="primaryAction()"
+        [disabled]="loading()"
+        class="mx-auto mt-8 flex items-center justify-center gap-3 rounded-xl bg-white px-8 py-4 text-sm font-bold text-slate-950 transition duration-300 hover:bg-slate-100 shadow-xl shadow-white/5 active:scale-[.98] disabled:opacity-60"
+      >
+        @if (isSignedIn()) {
+          <span>Go to dashboard</span>
+        } @else {
+          <svg class="h-5 w-5" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
+            <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 8.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
+            <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
+            <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
+          </svg>
+          <span>Continue with Google</span>
+        }
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="relative z-10 border-t border-slate-900 bg-slate-950 py-10">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm text-slate-500 sm:flex-row">
+      <span>© Auction Arena. Multiplayer live fantasy draft module.</span>
+      <div class="flex gap-6">
+        <a href="#features" class="transition hover:text-slate-300">Features</a>
+        <a href="#roadmap" class="transition hover:text-slate-300">Roadmap</a>
+      </div>
+    </div>
+  </footer>
+</div>

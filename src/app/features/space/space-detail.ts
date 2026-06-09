@@ -1,0 +1,979 @@
+import { Component, computed, inject, signal, effect, OnDestroy } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { switchMap, tap } from 'rxjs';
+
+import { AuthService } from '../../core/services/auth.service';
+import { SpaceService } from '../../core/services/space.service';
+import { AnnouncementService } from '../../core/services/announcement.service';
+import { UserService } from '../../core/services/user.service';
+import { ToastService } from '../../core/services/toast.service';
+import { AuctionService } from '../../core/services/auction.service';
+import { Announcement, REACTION_EMOJIS } from '../../models/announcement.model';
+import { AppUser } from '../../models/user.model';
+import { AuctionPlayer, AuctionParticipant, BidLog, IPL_TEAMS, IPLTeam } from '../../models/auction.model';
+import { AutoAnimateDirective } from '../../shared/directives/auto-animate.directive';
+
+@Component({
+  selector: 'app-space-detail',
+  imports: [FormsModule, DatePipe, AutoAnimateDirective],
+  templateUrl: './space-detail.html',
+})
+export class SpaceDetail implements OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly spaces = inject(SpaceService);
+  private readonly announcements = inject(AnnouncementService);
+  private readonly users = inject(UserService);
+  private readonly toast = inject(ToastService);
+  private readonly auctionService = inject(AuctionService);
+
+  protected readonly spaceId = this.route.snapshot.paramMap.get('id') ?? '';
+  protected readonly emojis = REACTION_EMOJIS;
+
+  protected readonly user = this.auth.currentUser;
+  protected readonly space = toSignal(this.spaces.getSpace(this.spaceId));
+
+  // --- Navigation Tabs ---
+  protected readonly activeTab = signal<'auction' | 'chat'>('auction');
+
+  // --- IPL Team & Overlay Signals ---
+  protected readonly iplTeams = IPL_TEAMS;
+  protected readonly soldOverlay = signal<{
+    show: boolean;
+    playerName: string;
+    status: 'SOLD' | 'UNSOLD' | 'FETCHING';
+    price?: number;
+    teamName?: string;
+    teamId?: string;
+  } | null>(null);
+  protected readonly showExitWarning = signal(false);
+  protected readonly selectedFranchise = signal<AuctionParticipant | null>(null);
+
+  protected readonly selectedFranchisePlayers = computed(() => {
+    const franchise = this.selectedFranchise();
+    if (!franchise) return null;
+    const plist = this.players() || [];
+
+    const bought = plist.filter(p => p.status === 'SOLD' && p.soldTo === franchise.uid);
+    const batsmen = bought.filter(p => p.role === 'Batsman');
+    const bowlers = bought.filter(p => p.role === 'Bowler');
+    const allrounders = bought.filter(p => p.role === 'All-Rounder');
+    const wicketkeepers = bought.filter(p => p.role === 'Wicketkeeper');
+
+    return {
+      batsmen,
+      bowlers,
+      allrounders,
+      wicketkeepers,
+      totalCount: bought.length,
+      overseasCount: bought.filter(p => p.nationality !== 'India').length
+    };
+  });
+
+  // --- Real-time Auction Streams ---
+  protected readonly players = toSignal(this.auctionService.watchPlayers(this.spaceId), { initialValue: [] as AuctionPlayer[] });
+  protected readonly participants = toSignal(this.auctionService.watchParticipants(this.spaceId), { initialValue: [] as AuctionParticipant[] });
+  protected readonly bids = toSignal(this.auctionService.watchBids(this.spaceId), { initialValue: [] as BidLog[] });
+
+  // --- Derived Auction State Computations ---
+  protected readonly myParticipant = computed(() => {
+    const u = this.user();
+    const plist = this.participants() || [];
+    if (!u) return null;
+    return plist.find(p => p.uid === u.uid) || null;
+  });
+
+  protected readonly hasSelectedTeam = computed(() => {
+    const p = this.myParticipant();
+    return !!p && !!p.teamId;
+  });
+
+  protected readonly unclaimedTeams = computed(() => {
+    const plist = this.participants() || [];
+    const claimedTeamIds = new Set(plist.map(p => p.teamId).filter(Boolean));
+    return IPL_TEAMS.filter(t => !claimedTeamIds.has(t.id));
+  });
+
+  protected readonly currentIncrement = computed(() => {
+    const s = this.space();
+    if (!s) return 20; // default 20 Lakhs
+    const bid = s.currentBid || 0;
+    if (bid < 100) {
+      return 5;     // Under 1 Crore: +5 Lakhs
+    } else if (bid < 500) {
+      return 20;    // Between 1 Crore and 5 Crore: +20 Lakhs
+    } else if (bid < 1000) {
+      return 50;    // Between 5 Crore and 10 Crore: +50 Lakhs
+    } else {
+      return 100;   // Above 10 Crore: +1 Crore
+    }
+  });
+
+  protected readonly nextBidAmount = computed(() => {
+    const s = this.space();
+    const cp = this.currentPlayer();
+    if (!s || !cp) return 0;
+    const currentBid = s.currentBid || 0;
+    const hasPreviousBid = s.currentBidderId !== null;
+    return hasPreviousBid ? (currentBid + this.currentIncrement()) : currentBid;
+  });
+
+  protected readonly upcomingPlayers = computed(() => {
+    const s = this.space();
+    const plist = this.players() || [];
+    if (!s) return [];
+    // Filter all players that are UNBIDDEN and not the current player
+    return plist.filter(p => p.status === 'UNBIDDEN' && p.id !== s.currentPlayerId);
+  });
+
+  // --- Derived Auction State Computations ---
+  protected readonly currentPlayer = computed(() => {
+    const s = this.space();
+    const plist = this.players() || [];
+    if (!s || !s.currentPlayerId) return null;
+    return plist.find(p => p.id === s.currentPlayerId) || null;
+  });
+
+  protected readonly unsoldPlayers = computed(() => (this.players() || []).filter(p => p.status === 'UNBIDDEN' || p.status === 'UNSOLD'));
+  protected readonly soldPlayers = computed(() => (this.players() || []).filter(p => p.status === 'SOLD'));
+
+  protected readonly isHighestBidder = computed(() => {
+    const s = this.space();
+    const u = this.user();
+    return !!s && !!u && s.currentBidderId === u.uid;
+  });
+
+
+
+  // --- Local Timer Signals ---
+  protected readonly timeLeft = signal<number>(0);
+  protected readonly timePercentage = signal<number>(0);
+  private timerInterval: any = null;
+
+  // --- Action Loading Indicators ---
+  protected readonly seeding = signal(false);
+  protected readonly resetting = signal(false);
+  protected readonly bidding = signal(false);
+  protected readonly startingPlayer = signal(false);
+  protected readonly closingPlayer = signal(false);
+
+  // --- Speech & Audio State ---
+  private lastAnnouncedPlayerId: string | null = null;
+  private lastAnnouncedBidAmount = 0;
+  private lastAnnouncedBidderId: string | null = null;
+  private speechUtterance: SpeechSynthesisUtterance | null = null;
+  private redirectTimeout: any = null;
+  private autoCloseTimeout: any = null;
+  private overlayTimeout1: any = null;
+  private overlayTimeout2: any = null;
+
+  // Track player statuses to prevent Firestore snapshot race condition closures
+  private readonly announcedCompletedPlayers = new Set<string>();
+  private isFirstPlayersLoad = true;
+
+  constructor() {
+    // Reactive updates for timer, auto-join participant, and text-to-speech triggers
+    // Automatically register user as a bidder when in the auction tab
+    effect(() => {
+      const u = this.user();
+      const tab = this.activeTab();
+      if (u && this.isMember() && tab === 'auction') {
+        this.auctionService.joinAuctionAsParticipant(this.spaceId, {
+          uid: u.uid,
+          displayName: u.displayName || 'Bidder',
+          photoURL: u.photoURL
+        });
+      }
+    });
+
+    // Handle timer and voice commentary based on Firestore space state
+    effect(() => {
+      const s = this.space();
+      if (!s) return;
+
+      // Handle timer setup based on Firestore biddingEndTime
+      const endTime = s.biddingEndTime;
+      if (endTime) {
+        this.startLocalTimer(endTime);
+      } else {
+        this.stopLocalTimer();
+      }
+
+      // Live voice commentary and sound effects
+      this.handleVoiceAnnouncements(s);
+    });
+
+    // Real-time listener for SOLD / UNSOLD player transitions
+    effect(() => {
+      const currentPlayersList = this.players() || [];
+      if (currentPlayersList.length === 0) return;
+
+      if (this.isFirstPlayersLoad) {
+        // Initialize the set with already completed players so they aren't re-announced
+        for (const p of currentPlayersList) {
+          if (p.status === 'SOLD' || p.status === 'UNSOLD') {
+            this.announcedCompletedPlayers.add(p.id);
+          }
+        }
+        this.isFirstPlayersLoad = false;
+        return;
+      }
+
+      for (const p of currentPlayersList) {
+        // Clear from set on pool reset
+        if (p.status === 'UNBIDDEN' && this.announcedCompletedPlayers.has(p.id)) {
+          this.announcedCompletedPlayers.delete(p.id);
+        }
+
+        // Trigger sold / unsold overlay and sounds upon status transition
+        if ((p.status === 'SOLD' || p.status === 'UNSOLD') && !this.announcedCompletedPlayers.has(p.id)) {
+          this.announcedCompletedPlayers.add(p.id);
+
+          this.soldOverlay.set({
+            show: true,
+            playerName: p.name,
+            status: p.status,
+            price: p.status === 'SOLD' ? p.soldPrice : undefined,
+            teamName: p.status === 'SOLD' ? (p.soldToTeamName || p.soldToName || 'Unknown Team') : undefined,
+            teamId: p.status === 'SOLD' ? (p.soldToTeamId || undefined) : undefined
+          });
+
+          // Clear any existing overlay timeouts first
+          if (this.overlayTimeout1) {
+            clearTimeout(this.overlayTimeout1);
+            this.overlayTimeout1 = null;
+          }
+          if (this.overlayTimeout2) {
+            clearTimeout(this.overlayTimeout2);
+            this.overlayTimeout2 = null;
+          }
+
+          // Transition to fetching next player screen after 3 seconds
+          this.overlayTimeout1 = setTimeout(() => {
+            this.soldOverlay.set({
+              show: true,
+              playerName: '',
+              status: 'FETCHING'
+            });
+            this.overlayTimeout1 = null;
+          }, 3000);
+
+          // Auto-dismiss the overlay after 5 seconds total
+          this.overlayTimeout2 = setTimeout(() => {
+            this.soldOverlay.set(null);
+            this.overlayTimeout2 = null;
+          }, 5000);
+
+          if (p.status === 'SOLD') {
+            const buyer = p.soldToTeamName || p.soldToName || 'Unknown Team';
+            this.speak(`Sold! ${p.name} goes to ${buyer} for ${this.formatPriceText(p.soldPrice || 0)}!`);
+            this.playGavelStrike();
+          } else if (p.status === 'UNSOLD') {
+            this.speak(`${p.name} goes unsold.`);
+            this.playGavelStrike();
+          }
+        }
+      }
+    });
+
+    // Auto-redirect remaining participants if Host leaves
+    effect(() => {
+      if (this.hostLeft()) {
+        if (!this.redirectTimeout) {
+          this.redirectTimeout = setTimeout(() => {
+            this.exitToDashboard();
+          }, 5000);
+        }
+      } else {
+        if (this.redirectTimeout) {
+          clearTimeout(this.redirectTimeout);
+          this.redirectTimeout = null;
+        }
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.stopLocalTimer();
+    if (this.speechUtterance) {
+      window.speechSynthesis.cancel();
+    }
+    if (this.redirectTimeout) {
+      clearTimeout(this.redirectTimeout);
+    }
+    if (this.autoCloseTimeout) {
+      clearTimeout(this.autoCloseTimeout);
+      this.autoCloseTimeout = null;
+    }
+    if (this.overlayTimeout1) {
+      clearTimeout(this.overlayTimeout1);
+      this.overlayTimeout1 = null;
+    }
+    if (this.overlayTimeout2) {
+      clearTimeout(this.overlayTimeout2);
+      this.overlayTimeout2 = null;
+    }
+  }
+
+  private handleVoiceAnnouncements(s: any): void {
+    if (!('speechSynthesis' in window)) return;
+
+    const playerId = s.currentPlayerId;
+    const bidAmount = s.currentBid;
+    const bidderId = s.currentBidderId;
+    const bidderName = s.currentBidderName;
+
+    // Reset tracking if no player is active on the block
+    if (!playerId) {
+      this.lastAnnouncedPlayerId = null;
+      this.lastAnnouncedBidAmount = 0;
+      this.lastAnnouncedBidderId = null;
+      return;
+    }
+
+    // 1. Next player on block
+    if (playerId !== this.lastAnnouncedPlayerId) {
+      this.lastAnnouncedPlayerId = playerId;
+      this.lastAnnouncedBidAmount = bidAmount;
+      this.lastAnnouncedBidderId = bidderId;
+
+      const player = this.players().find(p => p.id === playerId);
+      if (player) {
+        this.speak(`Next player up, ${player.name}. Base price: ${this.formatPriceText(player.basePrice)}.`);
+        this.playGavelStrike();
+      }
+      return;
+    }
+
+    // 2. New bid placed
+    if (bidderId && (bidAmount > this.lastAnnouncedBidAmount || bidderId !== this.lastAnnouncedBidderId)) {
+      this.lastAnnouncedBidAmount = bidAmount;
+      this.lastAnnouncedBidderId = bidderId;
+
+      // DO NOT speak the amount
+      this.playTickSound();
+      return;
+    }
+  }
+
+  private speak(text: string): void {
+    window.speechSynthesis.cancel();
+    this.speechUtterance = new SpeechSynthesisUtterance(text);
+    this.speechUtterance.rate = 1.1; // Fast-paced auctioneer style
+    const voices = window.speechSynthesis.getVoices();
+    const englishVoice = voices.find(v => v.lang.startsWith('en'));
+    if (englishVoice) {
+      this.speechUtterance.voice = englishVoice;
+    }
+    window.speechSynthesis.speak(this.speechUtterance);
+  }
+
+  // --- Web Audio Synthesizer (Realistic sounds without static assets) ---
+  private playGavelStrike(): void {
+    try {
+      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const strike = (delay: number) => {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(150, audioCtx.currentTime + delay);
+        osc.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + delay + 0.15);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(600, audioCtx.currentTime + delay);
+        filter.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + delay + 0.15);
+
+        gainNode.gain.setValueAtTime(0.8, audioCtx.currentTime + delay);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + delay + 0.15);
+
+        osc.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + 0.16);
+      };
+
+      // Tap... Tap! double strike
+      strike(0);
+      strike(0.12);
+    } catch (e) {
+      console.warn('Gavel sound error:', e);
+    }
+  }
+
+  private playTickSound(): void {
+    try {
+      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+
+      gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.06);
+    } catch (e) {
+      console.warn('Tick sound error:', e);
+    }
+  }
+
+  private playWarningTickSound(): void {
+    try {
+      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+
+      const playSingleWarning = (delay: number, pitch = 1500) => {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(pitch, audioCtx.currentTime + delay);
+
+        gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + 0.08);
+
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + 0.09);
+      };
+
+      // Play tick-tick double sound
+      playSingleWarning(0, 1600);
+      playSingleWarning(0.1, 1800);
+    } catch (e) {
+      console.warn('Warning tick sound error:', e);
+    }
+  }
+
+  // --- Local Countdown Loop ---
+  private startLocalTimer(endTime: any): void {
+    this.stopLocalTimer();
+    const endTimeMillis = endTime.toMillis();
+
+    const tick = () => {
+      const now = Date.now();
+      const diff = endTimeMillis - now;
+
+      if (diff <= 0) {
+        this.timeLeft.set(0);
+        this.timePercentage.set(0);
+        this.stopLocalTimer();
+        if (this.isOwner()) {
+          this.triggerAutoClose();
+        }
+        return;
+      }
+
+      const seconds = Math.ceil(diff / 1000);
+      const prevSeconds = this.timeLeft();
+      this.timeLeft.set(seconds);
+
+      // Smooth percentage calculation (base = 20s)
+      const pct = Math.min(100, Math.max(0, (diff / 20000) * 100));
+      this.timePercentage.set(pct);
+
+      // Play tick warnings
+      if (seconds !== prevSeconds) {
+        if (seconds <= 3 && seconds > 0) {
+          this.playWarningTickSound();
+        } else if (seconds <= 5 && seconds > 0) {
+          this.playTickSound();
+        }
+      }
+    };
+
+    tick();
+    this.timerInterval = setInterval(tick, 200);
+  }
+
+  private stopLocalTimer(): void {
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
+  }
+
+  private async triggerAutoClose(): Promise<void> {
+    if (!this.isOwner()) return;
+    if (this.closingPlayer()) return;
+
+    const cp = this.currentPlayer();
+    const s = this.space();
+    if (!cp || !s || cp.status !== 'IN_PROGRESS') return;
+
+    this.closingPlayer.set(true);
+
+    try {
+      if (s.currentBidderId) {
+        await this.auctionService.closeAuctionStatus(this.spaceId, cp.id, 'SOLD');
+        this.toast.success(`${cp.name} sold to ${s.currentBidderName} for ${this.formatPrice(s.currentBid || cp.basePrice)}.`);
+      } else {
+        await this.auctionService.closeAuctionStatus(this.spaceId, cp.id, 'UNSOLD');
+        this.toast.info(`${cp.name} marked UNSOLD.`);
+      }
+
+      // Clear any pre-existing autoCloseTimeout
+      if (this.autoCloseTimeout) {
+        clearTimeout(this.autoCloseTimeout);
+      }
+
+      // Automatically queue the next player after a 4-second delay (gives time for sound effects/announcements)
+      this.autoCloseTimeout = setTimeout(() => {
+        const plist = this.players() || [];
+        const unbidden = plist.filter(p => p.status === 'UNBIDDEN');
+        const unsold = plist.filter(p => p.status === 'UNSOLD');
+        const pool = unbidden.length > 0 ? unbidden : unsold;
+
+        if (pool.length > 0) {
+          const idx = Math.floor(Math.random() * pool.length);
+          const nextPlayer = pool[idx];
+          this.auctionService.startPlayerAuction(this.spaceId, nextPlayer)
+            .then(() => {
+              this.toast.success(`Active player set: ${nextPlayer.name}`);
+            })
+            .catch(err => {
+              console.error('Failed to auto-start next player:', err);
+            })
+            .finally(() => {
+              this.closingPlayer.set(false);
+            });
+        } else {
+          this.speak("The IPL Mega Auction has successfully concluded! Thank you for participating.");
+          this.toast.success("Auction concluded! All players have been auctioned.");
+          this.closingPlayer.set(false);
+        }
+      }, 5200);
+
+    } catch (err: any) {
+      console.error('Auto close failed:', err);
+      this.closingPlayer.set(false);
+    }
+  }
+
+  // --- Host Dashboard Operations ---
+  protected async seedAuction(): Promise<void> {
+    this.seeding.set(true);
+    try {
+      const res = await fetch('/data/players.json');
+      if (!res.ok) throw new Error('Could not download players.json dataset');
+      const list = await res.json();
+      await this.auctionService.seedAuctionPlayers(this.spaceId, list);
+      this.toast.success('Successfully seeded 50 players into the auction!');
+    } catch (err: any) {
+      this.toast.error('Failed to seed: ' + err.message);
+    } finally {
+      this.seeding.set(false);
+    }
+  }
+
+  protected async resetAuction(): Promise<void> {
+    if (!confirm('Are you sure you want to reset the auction? All budgets and purchases will be cleared.')) return;
+    this.resetting.set(true);
+    try {
+      await this.auctionService.resetAuction(this.spaceId);
+      this.toast.success('Auction reset successfully!');
+    } catch (err: any) {
+      this.toast.error('Failed to reset: ' + err.message);
+    } finally {
+      this.resetting.set(false);
+    }
+  }
+
+  protected async startNextPlayer(): Promise<void> {
+    const plist = this.players() || [];
+    const unbidden = plist.filter(p => p.status === 'UNBIDDEN');
+    const unsold = plist.filter(p => p.status === 'UNSOLD');
+    const pool = unbidden.length > 0 ? unbidden : unsold;
+
+    if (pool.length === 0) {
+      this.toast.info('No more players left in the pool!');
+      return;
+    }
+    this.startingPlayer.set(true);
+    try {
+      const idx = Math.floor(Math.random() * pool.length);
+      const nextPlayer = pool[idx];
+      await this.auctionService.startPlayerAuction(this.spaceId, nextPlayer);
+      this.toast.success(`Active player set: ${nextPlayer.name}`);
+    } catch (err: any) {
+      this.toast.error('Failed to start player: ' + err.message);
+    } finally {
+      this.startingPlayer.set(false);
+    }
+  }
+
+  protected async markSold(playerId: string): Promise<void> {
+    this.closingPlayer.set(true);
+    try {
+      await this.auctionService.closeAuctionStatus(this.spaceId, playerId, 'SOLD');
+      this.toast.success('Player marked as SOLD!');
+    } catch (err: any) {
+      this.toast.error('Failed to sell: ' + err.message);
+    } finally {
+      this.closingPlayer.set(false);
+    }
+  }
+
+  protected async markUnsold(playerId: string): Promise<void> {
+    this.closingPlayer.set(true);
+    try {
+      await this.auctionService.closeAuctionStatus(this.spaceId, playerId, 'UNSOLD');
+      this.toast.success('Player marked as UNSOLD!');
+    } catch (err: any) {
+      this.toast.error('Failed to set unsold: ' + err.message);
+    } finally {
+      this.closingPlayer.set(false);
+    }
+  }
+
+  // --- IPL Team selection & Helper methods ---
+  protected getClaimedUser(teamId: string): string | null {
+    const plist = this.participants() || [];
+    const found = plist.find(p => p.teamId === teamId);
+    return found ? found.displayName.split(' (')[0] : null;
+  }
+
+  protected getTeamLogo(teamId?: string | null): string {
+    if (!teamId) return '👤';
+    const team = IPL_TEAMS.find(t => t.id === teamId);
+    return team ? team.logo : '👤';
+  }
+
+  protected getTeamColor(teamId?: string | null): string {
+    if (!teamId) return 'from-slate-700 to-slate-800';
+    const team = IPL_TEAMS.find(t => t.id === teamId);
+    return team ? team.color : 'from-slate-700 to-slate-800';
+  }
+
+  protected async selectTeam(teamId: string, teamName: string): Promise<void> {
+    const u = this.user();
+    if (!u) return;
+    try {
+      await this.auctionService.selectTeam(this.spaceId, u.uid, teamId, teamName);
+      this.toast.success(`You have claimed ${teamName}!`);
+    } catch (err: any) {
+      this.toast.error('Failed to claim team: ' + err.message);
+    }
+  }
+
+  protected hasLimitError(): boolean {
+    return this.getLimitErrorText() !== '';
+  }
+
+  protected getLimitErrorText(): string {
+    const cp = this.currentPlayer();
+    const myP = this.myParticipant();
+    if (!cp || !myP) return '';
+
+    const nextPrice = this.nextBidAmount();
+    // Budget limit
+    if (nextPrice > myP.budget) {
+      return 'Insufficient wallet budget!';
+    }
+    // Squad limit
+    const squad = this.getBoughtPlayers(myP.uid);
+    if (squad.length >= 25) {
+      return 'Squad limit reached (Max 25 players)!';
+    }
+    // Overseas limit
+    const isOverseas = cp.nationality.toLowerCase() !== 'india';
+    if (isOverseas) {
+      const overseasCount = this.getOverseasCount(myP.uid);
+      if (overseasCount >= 8) {
+        return 'Overseas quota full (Max 8 players)!';
+      }
+    }
+    return '';
+  }
+
+  // --- Bidder Operations ---
+  protected async bid(increment: number): Promise<void> {
+    const cp = this.currentPlayer();
+    const sp = this.space();
+    if (!cp || !sp) return;
+    this.bidding.set(true);
+
+    const currentBid = sp.currentBid || 0;
+    const hasPreviousBid = sp.currentBidderId !== null;
+    const targetBid = hasPreviousBid ? (currentBid + increment) : currentBid;
+
+    try {
+      await this.auctionService.placeBid(this.spaceId, cp.id, targetBid);
+    } catch (err: any) {
+      this.toast.error(err.message);
+    } finally {
+      this.bidding.set(false);
+    }
+  }
+
+  // --- Pricing formatting helpers ---
+  protected formatPrice(lakhs: number): string {
+    if (lakhs >= 100) {
+      const cr = lakhs / 100;
+      return `${cr.toFixed(2)} Cr`;
+    }
+    return `${lakhs} Lakhs`;
+  }
+
+  private formatPriceText(lakhs: number): string {
+    if (lakhs >= 100) {
+      const cr = lakhs / 100;
+      return `${cr.toFixed(2)} Crore`;
+    }
+    return `${lakhs} Lakhs`;
+  }
+
+  // --- Participant roster details ---
+  protected getBoughtPlayers(userId: string): AuctionPlayer[] {
+    return (this.players() || []).filter(p => p.soldTo === userId && p.status === 'SOLD');
+  }
+
+  protected getOverseasCount(userId: string): number {
+    return this.getBoughtPlayers(userId).filter(p => p.nationality.toLowerCase() !== 'india').length;
+  }
+
+  // ==========================================
+  // === PRESERVED ORIGINAL ANNOUNCEMENT FEED ===
+  // ==========================================
+  protected readonly feedLoaded = signal(false);
+  private readonly feed = toSignal(
+    this.announcements.list(this.spaceId).pipe(tap(() => this.feedLoaded.set(true))),
+    { initialValue: [] as Announcement[] },
+  );
+
+  protected readonly sortedFeed = computed(() =>
+    [...this.feed()].sort((a, b) => Number(b.pinned) - Number(a.pinned)),
+  );
+
+  private readonly memberUids = computed(() => this.space()?.members ?? []);
+
+  protected readonly members = toSignal(
+    toObservable(this.memberUids).pipe(switchMap((uids) => this.users.watchProfiles(uids))),
+    { initialValue: [] as AppUser[] },
+  );
+
+  protected readonly ownerUid = computed(() => this.space()?.createdBy);
+
+  protected readonly isOwner = computed(() => this.space()?.createdBy === this.user()?.uid);
+
+  protected readonly hostLeft = computed(() => {
+    const s = this.space();
+    const plist = this.participants() || [];
+    const u = this.user();
+    if (!s || plist.length === 0 || !u) return false;
+    if (this.isOwner()) return false; // Host doesn't see "Host left"
+
+    // Host is left if they are not in the participants list
+    const ownerPresent = plist.some(p => p.uid === s.createdBy);
+    return !ownerPresent;
+  });
+
+  protected readonly isMember = computed(() => {
+    const u = this.user();
+    const s = this.space();
+    return !!u && !!s && s.members.includes(u.uid);
+  });
+
+  protected confirmExit(): void {
+    this.showExitWarning.set(true);
+  }
+
+  protected handleConfirmExit(): void {
+    this.showExitWarning.set(false);
+    this.exitToDashboard();
+  }
+
+  protected async exitToDashboard(): Promise<void> {
+    if (this.redirectTimeout) {
+      clearTimeout(this.redirectTimeout);
+      this.redirectTimeout = null;
+    }
+    const u = this.user();
+    if (u) {
+      if (this.isOwner()) {
+        await this.auctionService.closeAndDestroyAuction(this.spaceId);
+      } else {
+        await this.auctionService.leaveAuction(this.spaceId, u.uid);
+      }
+    }
+    this.router.navigate(['/dashboard']);
+  }
+
+  protected readonly draft = signal('');
+  protected readonly posting = signal(false);
+
+  protected async post(): Promise<void> {
+    const text = this.draft().trim();
+    if (!text) return;
+    this.posting.set(true);
+    try {
+      await this.announcements.post(this.spaceId, text);
+      this.draft.set('');
+    } catch (err) {
+      this.toast.error('Could not post. Please try again.');
+      console.error('Post announcement failed', err);
+    } finally {
+      this.posting.set(false);
+    }
+  }
+
+  protected readonly editingId = signal<string | null>(null);
+  protected readonly editDraft = signal('');
+
+  protected startEdit(a: Announcement): void {
+    this.editingId.set(a.id);
+    this.editDraft.set(a.text);
+  }
+
+  protected cancelEdit(): void {
+    this.editingId.set(null);
+  }
+
+  protected async saveEdit(a: Announcement): Promise<void> {
+    const text = this.editDraft().trim();
+    if (!text) return;
+    try {
+      await this.announcements.edit(this.spaceId, a.id, text);
+      this.editingId.set(null);
+      this.toast.success('Announcement updated');
+    } catch (err) {
+      this.toast.error('Could not update. Please try again.');
+      console.error('Edit announcement failed', err);
+    }
+  }
+
+  protected readonly confirmDeleteId = signal<string | null>(null);
+
+  protected async remove(a: Announcement): Promise<void> {
+    try {
+      await this.announcements.remove(this.spaceId, a.id);
+      this.confirmDeleteId.set(null);
+      this.toast.success('Announcement deleted');
+    } catch (err) {
+      this.toast.error('Could not delete. Please try again.');
+      console.error('Delete announcement failed', err);
+    }
+  }
+
+  protected async togglePin(a: Announcement): Promise<void> {
+    try {
+      await this.announcements.setPinned(this.spaceId, a.id, !a.pinned);
+      this.toast.info(a.pinned ? 'Unpinned' : 'Pinned to top');
+    } catch (err) {
+      this.toast.error('Could not update pin.');
+      console.error('Toggle pin failed', err);
+    }
+  }
+
+  protected reactionCount(a: Announcement, emoji: string): number {
+    return a.reactions?.[emoji]?.length ?? 0;
+  }
+
+  protected hasReacted(a: Announcement, emoji: string): boolean {
+    const uid = this.user()?.uid;
+    return !!uid && (a.reactions?.[emoji]?.includes(uid) ?? false);
+  }
+
+  protected async toggleReaction(a: Announcement, emoji: string): Promise<void> {
+    try {
+      await this.announcements.setReaction(this.spaceId, a.id, emoji, !this.hasReacted(a, emoji));
+    } catch (err) {
+      this.toast.error('Could not react.');
+      console.error('Toggle reaction failed', err);
+    }
+  }
+
+  protected readonly menuOpen = signal(false);
+  protected readonly confirmDeleteSpace = signal(false);
+  protected readonly deletingSpace = signal(false);
+
+  protected openDeleteConfirm(): void {
+    this.menuOpen.set(false);
+    this.confirmDeleteSpace.set(true);
+  }
+
+  protected readonly confirmLeave = signal(false);
+  protected readonly leaving = signal(false);
+
+  protected openLeaveConfirm(): void {
+    this.menuOpen.set(false);
+    this.confirmLeave.set(true);
+  }
+
+  protected async leave(): Promise<void> {
+    this.leaving.set(true);
+    try {
+      const u = this.user();
+      if (u) {
+        if (this.isOwner()) {
+          await this.auctionService.closeAndDestroyAuction(this.spaceId);
+        } else {
+          await this.auctionService.leaveAuction(this.spaceId, u.uid);
+        }
+      }
+      await this.spaces.leaveSpace(this.spaceId);
+      this.toast.success('You left the space');
+      await this.router.navigate(['/dashboard']);
+    } catch (err) {
+      this.toast.error('Could not leave. Please try again.');
+      console.error('Leave space failed', err);
+    } finally {
+      this.leaving.set(false);
+    }
+  }
+
+  protected async deleteSpace(): Promise<void> {
+    this.deletingSpace.set(true);
+    try {
+      await this.auctionService.closeAndDestroyAuction(this.spaceId);
+      await this.spaces.deleteSpace(this.spaceId);
+      this.toast.success('Space deleted');
+      await this.router.navigate(['/dashboard']);
+    } catch (err) {
+      this.toast.error('Could not delete the space.');
+      console.error('Delete space failed', err);
+    } finally {
+      this.deletingSpace.set(false);
+    }
+  }
+
+  protected readonly joining = signal(false);
+
+  protected async join(): Promise<void> {
+    this.joining.set(true);
+    try {
+      await this.spaces.joinSpace(this.spaceId);
+      this.toast.success('Joined the space');
+    } catch (err) {
+      this.toast.error('Could not join. Please try again.');
+      console.error('Join space failed', err);
+    } finally {
+      this.joining.set(false);
+    }
+  }
+
+  protected async copyCode(): Promise<void> {
+    const code = this.space()?.joinCode;
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      this.toast.success('Code copied to clipboard');
+    } catch {
+      this.toast.error('Could not copy the code');
+    }
+  }
+}
