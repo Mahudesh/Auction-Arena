@@ -1,0 +1,201 @@
+<div class="h-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
+  <!-- Top bar -->
+  <header class="h-16 shrink-0 border-b bg-slate-900/80 backdrop-blur border-slate-800 flex items-center">
+    <div class="w-full flex items-center justify-between px-6">
+      <div class="flex items-center gap-3">
+        <button type="button" (click)="goBack()"
+          class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-slate-100"
+          aria-label="Back to dashboard">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"
+            aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+        </button>
+        <span class="text-sm font-semibold text-white">Auction Arena</span>
+        @if (space()) {
+        <span class="text-xs bg-slate-850 text-indigo-400 px-2 py-0.5 rounded border border-slate-800 font-bold">
+          {{ space()!.name }}
+        </span>
+        <span
+          class="inline-flex items-center gap-1 rounded bg-emerald-950/30 px-2 py-0.5 text-[10px] font-medium text-emerald-400 border border-emerald-900/30">
+          CONCLUDED
+        </span>
+        }
+      </div>
+
+      <button type="button" (click)="goBack()"
+        class="rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition">
+        Exit to Dashboard
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Accordion Content -->
+  <main class="flex-1 overflow-y-auto w-full max-w-4xl mx-auto px-6 py-8">
+    <div class="mb-8 text-center sm:text-left">
+      <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight bg-gradient-to-r from-yellow-400 via-orange-500 to-indigo-400 bg-clip-text text-transparent">
+        Post-Auction Analysis
+      </h1>
+      <p class="text-slate-450 mt-1 text-sm font-medium">
+        Final squad rosters, wallet summaries, and marquee purchase reviews for all participating franchises.
+      </p>
+    </div>
+
+    <div class="space-y-4">
+      @for (p of participants(); track p.uid) {
+        @let isExpanded = expandedTeamUid() === p.uid;
+        <div [id]="'team-card-' + p.uid" class="rounded-2xl border border-slate-800 bg-slate-900/50 backdrop-blur-md overflow-hidden transition-all duration-300">
+          
+          <!-- Accordion Header -->
+          <button type="button" (click)="toggleAccordion(p.uid)"
+            class="w-full flex items-center justify-between px-6 py-4 bg-slate-950/45 hover:bg-slate-950/70 transition text-left">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span class="grid place-items-center w-12 h-12 rounded-xl bg-gradient-to-br text-3xl leading-none overflow-hidden"
+                [class]="getTeamColor(p.teamId)">
+                @if (getTeamLogoUrl(p.teamId); as logoUrl) {
+                  <img [src]="logoUrl" alt="" class="w-8 h-8 object-contain" />
+                } @else {
+                  {{ getTeamLogo(p.teamId) }}
+                }
+              </span>
+              <div class="leading-tight min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base font-black text-white truncate">{{ p.teamName || 'Unclaimed Team' }}</h3>
+                  <span class="text-[9px] font-black tracking-widest px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-350">{{ p.teamId }}</span>
+                </div>
+                <p class="text-xs text-slate-450 mt-1 truncate">Manager: {{ p.displayName.split(' (')[0] }}</p>
+              </div>
+            </div>
+            
+            <div class="flex items-center gap-6 shrink-0">
+              <!-- Stats summary (Budget and Squad size) -->
+              <div class="text-right leading-none hidden sm:block">
+                <span class="text-[9px] font-bold text-slate-500 uppercase tracking-widest block mb-1">Purse Left</span>
+                <span class="font-mono text-sm font-black text-indigo-400">{{ formatPrice(p.budget) }}</span>
+              </div>
+              <div class="text-right leading-none hidden sm:block">
+                <span class="text-[9px] font-bold text-slate-500 uppercase tracking-widest block mb-1">Squad Size</span>
+                <span class="text-sm font-black text-slate-100">{{ getFranchiseData(p).totalCount }}/25</span>
+              </div>
+
+              @if (isExpanded) {
+                <button
+                  type="button"
+                  (click)="exportToPdf(p, $event)"
+                  [disabled]="exportingTeamUid() !== null"
+                  data-html2canvas-ignore
+                  class="flex items-center gap-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/30 px-3 py-1.5 text-xs font-bold text-indigo-300 transition duration-200 disabled:opacity-50"
+                >
+                  @if (exportingTeamUid() === p.uid) {
+                    <svg class="h-3.5 w-3.5 animate-spin text-indigo-300" viewBox="0 0 24 24" fill="none">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    </svg>
+                    <span>Processing...</span>
+                  } @else {
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m.75 12 3 3m0 0 3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                    </svg>
+                    <span>Export PDF</span>
+                  }
+                </button>
+              }
+
+              <!-- Accordion Chevron Arrow (rotates when expanded) -->
+              <svg data-html2canvas-ignore class="w-5 h-5 text-slate-400 transition-transform duration-300" 
+                [class.rotate-180]="isExpanded" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </div>
+          </button>
+
+          <!-- Accordion Content -->
+          @if (isExpanded) {
+            @let fData = getFranchiseData(p);
+            <div class="p-6 border-t border-slate-800/60 bg-slate-950/20 space-y-6">
+              
+              <!-- 3-Column Stats Row -->
+              <div class="grid grid-cols-3 gap-4 bg-slate-950/45 p-4 rounded-xl border border-slate-800/40">
+                <div>
+                  <span class="text-[9.5px] font-bold text-slate-500 uppercase tracking-widest block">Purse Left</span>
+                  <span class="text-base font-black font-mono mt-1.5 block text-indigo-450">{{ formatPrice(p.budget) }}</span>
+                  <span class="text-[9.5px] text-slate-400 mt-1 block">{{ formatPrice(fData.spent) }} spent</span>
+                </div>
+                <div>
+                  <span class="text-[9.5px] font-bold text-slate-500 uppercase tracking-widest block">Squad Limit</span>
+                  <span class="text-base font-black mt-1.5 block text-slate-100">{{ fData.totalCount }} / 25</span>
+                  <span class="text-[9.5px] text-slate-400 mt-1 block">{{ 25 - fData.totalCount }} slots left</span>
+                </div>
+                <div>
+                  <span class="text-[9.5px] font-bold text-slate-500 uppercase tracking-widest block">Overseas Players</span>
+                  <span class="text-base font-black mt-1.5 block text-slate-100">{{ fData.overseasCount }} / 8</span>
+                  <span class="text-[9.5px] text-slate-400 mt-1 block">{{ 8 - fData.overseasCount }} slots left</span>
+                </div>
+              </div>
+
+              <!-- Categorized Lists (Scrollable player cards) -->
+              <div class="space-y-6">
+                @for (cat of [
+                  { title: 'Batsmen', icon: '🏏', players: fData.batsmen, color: 'border-amber-500/20 shadow-[0_0_8px_rgba(245,158,11,0.06)] hover:border-amber-400 hover:shadow-[0_0_12px_rgba(245,158,11,0.2)]', badge: 'text-amber-450 bg-amber-500/10' },
+                  { title: 'All-Rounders', icon: '⚡', players: fData.allrounders, color: 'border-purple-500/20 shadow-[0_0_8px_rgba(168,85,247,0.06)] hover:border-purple-400 hover:shadow-[0_0_12px_rgba(168,85,247,0.2)]', badge: 'text-purple-450 bg-purple-500/10' },
+                  { title: 'Wicketkeepers', icon: '🧤', players: fData.wicketkeepers, color: 'border-pink-500/20 shadow-[0_0_8px_rgba(244,63,94,0.06)] hover:border-pink-400 hover:shadow-[0_0_12px_rgba(244,63,94,0.2)]', badge: 'text-pink-450 bg-pink-500/10' },
+                  { title: 'Bowlers', icon: '🥎', players: fData.bowlers, color: 'border-sky-500/20 shadow-[0_0_8px_rgba(14,165,233,0.06)] hover:border-sky-400 hover:shadow-[0_0_12px_rgba(14,165,233,0.2)]', badge: 'text-sky-450 bg-sky-500/10' }
+                ]; track cat.title) {
+                  <div>
+                    <h4 class="text-xs font-black uppercase tracking-wider text-slate-350 mb-3 flex items-center gap-1.5 border-b border-slate-800 pb-1.5">
+                      <span>{{ cat.icon }}</span> {{ cat.title }} 
+                      <span class="text-[9.5px] px-2 py-0.5 rounded-full font-bold ml-1.5" [class]="cat.badge">{{ cat.players.length }}</span>
+                    </h4>
+
+                    @if (cat.players.length > 0) {
+                      <div class="overflow-x-auto pb-2 scrollbar-thin">
+                        <div class="flex gap-4 min-w-max py-1">
+                          @for (player of cat.players; track player.id) {
+                            <div class="w-36 flex flex-col items-center justify-center p-3.5 rounded-2xl bg-slate-950/60 border transition duration-150 relative shrink-0"
+                              [class]="cat.color">
+                              
+                              <!-- ⭐ Marquee Buy / ✈️ Overseas Badge -->
+                              @if (player.nationality !== 'India') {
+                                <span class="absolute -top-1.5 -right-1.5 text-sm" title="Overseas Player">✈️</span>
+                              } @else if (fData.topBuy && player.name === fData.topBuy.name) {
+                                <span class="absolute -top-1.5 -right-1.5 text-sm drop-shadow-[0_0_4px_rgba(250,204,21,0.6)]" title="Marquee Buy">⭐</span>
+                              }
+
+                              <!-- Price Tag -->
+                              <span class="text-[9px] font-black font-mono px-2 py-0.5 rounded-full border bg-slate-900/95 shrink-0 mb-2.5">
+                                {{ formatPrice(player.soldPrice || 0) }}
+                              </span>
+
+                              <!-- Profile Photo -->
+                              <div class="relative w-12 h-12 rounded-full overflow-hidden border-2 mb-2 bg-slate-950 shrink-0 border-slate-800">
+                                <img [src]="getProxiedPhotoUrl(player.photoUrl)" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+                              </div>
+
+                              <!-- Player Name -->
+                              <p class="text-[10px] font-bold text-slate-300 truncate w-full text-center leading-tight">
+                                {{ player.name }}
+                              </p>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    } @else {
+                      <div class="flex items-center gap-2 rounded-2xl border border-dashed border-slate-800/60 bg-slate-950/15 px-4 py-3 text-slate-500 text-xs italic">
+                        No {{ cat.title.toLowerCase() }} bought yet
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+
+            </div>
+          }
+        </div>
+      } @empty {
+        <div class="rounded-2xl border border-slate-800 p-8 text-center bg-slate-900/40 text-slate-450 font-medium">
+          No participating teams have registered in this space.
+        </div>
+      }
+    </div>
+  </main>
+</div>

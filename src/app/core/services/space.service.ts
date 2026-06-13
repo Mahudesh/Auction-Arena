@@ -11,10 +11,12 @@ import {
   docData,
   getDoc,
   getDocs,
+  or,
   query,
   serverTimestamp,
   updateDoc,
   where,
+  writeBatch,
 } from '@angular/fire/firestore';
 import { Observable, map } from 'rxjs';
 
@@ -37,7 +39,13 @@ export class SpaceService {
    */
   mySpaces(uid: string): Observable<Space[]> {
     return runInInjectionContext(this.injector, () => {
-      const q = query(this.spacesRef, where('members', 'array-contains', uid));
+      const q = query(
+        this.spacesRef,
+        or(
+          where('members', 'array-contains', uid),
+          where('banned', 'array-contains', uid)
+        )
+      );
       return (collectionData(q, { idField: 'id' }) as Observable<Space[]>).pipe(
         map((spaces) => this.sortByNewest(spaces)),
       );
@@ -66,7 +74,12 @@ export class SpaceService {
   }
 
   /** Creates a space owned by the current user; returns its join code. */
-  async createSpace(name: string, visibility: SpaceVisibility): Promise<string> {
+  async createSpace(
+    name: string,
+    visibility: SpaceVisibility,
+    bidTimer: number = 20,
+    maxBudget: number = 12000
+  ): Promise<string> {
     const user = this.auth.currentUser();
     if (!user) {
       throw new Error('You must be signed in to create a space.');
@@ -82,6 +95,9 @@ export class SpaceService {
       joinCode,
       members: [user.uid], // creator is the first member
       createdAt: serverTimestamp(),
+      bidTimer,
+      maxBudget,
+      banned: [], // initialize empty banned list
     });
 
     return joinCode;
@@ -101,6 +117,9 @@ export class SpaceService {
     const snap = await getDoc(ref);
     if (snap.exists()) {
       const spaceData = snap.data() as Space;
+      if (spaceData.banned && spaceData.banned.includes(user.uid)) {
+        throw new Error('You have been banned from this auction room.');
+      }
       if (spaceData.members && spaceData.members.length >= 5) {
         throw new Error('This auction room has reached its maximum capacity of 5 members.');
       }
@@ -135,6 +154,10 @@ export class SpaceService {
 
     const match = snapshot.docs[0];
     const space = match.data() as Omit<Space, 'id'>;
+
+    if (space.banned && space.banned.includes(user.uid)) {
+      return { status: 'banned' };
+    }
 
     if (space.members.includes(user.uid)) {
       return { status: 'already', spaceId: match.id, name: space.name };
@@ -171,6 +194,56 @@ export class SpaceService {
     const snapshot = await getDocs(announcementsRef);
     await Promise.all(snapshot.docs.map((d) => deleteDoc(d.ref)));
     await deleteDoc(doc(this.firestore, 'spaces', spaceId));
+  }
+
+  /** Bans a user, evicts their participant document, and releases their purchased players. */
+  async banUser(spaceId: string, uid: string): Promise<void> {
+    const spaceRef = doc(this.firestore, 'spaces', spaceId);
+    
+    // 1. Remove from members list and add to banned list in the space doc
+    await updateDoc(spaceRef, {
+      members: arrayRemove(uid),
+      banned: arrayUnion(uid)
+    });
+
+    // 2. Delete the user's participant profile
+    const pRef = doc(this.firestore, `spaces/${spaceId}/participants`, uid);
+    await deleteDoc(pRef);
+
+    // 3. Reset any players bought by this participant back to UNSOLD
+    const playersRef = collection(this.firestore, `spaces/${spaceId}/players`);
+    const q = query(playersRef, where('soldTo', '==', uid));
+    const playersSnap = await getDocs(q);
+
+    const batch = writeBatch(this.firestore);
+    playersSnap.docs.forEach((d) => {
+      batch.update(d.ref, {
+        status: 'UNSOLD',
+        soldTo: null,
+        soldPrice: null
+      });
+    });
+
+    // 4. If they held the current highest bid, reset the current bid to the player's base price
+    const spaceSnap = await getDoc(spaceRef);
+    if (spaceSnap.exists()) {
+      const spaceData = spaceSnap.data();
+      if (spaceData['currentBidderId'] === uid && spaceData['currentPlayerId']) {
+        const currentPlayerId = spaceData['currentPlayerId'];
+        const playerRef = doc(this.firestore, `spaces/${spaceId}/players`, currentPlayerId);
+        const playerSnap = await getDoc(playerRef);
+        const basePrice = playerSnap.exists() ? (playerSnap.data()?.[ 'basePrice' ] || 20) : 20;
+
+        batch.update(spaceRef, {
+          currentBid: basePrice,
+          currentBidderId: null,
+          currentBidderName: null,
+          currentBidderTeamId: null
+        });
+      }
+    }
+
+    await batch.commit();
   }
 
   /** Newest-first sort done in memory (avoids needing a composite index for now). */

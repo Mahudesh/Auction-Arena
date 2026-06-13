@@ -15,6 +15,61 @@ import { Announcement, REACTION_EMOJIS } from '../../models/announcement.model';
 import { AppUser } from '../../models/user.model';
 import { AuctionPlayer, AuctionParticipant, BidLog, IPL_TEAMS, IPLTeam } from '../../models/auction.model';
 import { AutoAnimateDirective } from '../../shared/directives/auto-animate.directive';
+import confetti from 'canvas-confetti';
+
+const CATEGORY_ORDER = ['BA', 'AL', 'WK', 'FA', 'SP', 'UBA', 'UAL', 'UWK', 'UFA', 'USP'];
+
+export function parseSet(s: string) {
+  const match = s.match(/^([A-Za-z]+)(\d+)$/);
+  if (!match) return { prefix: s, num: 999 };
+  return { prefix: match[1], num: parseInt(match[2], 10) };
+}
+
+export function compareSets(s1: string, s2: string): number {
+  const p1 = parseSet(s1);
+  const p2 = parseSet(s2);
+
+  const isM1 = p1.prefix === 'M';
+  const isM2 = p2.prefix === 'M';
+
+  if (isM1 && !isM2) return -1;
+  if (!isM1 && isM2) return 1;
+  if (isM1 && isM2) {
+    return p1.num - p2.num;
+  }
+
+  if (p1.num !== p2.num) {
+    return p1.num - p2.num;
+  }
+
+  const idx1 = CATEGORY_ORDER.indexOf(p1.prefix);
+  const idx2 = CATEGORY_ORDER.indexOf(p2.prefix);
+  const val1 = idx1 === -1 ? 999 : idx1;
+  const val2 = idx2 === -1 ? 999 : idx2;
+
+  return val1 - val2;
+}
+
+export function getSetLabel(setCode: string): string {
+  const p = parseSet(setCode);
+  if (p.prefix === 'M') {
+    return `Marquee Set ${p.num}`;
+  }
+  const labels: Record<string, string> = {
+    'BA': 'Batter Set',
+    'AL': 'All-Rounder Set',
+    'WK': 'Wicketkeeper Set',
+    'FA': 'Fast Bowler Set',
+    'SP': 'Spin Bowler Set',
+    'UBA': 'Uncapped Batter Set',
+    'UAL': 'Uncapped All-Rounder Set',
+    'UWK': 'Uncapped Wicketkeeper Set',
+    'UFA': 'Uncapped Fast Bowler Set',
+    'USP': 'Uncapped Spin Bowler Set'
+  };
+  const base = labels[p.prefix] || `${p.prefix} Set`;
+  return `${base} ${p.num}`;
+}
 
 @Component({
   selector: 'app-space-detail',
@@ -52,6 +107,10 @@ export class SpaceDetail implements OnDestroy {
   } | null>(null);
   protected readonly showExitWarning = signal(false);
   protected readonly selectedFranchise = signal<AuctionParticipant | null>(null);
+  protected readonly setCompletionOverlay = signal<{
+    show: boolean;
+    setName: string;
+  } | null>(null);
 
   protected readonly selectedFranchisePlayers = computed(() => {
     const franchise = this.selectedFranchise();
@@ -64,15 +123,28 @@ export class SpaceDetail implements OnDestroy {
     const allrounders = bought.filter(p => p.role === 'All-Rounder');
     const wicketkeepers = bought.filter(p => p.role === 'Wicketkeeper');
 
+    // The franchise's marquee buy — highlighted with a ⭐ in the modal.
+    const topBuyId = bought.reduce<{ id: string; price: number }>(
+      (top, p) => ((p.soldPrice || 0) > top.price ? { id: p.id, price: p.soldPrice || 0 } : top),
+      { id: '', price: -1 },
+    ).id;
+
     return {
       batsmen,
       bowlers,
       allrounders,
       wicketkeepers,
       totalCount: bought.length,
-      overseasCount: bought.filter(p => p.nationality !== 'India').length
+      overseasCount: bought.filter(p => p.nationality !== 'India').length,
+      // Budget starts at dynamic maxBudget; spent = start − remaining.
+      totalBudget: this.startingBudget(),
+      spent: this.startingBudget() - franchise.budget,
+      topBuyId,
     };
   });
+
+  /** Dynamic starting budget based on space properties (default 120 Cr / 12000 Lakhs). */
+  protected readonly startingBudget = computed(() => this.space()?.maxBudget || 12000);
 
   // --- Real-time Auction Streams ---
   protected readonly players = toSignal(this.auctionService.watchPlayers(this.spaceId), { initialValue: [] as AuctionPlayer[] });
@@ -127,7 +199,35 @@ export class SpaceDetail implements OnDestroy {
     const plist = this.players() || [];
     if (!s) return [];
     // Filter all players that are UNBIDDEN and not the current player
-    return plist.filter(p => p.status === 'UNBIDDEN' && p.id !== s.currentPlayerId);
+    const list = plist.filter(p => p.status === 'UNBIDDEN' && p.id !== s.currentPlayerId);
+    return [...list].sort((a, b) => compareSets(a.set || '', b.set || ''));
+  });
+
+  protected readonly groupedUpcomingPlayers = computed(() => {
+    const list = this.upcomingPlayers();
+    if (list.length === 0) return [];
+    
+    // Group by set
+    const groupsMap = new Map<string, AuctionPlayer[]>();
+    for (const p of list) {
+      const setCode = p.set || 'Other';
+      if (!groupsMap.has(setCode)) {
+        groupsMap.set(setCode, []);
+      }
+      groupsMap.get(setCode)!.push(p);
+    }
+    
+    // Convert to array and sort groups by set code
+    const groups = Array.from(groupsMap.entries()).map(([setCode, players]) => {
+      return {
+        setCode,
+        setName: players[0]?.setName || getSetLabel(setCode),
+        players
+      };
+    });
+    
+    groups.sort((a, b) => compareSets(a.setCode, b.setCode));
+    return groups;
   });
 
   // --- Derived Auction State Computations ---
@@ -147,6 +247,11 @@ export class SpaceDetail implements OnDestroy {
     return !!s && !!u && s.currentBidderId === u.uid;
   });
 
+  /** True for a beat after the user loses the lead on the active player. */
+  protected readonly wasOutbid = signal(false);
+  private prevHighest = false;
+  private prevPlayerId: string | null = null;
+
 
 
   // --- Local Timer Signals ---
@@ -156,6 +261,8 @@ export class SpaceDetail implements OnDestroy {
 
   // --- Action Loading Indicators ---
   protected readonly seeding = signal(false);
+  protected readonly seedingBatch = signal(0);
+  protected readonly seedingTotalBatches = signal(0);
   protected readonly resetting = signal(false);
   protected readonly bidding = signal(false);
   protected readonly startingPlayer = signal(false);
@@ -175,6 +282,27 @@ export class SpaceDetail implements OnDestroy {
   private readonly announcedCompletedPlayers = new Set<string>();
   private isFirstPlayersLoad = true;
 
+  // --- Space Deletion State ---
+  protected readonly spaceDeleted = signal(false);
+  protected readonly spaceDeletedCountdown = signal(5);
+  private spaceDeletedInterval: any = null;
+
+  // --- Post-Auction Signals ---
+  protected readonly concludingAuction = signal(false);
+  protected readonly confirmEndAuction = signal(false);
+  protected readonly endingAuction = signal(false);
+  protected readonly confirmResetPool = signal(false);
+  protected readonly confirmBanParticipant = signal<AuctionParticipant | null>(null);
+
+  private readonly onVisibilityChange = () => {
+    if (document.visibilityState === 'visible') {
+      const s = this.space();
+      if (s && s.biddingEndTime) {
+        this.startLocalTimer(s.biddingEndTime);
+      }
+    }
+  };
+
   constructor() {
     // Reactive updates for timer, auto-join participant, and text-to-speech triggers
     // Automatically register user as a bidder when in the auction tab
@@ -187,6 +315,18 @@ export class SpaceDetail implements OnDestroy {
           displayName: u.displayName || 'Bidder',
           photoURL: u.photoURL
         });
+      }
+    });
+
+    // Real-time eviction checking: if user is added to banned list, redirect immediately
+    effect(() => {
+      const s = this.space();
+      const u = this.user();
+      if (s && u) {
+        if (s.banned && s.banned.includes(u.uid)) {
+          this.toast.error('You have been banned from this auction room.');
+          this.router.navigate(['/dashboard']);
+        }
       }
     });
 
@@ -242,6 +382,12 @@ export class SpaceDetail implements OnDestroy {
             teamId: p.status === 'SOLD' ? (p.soldToTeamId || undefined) : undefined
           });
 
+          // Check if this was the last player in the current set/pool
+          const pSet = p.set;
+          const setPlayers = currentPlayersList.filter(pl => pl.set === pSet);
+          // A set is completed if all of its players have status SOLD or UNSOLD
+          const isSetFinished = !!pSet && setPlayers.every(pl => pl.status === 'SOLD' || pl.status === 'UNSOLD');
+
           // Clear any existing overlay timeouts first
           if (this.overlayTimeout1) {
             clearTimeout(this.overlayTimeout1);
@@ -252,26 +398,48 @@ export class SpaceDetail implements OnDestroy {
             this.overlayTimeout2 = null;
           }
 
-          // Transition to fetching next player screen after 3 seconds
-          this.overlayTimeout1 = setTimeout(() => {
-            this.soldOverlay.set({
-              show: true,
-              playerName: '',
-              status: 'FETCHING'
-            });
-            this.overlayTimeout1 = null;
-          }, 3000);
+          if (isSetFinished) {
+            // Show set completion screen after 3 seconds of showing the player result
+            this.overlayTimeout1 = setTimeout(() => {
+              this.soldOverlay.set(null);
+              this.setCompletionOverlay.set({
+                show: true,
+                setName: p.setName || (pSet ? getSetLabel(pSet) : 'Unknown Set')
+              });
+              this.overlayTimeout1 = null;
 
-          // Auto-dismiss the overlay after 5 seconds total
-          this.overlayTimeout2 = setTimeout(() => {
-            this.soldOverlay.set(null);
-            this.overlayTimeout2 = null;
-          }, 5000);
+              // Close the set completion overlay after another 3 seconds
+              this.overlayTimeout2 = setTimeout(() => {
+                this.setCompletionOverlay.set(null);
+                this.overlayTimeout2 = null;
+              }, 3000);
+            }, 3000);
+          } else {
+            // Transition to fetching next player screen after 3 seconds
+            this.overlayTimeout1 = setTimeout(() => {
+              this.soldOverlay.set({
+                show: true,
+                playerName: '',
+                status: 'FETCHING'
+              });
+              this.overlayTimeout1 = null;
+            }, 3000);
+
+            // Auto-dismiss the overlay after 5 seconds total
+            this.overlayTimeout2 = setTimeout(() => {
+              this.soldOverlay.set(null);
+              this.overlayTimeout2 = null;
+            }, 5000);
+          }
 
           if (p.status === 'SOLD') {
             const buyer = p.soldToTeamName || p.soldToName || 'Unknown Team';
             this.speak(`Sold! ${p.name} goes to ${buyer} for ${this.formatPriceText(p.soldPrice || 0)}!`);
             this.playGavelStrike();
+            // Celebrate only when the buyer is the current user — their squad grew.
+            if (p.soldTo && p.soldTo === this.user()?.uid) {
+              this.celebrateWin(p.soldToTeamId);
+            }
           } else if (p.status === 'UNSOLD') {
             this.speak(`${p.name} goes unsold.`);
             this.playGavelStrike();
@@ -295,12 +463,69 @@ export class SpaceDetail implements OnDestroy {
         }
       }
     });
+
+    // Real-time listener for space deletion
+    let spaceLoaded = false;
+    effect(() => {
+      const s = this.space();
+      if (s) {
+        spaceLoaded = true;
+      } else if (spaceLoaded && !s) {
+        this.triggerSpaceDeleted();
+      }
+    });
+
+    // Watch for auction conclusion to trigger loader overlay and redirection
+    let transitionTriggered = false;
+    effect(() => {
+      const s = this.space();
+      if (s && s.auctionStatus === 'CONCLUDED' && !transitionTriggered) {
+        transitionTriggered = true;
+        this.triggerPostAuctionLoader();
+      }
+    });
+
+    // Detect the "you've been outbid" moment: the user held the lead on the
+    // active player, then lost it to someone else while bidding is still open.
+    effect(() => {
+      const highest = this.isHighestBidder();
+      const s = this.space();
+      const playerId = s?.currentPlayerId ?? null;
+      // Read biddingEndTime (changes only on real bid events) rather than the
+      // 200ms timeLeft() signal, so this effect doesn't fire 5×/second.
+      const end = s?.biddingEndTime;
+      const biddingOpen = !!end && end.toMillis() > Date.now();
+
+      // New player on the block → clear any stale outbid flag.
+      if (playerId !== this.prevPlayerId) {
+        this.prevPlayerId = playerId;
+        this.prevHighest = highest;
+        this.wasOutbid.set(false);
+        return;
+      }
+
+      if (this.prevHighest && !highest && biddingOpen) {
+        this.wasOutbid.set(true);
+        this.playWarningTickSound();
+      } else if (highest) {
+        this.wasOutbid.set(false);
+      }
+      this.prevHighest = highest;
+    });
+
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
   }
 
   ngOnDestroy(): void {
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    this.clearSpaceDeletedTimers();
     this.stopLocalTimer();
     if (this.speechUtterance) {
       window.speechSynthesis.cancel();
+    }
+    if (this.sharedAudioCtx) {
+      void this.sharedAudioCtx.close();
+      this.sharedAudioCtx = null;
     }
     if (this.redirectTimeout) {
       clearTimeout(this.redirectTimeout);
@@ -363,7 +588,7 @@ export class SpaceDetail implements OnDestroy {
   private speak(text: string): void {
     window.speechSynthesis.cancel();
     this.speechUtterance = new SpeechSynthesisUtterance(text);
-    this.speechUtterance.rate = 1.1; // Fast-paced auctioneer style
+    this.speechUtterance.rate = 1.35; // Speed up to prevent overlap before next player loads
     const voices = window.speechSynthesis.getVoices();
     const englishVoice = voices.find(v => v.lang.startsWith('en'));
     if (englishVoice) {
@@ -373,9 +598,32 @@ export class SpaceDetail implements OnDestroy {
   }
 
   // --- Web Audio Synthesizer (Realistic sounds without static assets) ---
+
+  /**
+   * One shared AudioContext, lazily created. Creating a new context per sound
+   * leaks them — browsers cap the count (~6), after which playback throws and
+   * the main thread bogs down. We reuse one and resume it if the tab suspended
+   * it (browsers suspend audio contexts in background tabs).
+   */
+  private sharedAudioCtx: AudioContext | null = null;
+  private getAudioContext(): AudioContext | null {
+    try {
+      if (!this.sharedAudioCtx) {
+        this.sharedAudioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      }
+      if (this.sharedAudioCtx.state === 'suspended') {
+        void this.sharedAudioCtx.resume();
+      }
+      return this.sharedAudioCtx;
+    } catch {
+      return null;
+    }
+  }
+
   private playGavelStrike(): void {
     try {
-      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const audioCtx = this.getAudioContext();
+      if (!audioCtx) return;
       const strike = (delay: number) => {
         const osc = audioCtx.createOscillator();
         const gainNode = audioCtx.createGain();
@@ -410,7 +658,8 @@ export class SpaceDetail implements OnDestroy {
 
   private playTickSound(): void {
     try {
-      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const audioCtx = this.getAudioContext();
+      if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
       const gainNode = audioCtx.createGain();
 
@@ -432,7 +681,8 @@ export class SpaceDetail implements OnDestroy {
 
   private playWarningTickSound(): void {
     try {
-      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const audioCtx = this.getAudioContext();
+      if (!audioCtx) return;
 
       const playSingleWarning = (delay: number, pitch = 1500) => {
         const osc = audioCtx.createOscillator();
@@ -472,6 +722,7 @@ export class SpaceDetail implements OnDestroy {
         this.timeLeft.set(0);
         this.timePercentage.set(0);
         this.stopLocalTimer();
+        this.bidding.set(false); // Reset loading state on expiration
         if (this.isOwner()) {
           this.triggerAutoClose();
         }
@@ -482,8 +733,9 @@ export class SpaceDetail implements OnDestroy {
       const prevSeconds = this.timeLeft();
       this.timeLeft.set(seconds);
 
-      // Smooth percentage calculation (base = 20s)
-      const pct = Math.min(100, Math.max(0, (diff / 20000) * 100));
+      // Smooth percentage calculation based on custom bidTimer
+      const timerSec = this.space()?.bidTimer ?? 20;
+      const pct = Math.min(100, Math.max(0, (diff / (timerSec * 1000)) * 100));
       this.timePercentage.set(pct);
 
       // Play tick warnings
@@ -531,16 +783,32 @@ export class SpaceDetail implements OnDestroy {
         clearTimeout(this.autoCloseTimeout);
       }
 
-      // Automatically queue the next player after a 4-second delay (gives time for sound effects/announcements)
-      this.autoCloseTimeout = setTimeout(() => {
-        const plist = this.players() || [];
-        const unbidden = plist.filter(p => p.status === 'UNBIDDEN');
-        const unsold = plist.filter(p => p.status === 'UNSOLD');
-        const pool = unbidden.length > 0 ? unbidden : unsold;
+      // Predict if the set finishes with this player completion.
+      // Since cp is about to be marked SOLD or UNSOLD, it is complete.
+      const plist = this.players() || [];
+      const currentSet = cp.set;
+      const setPlayers = plist.filter(p => p.set === currentSet);
+      const isSetFinished = !!currentSet && setPlayers.every(p => p.id === cp.id ? true : (p.status === 'SOLD' || p.status === 'UNSOLD'));
 
-        if (pool.length > 0) {
-          const idx = Math.floor(Math.random() * pool.length);
-          const nextPlayer = pool[idx];
+      // If the set completed, wait 8.2s (3s player overlay + 3s set overlay + 2.2s fetching buffer)
+      // Otherwise wait 5.2s (3s player overlay + 2.2s fetching buffer)
+      const delayMs = isSetFinished ? 8200 : 5200;
+
+      // Automatically queue the next player after the delay
+      this.autoCloseTimeout = setTimeout(() => {
+        const updatedList = this.players() || [];
+        const unbidden = updatedList.filter(p => p.status === 'UNBIDDEN');
+
+        if (unbidden.length > 0) {
+          // Identify active set (the first set that has unbidden players)
+          const uniqueSets = Array.from(new Set(unbidden.map(p => p.set || ''))).filter(Boolean);
+          uniqueSets.sort(compareSets);
+          const activeSet = uniqueSets[0];
+          const activeSetPlayers = unbidden.filter(p => p.set === activeSet);
+
+          const idx = Math.floor(Math.random() * activeSetPlayers.length);
+          const nextPlayer = activeSetPlayers[idx];
+
           this.auctionService.startPlayerAuction(this.spaceId, nextPlayer)
             .then(() => {
               this.toast.success(`Active player set: ${nextPlayer.name}`);
@@ -555,8 +823,11 @@ export class SpaceDetail implements OnDestroy {
           this.speak("The IPL Mega Auction has successfully concluded! Thank you for participating.");
           this.toast.success("Auction concluded! All players have been auctioned.");
           this.closingPlayer.set(false);
+          this.auctionService.endAuction(this.spaceId).catch(err => {
+            console.error('Failed to auto-end auction:', err);
+          });
         }
-      }, 5200);
+      }, delayMs);
 
     } catch (err: any) {
       console.error('Auto close failed:', err);
@@ -567,12 +838,17 @@ export class SpaceDetail implements OnDestroy {
   // --- Host Dashboard Operations ---
   protected async seedAuction(): Promise<void> {
     this.seeding.set(true);
+    this.seedingBatch.set(0);
+    this.seedingTotalBatches.set(0);
     try {
       const res = await fetch('/data/players.json');
       if (!res.ok) throw new Error('Could not download players.json dataset');
       const list = await res.json();
-      await this.auctionService.seedAuctionPlayers(this.spaceId, list);
-      this.toast.success('Successfully seeded 50 players into the auction!');
+      await this.auctionService.seedAuctionPlayers(this.spaceId, list, (current, total) => {
+        this.seedingBatch.set(current);
+        this.seedingTotalBatches.set(total);
+      });
+      this.toast.success(`Successfully seeded ${list.length} players into the auction!`);
     } catch (err: any) {
       this.toast.error('Failed to seed: ' + err.message);
     } finally {
@@ -580,8 +856,12 @@ export class SpaceDetail implements OnDestroy {
     }
   }
 
+  protected openResetConfirm(): void {
+    this.confirmResetPool.set(true);
+  }
+
   protected async resetAuction(): Promise<void> {
-    if (!confirm('Are you sure you want to reset the auction? All budgets and purchases will be cleared.')) return;
+    this.confirmResetPool.set(false);
     this.resetting.set(true);
     try {
       await this.auctionService.resetAuction(this.spaceId);
@@ -596,17 +876,21 @@ export class SpaceDetail implements OnDestroy {
   protected async startNextPlayer(): Promise<void> {
     const plist = this.players() || [];
     const unbidden = plist.filter(p => p.status === 'UNBIDDEN');
-    const unsold = plist.filter(p => p.status === 'UNSOLD');
-    const pool = unbidden.length > 0 ? unbidden : unsold;
 
-    if (pool.length === 0) {
+    if (unbidden.length === 0) {
       this.toast.info('No more players left in the pool!');
       return;
     }
     this.startingPlayer.set(true);
     try {
-      const idx = Math.floor(Math.random() * pool.length);
-      const nextPlayer = pool[idx];
+      // Pick randomly within the active set
+      const uniqueSets = Array.from(new Set(unbidden.map(p => p.set || ''))).filter(Boolean);
+      uniqueSets.sort(compareSets);
+      const activeSet = uniqueSets[0];
+      const activeSetPlayers = unbidden.filter(p => p.set === activeSet);
+
+      const idx = Math.floor(Math.random() * activeSetPlayers.length);
+      const nextPlayer = activeSetPlayers[idx];
       await this.auctionService.startPlayerAuction(this.spaceId, nextPlayer);
       this.toast.success(`Active player set: ${nextPlayer.name}`);
     } catch (err: any) {
@@ -653,10 +937,37 @@ export class SpaceDetail implements OnDestroy {
     return team ? team.logo : '👤';
   }
 
+  protected getTeamLogoUrl(teamId?: string | null): string | null {
+    if (!teamId) return null;
+    const team = IPL_TEAMS.find(t => t.id === teamId);
+    return team?.logoUrl || null;
+  }
+
   protected getTeamColor(teamId?: string | null): string {
     if (!teamId) return 'from-slate-700 to-slate-800';
     const team = IPL_TEAMS.find(t => t.id === teamId);
     return team ? team.color : 'from-slate-700 to-slate-800';
+  }
+
+  /** Raw brand hex for a team — used to tint the franchise modal glow/header. */
+  protected getTeamHex(teamId?: string | null): string {
+    const team = teamId ? IPL_TEAMS.find(t => t.id === teamId) : null;
+    return team?.bgHex || '#6366f1'; // fall back to the app's indigo accent
+  }
+
+  /**
+   * Confetti burst in the winning franchise's colours when the current user
+   * lands a player. Two angled cannons from the bottom corners.
+   */
+  private celebrateWin(teamId?: string | null): void {
+    const colors = [this.getTeamHex(teamId), '#ffffff', '#fbbf24'];
+    // zIndex above the SOLD overlay (z-50); fires even under "reduce motion"
+    // since this celebration is a deliberate, user-requested reward.
+    const base = { spread: 75, startVelocity: 55, ticks: 220, zIndex: 200, colors };
+    confetti({ ...base, particleCount: 90, origin: { x: 0, y: 0.95 }, angle: 60 });
+    confetti({ ...base, particleCount: 90, origin: { x: 1, y: 0.95 }, angle: 120 });
+    // A central burst on top of the overlay card for extra punch.
+    confetti({ ...base, particleCount: 60, origin: { x: 0.5, y: 0.4 }, startVelocity: 40 });
   }
 
   protected async selectTeam(teamId: string, teamName: string): Promise<void> {
@@ -805,12 +1116,100 @@ export class SpaceDetail implements OnDestroy {
     const u = this.user();
     if (u) {
       if (this.isOwner()) {
-        await this.auctionService.closeAndDestroyAuction(this.spaceId);
+        await this.auctionService.hostLeaveAuction(this.spaceId, u.uid);
       } else {
         await this.auctionService.leaveAuction(this.spaceId, u.uid);
       }
     }
     this.router.navigate(['/dashboard']);
+  }
+
+  private triggerSpaceDeleted(): void {
+    if (this.deletingSpace() || this.leaving()) return;
+    if (this.spaceDeleted()) return;
+
+    this.spaceDeleted.set(true);
+    this.spaceDeletedCountdown.set(5);
+
+    this.stopLocalTimer();
+    if (this.speechUtterance) {
+      window.speechSynthesis.cancel();
+    }
+
+    this.spaceDeletedInterval = setInterval(() => {
+      const current = this.spaceDeletedCountdown();
+      if (current > 1) {
+        this.spaceDeletedCountdown.set(current - 1);
+      } else {
+        this.clearSpaceDeletedTimers();
+        this.exitToDashboardDirectly();
+      }
+    }, 1000);
+  }
+
+  protected exitToDashboardDirectly(): void {
+    this.clearSpaceDeletedTimers();
+    this.router.navigate(['/dashboard']);
+  }
+
+  private clearSpaceDeletedTimers(): void {
+    if (this.spaceDeletedInterval) {
+      clearInterval(this.spaceDeletedInterval);
+      this.spaceDeletedInterval = null;
+    }
+  }
+
+  private triggerPostAuctionLoader(): void {
+    this.concludingAuction.set(true);
+    this.stopLocalTimer();
+    if (this.speechUtterance) {
+      window.speechSynthesis.cancel();
+    }
+    setTimeout(() => {
+      this.concludingAuction.set(false);
+      this.router.navigate(['/spaces', this.spaceId, 'post-auction-analysis']);
+    }, 5000);
+  }
+
+  protected openEndAuctionConfirm(): void {
+    this.menuOpen.set(false);
+    this.confirmEndAuction.set(true);
+  }
+
+  protected async endAuction(): Promise<void> {
+    this.endingAuction.set(true);
+    try {
+      await this.auctionService.endAuction(this.spaceId);
+      this.confirmEndAuction.set(false);
+      this.toast.success('Auction concluded!');
+    } catch (err: any) {
+      this.toast.error('Failed to end auction: ' + err.message);
+      console.error(err);
+    } finally {
+      this.endingAuction.set(false);
+    }
+  }
+
+  protected banParticipant(participant: AuctionParticipant, event: Event): void {
+    event.stopPropagation();
+    this.confirmBanParticipant.set(participant);
+  }
+
+  protected cancelBanParticipant(): void {
+    this.confirmBanParticipant.set(null);
+  }
+
+  protected async confirmBan(): Promise<void> {
+    const target = this.confirmBanParticipant();
+    if (!target) return;
+    try {
+      await this.spaces.banUser(this.spaceId, target.uid);
+      this.toast.success(`Manager "${target.displayName.split(' (')[0]}" banned successfully.`);
+      this.confirmBanParticipant.set(null);
+    } catch (err: any) {
+      this.toast.error('Failed to ban manager: ' + err.message);
+      console.error(err);
+    }
   }
 
   protected readonly draft = signal('');
@@ -920,7 +1319,7 @@ export class SpaceDetail implements OnDestroy {
       const u = this.user();
       if (u) {
         if (this.isOwner()) {
-          await this.auctionService.closeAndDestroyAuction(this.spaceId);
+          await this.auctionService.hostLeaveAuction(this.spaceId, u.uid);
         } else {
           await this.auctionService.leaveAuction(this.spaceId, u.uid);
         }

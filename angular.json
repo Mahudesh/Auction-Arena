@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "collab-platform": {
+    "auction-arena": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -71,10 +71,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "collab-platform:build:production"
+              "buildTarget": "auction-arena:build:production"
             },
             "development": {
-              "buildTarget": "collab-platform:build:development"
+              "buildTarget": "auction-arena:build:development"
             }
           },
           "defaultConfiguration": "development"

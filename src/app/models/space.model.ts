@@ -5,7 +5,7 @@ export type SpaceVisibility = 'public' | 'private';
 
 /** Outcome of attempting to join a space by its code. */
 export interface JoinResult {
-  status: 'joined' | 'already' | 'not-found' | 'full';
+  status: 'joined' | 'already' | 'not-found' | 'full' | 'banned';
   spaceId?: string;
   name?: string;
 }
@@ -51,6 +51,9 @@ export interface Space {
   currentBidderId?: string | null;
   currentBidderName?: string | null;
   biddingEndTime?: Timestamp | null;
-  auctionStatus?: 'WAITING' | 'LIVE' | 'PAUSED';
+  auctionStatus?: 'WAITING' | 'LIVE' | 'PAUSED' | 'CONCLUDED';
+  bidTimer?: number;
+  maxBudget?: number;
+  banned?: string[];
 }
 

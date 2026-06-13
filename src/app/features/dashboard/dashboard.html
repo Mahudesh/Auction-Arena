@@ -1,8 +1,8 @@
 <div class="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-hidden">
   <!-- Decorative Grid & Ambient Blobs -->
   <div class="absolute inset-0 pointer-events-none z-0">
-    <div class="absolute -top-40 right-0 w-[500px] h-[500px] rounded-full bg-indigo-600/5 blur-3xl"></div>
-    <div class="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-indigo-500/5 blur-3xl"></div>
+    <div class="animate-float absolute -top-40 right-0 w-[500px] h-[500px] rounded-full bg-indigo-600/5 blur-3xl"></div>
+    <div class="animate-float absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-indigo-500/5 blur-3xl" style="animation-delay: -4.5s"></div>
     <div class="absolute inset-0 bg-[linear-gradient(to_right,#0f172a_1px,transparent_1px),linear-gradient(to_bottom,#0f172a_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-25"></div>
   </div>
 
@@ -26,9 +26,9 @@
                 {{ (u.displayName || u.email || '?').charAt(0).toUpperCase() }}
               </span>
             }
-            <div class="hidden leading-tight sm:block text-left">
-              <p class="text-sm font-semibold text-slate-200">{{ u.displayName || 'Manager' }}</p>
-              <p class="text-xs text-slate-500 font-mono">{{ u.email }}</p>
+            <div class="hidden leading-tight sm:block text-left min-w-0 max-w-[180px]">
+              <p class="text-sm font-semibold text-slate-200 truncate" [title]="u.displayName || 'Manager'">{{ u.displayName || 'Manager' }}</p>
+              <p class="text-xs text-slate-500 font-mono truncate" [title]="u.email">{{ u.email }}</p>
             </div>
           </div>
           <button
@@ -47,7 +47,18 @@
     <!-- Page header + actions -->
     <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between border-b border-slate-900 pb-8">
       <div>
-        <h1 class="text-3xl font-black tracking-tight text-white">Auction Rooms</h1>
+        <div class="flex items-center gap-3">
+          <h1 class="text-3xl font-black tracking-tight text-white">Auction Rooms</h1>
+          @if (liveCount() > 0) {
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-red-950/60 border border-red-500/30 px-2.5 py-1 text-[11px] font-bold text-red-400">
+              <span class="relative flex h-2 w-2">
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75"></span>
+                <span class="relative inline-flex h-2 w-2 rounded-full bg-red-500"></span>
+              </span>
+              {{ liveCount() }} live now
+            </span>
+          }
+        </div>
         <p class="mt-2 text-sm text-slate-400">Join or create a live multiplayer bidding arena. Max 5 members per room.</p>
       </div>
       <div class="flex items-center gap-3">
@@ -110,71 +121,196 @@
               tabindex="0"
               role="button"
               [attr.aria-label]="'Open ' + space.name"
-              [class]="isOwner(space) 
-                ? 'group relative cursor-pointer overflow-hidden rounded-2xl border border-amber-500/20 bg-slate-900/40 p-5 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-xl hover:shadow-amber-500/5 transition duration-300' 
+              [class]="space.banned && space.banned.includes(user()?.uid ?? '')
+                ? 'group relative cursor-not-allowed overflow-hidden rounded-2xl border border-red-950/60 bg-slate-950/20 p-5 opacity-60 transition duration-300'
+                : isLive(space)
+                ? 'group relative cursor-pointer overflow-hidden rounded-2xl border border-red-500/40 bg-slate-900/40 p-5 hover:-translate-y-1 transition duration-300 live-glow'
+                : space.auctionStatus === 'CONCLUDED'
+                ? 'group relative cursor-pointer overflow-hidden rounded-2xl border border-emerald-500/20 bg-slate-900/40 p-5 hover:-translate-y-1 hover:border-emerald-500/55 hover:shadow-xl hover:shadow-emerald-500/5 transition duration-300'
+                : isOwner(space)
+                ? 'group relative cursor-pointer overflow-hidden rounded-2xl border border-amber-500/20 bg-slate-900/40 p-5 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-xl hover:shadow-amber-500/5 transition duration-300'
                 : 'group relative cursor-pointer overflow-hidden rounded-2xl border border-slate-900 bg-slate-900/40 p-5 hover:-translate-y-1 hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/5 transition duration-300'"
             >
               <!-- Top Glow Bar -->
-              <div [class]="isOwner(space)
+              <div [class]="space.banned && space.banned.includes(user()?.uid ?? '')
+                ? 'absolute inset-x-0 top-0 h-[3px] bg-red-950/80 opacity-65'
+                : isLive(space)
+                ? 'absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-red-500 to-orange-400 opacity-90'
+                : space.auctionStatus === 'CONCLUDED'
+                ? 'absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 to-teal-400 opacity-80'
+                : isOwner(space)
                 ? 'absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-500 to-yellow-400 opacity-80'
                 : 'absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-indigo-500 to-sky-400 opacity-0 transition group-hover:opacity-100'">
               </div>
 
-              <div class="flex items-start justify-between gap-3">
-                <h3 class="font-bold text-slate-100 text-lg group-hover:text-white transition flex items-center gap-1.5">
-                  @if (isOwner(space)) {
-                    <span class="text-amber-400" title="Host">👑</span>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-bold text-slate-100 text-lg group-hover:text-white transition flex items-center gap-1.5 min-w-0">
+                  @if (space.banned && space.banned.includes(user()?.uid ?? '')) {
+                    <span class="text-red-500 shrink-0" title="Banned">🚫</span>
+                  } @else if (isOwner(space)) {
+                    <span class="text-amber-400 shrink-0" title="Host">👑</span>
                   }
-                  {{ space.name }}
+                  <span class="truncate" [class.text-slate-500]="space.banned && space.banned.includes(user()?.uid ?? '')" [class.line-through]="space.banned && space.banned.includes(user()?.uid ?? '')">{{ space.name }}</span>
                 </h3>
-                
-                <!-- Member Count / Capacity Limit Indicator -->
-                <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold bg-slate-950 border border-slate-800 text-indigo-400">
-                  {{ space.members.length }}/5
-                </span>
+
+                <div class="flex shrink-0 items-center gap-1.5">
+                  @if (space.banned && space.banned.includes(user()?.uid ?? '')) {
+                    <span class="inline-flex items-center gap-1 rounded-full bg-red-950/70 border border-red-500/40 px-2.5 py-0.5 text-[11px] font-black text-red-400">
+                      <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                      BANNED
+                    </span>
+                  } @else if (isLive(space)) {
+                    <!-- Live badge with countdown -->
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-red-950/70 border border-red-500/40 px-2.5 py-0.5 text-[11px] font-black text-red-400">
+                      <span class="relative flex h-1.5 w-1.5">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75"></span>
+                        <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                      </span>
+                      @if (secondsLeft(space) !== null) {
+                        <span [class]="(secondsLeft(space) ?? 99) <= 5 ? 'text-red-300 animate-pulse' : ''" class="font-mono tabular-nums">⏱ {{ formatClock(space) }}</span>
+                      } @else {
+                        LIVE
+                      }
+                    </span>
+                  } @else if (space.auctionStatus === 'CONCLUDED') {
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/70 border border-emerald-500/40 px-2.5 py-0.5 text-[11px] font-black text-emerald-400">
+                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                      COMPLETED
+                    </span>
+                  }
+
+                  <!-- Owner-only kebab menu -->
+                  @if (isOwner(space)) {
+                    <div class="relative">
+                      <button
+                        type="button"
+                        (click)="toggleMenu(space, $event)"
+                        [attr.aria-expanded]="menuOpenId() === space.id"
+                        aria-haspopup="true"
+                        [attr.aria-label]="'Options for ' + space.name"
+                        class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white"
+                      >
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z" />
+                        </svg>
+                      </button>
+                      @if (menuOpenId() === space.id) {
+                        <div class="fixed inset-0 z-10" (click)="toggleMenu(space, $event)" aria-hidden="true"></div>
+                        <div
+                          class="animate-pop-in absolute right-0 top-full z-20 mt-1.5 w-40 overflow-hidden rounded-xl border border-slate-800 bg-slate-900 py-1 shadow-xl"
+                          role="menu"
+                        >
+                          <button
+                            type="button"
+                            (click)="requestDelete(space, $event)"
+                            role="menuitem"
+                            class="flex w-full items-center gap-2 px-3 py-2 text-sm font-semibold text-red-400 transition hover:bg-red-950/40"
+                          >
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                            </svg>
+                            Delete Room
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
               </div>
 
-              <div class="mt-3.5 flex items-center gap-2 text-xs text-slate-400 font-semibold">
-                @if (space.visibility === 'public') {
-                  <span class="inline-flex items-center gap-1 rounded-full bg-emerald-950/60 px-2 py-0.5 border border-emerald-500/30 text-emerald-400">
+              <!-- Member presence pips -->
+              <div class="mt-3 flex items-center gap-2">
+                <div class="flex items-center gap-1" [attr.aria-label]="space.members.length + ' of 5 managers'">
+                  @for (slot of [0,1,2,3,4]; track slot) {
+                    <span class="h-1.5 w-4 rounded-full transition-colors duration-300"
+                      [class]="slot < space.members.length ? (isLive(space) ? 'bg-red-400' : space.auctionStatus === 'CONCLUDED' ? 'bg-emerald-400' : 'bg-indigo-400') : 'bg-slate-800'"></span>
+                  }
+                </div>
+                <span class="text-[11px] font-bold text-slate-500">{{ space.members.length }}/5</span>
+                @if (!isLive(space) && space.auctionStatus !== 'CONCLUDED' && !(space.banned && space.banned.includes(user()?.uid ?? '')) && space.visibility === 'public') {
+                  <span class="ml-auto inline-flex items-center gap-1 rounded-full bg-emerald-950/60 px-2 py-0.5 text-[11px] font-semibold border border-emerald-500/30 text-emerald-400">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                     Public
                   </span>
-                } @else {
-                  <span class="inline-flex items-center gap-1 rounded-full bg-slate-950 px-2 py-0.5 border border-slate-800 text-slate-400">
+                } @else if (!isLive(space) && space.auctionStatus !== 'CONCLUDED' && !(space.banned && space.banned.includes(user()?.uid ?? ''))) {
+                  <span class="ml-auto inline-flex items-center gap-1 rounded-full bg-slate-950 px-2 py-0.5 text-[11px] font-semibold border border-slate-800 text-slate-400">
                     Private
-                  </span>
-                }
-                
-                @if (space.auctionStatus === 'LIVE') {
-                  <span class="inline-flex items-center gap-1 rounded-full bg-red-950/60 px-2 py-0.5 border border-red-500/30 text-red-400 font-bold">
-                    LIVE BIDDING
                   </span>
                 }
               </div>
 
-              <div class="mt-6 flex items-center justify-between border-t border-slate-900 pt-4">
-                <span class="text-xs text-slate-500 font-medium">By {{ space.createdByName }}</span>
-                <button
-                  type="button"
-                  (click)="copyCode(space, $event)"
-                  [attr.aria-label]="'Copy join code ' + space.joinCode"
-                  class="flex items-center gap-1.5 rounded-lg bg-slate-950 border border-slate-800 px-3 py-1.5 font-mono text-xs tracking-wider text-slate-400 transition hover:bg-slate-900 hover:text-slate-200"
-                >
-                  {{ space.joinCode }}
-                  @if (copiedId() === space.id) {
-                    <svg class="h-3.5 w-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                    </svg>
-                  } @else {
-                    <svg class="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
-                    </svg>
-                  }
-                </button>
+              <!-- Live ticker: what's happening right now -->
+              @if (hasPlayerOnBlock(space)) {
+                <div class="mt-4 rounded-xl border border-red-500/20 bg-red-950/20 px-3 py-2.5 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[9px] font-bold uppercase tracking-widest text-red-400/80">On the block</span>
+                    <span class="text-xs font-bold text-slate-100 truncate">{{ space.currentPlayerName }}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 border-t border-red-500/10 pt-1.5">
+                    <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500">Top bid</span>
+                    @if (space.currentBidderName) {
+                      <span class="flex items-center gap-1.5 min-w-0">
+                        @for (bid of [space.currentBid]; track bid) {
+                          <span class="bid-bump font-mono text-sm font-black text-amber-400">{{ formatBid(space.currentBid) }}</span>
+                        }
+                        <span class="text-[11px] font-semibold text-slate-400 truncate">· {{ space.currentBidderName }}</span>
+                      </span>
+                    } @else {
+                      <span class="text-[11px] font-semibold text-slate-500 italic">No bids yet · base {{ formatBid(space.currentBid) }}</span>
+                    }
+                  </div>
+                </div>
+              } @else if (isLive(space)) {
+                <div class="mt-4 rounded-xl border border-red-500/15 bg-red-950/10 px-3 py-2.5 flex items-center gap-2 text-[11px] font-semibold text-red-400/80">
+                  <span class="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                  Auction live · next player loading…
+                </div>
+              }
+
+              <div class="mt-5 flex items-center justify-between border-t border-slate-900 pt-4">
+                <span class="text-xs text-slate-500 font-medium truncate">By {{ space.createdByName }}</span>
+                @if (space.banned && space.banned.includes(user()?.uid ?? '')) {
+                  <span class="inline-flex items-center gap-1.5 rounded-lg bg-red-950/40 border border-red-900/30 px-3 py-1.5 text-xs font-bold text-red-400">
+                    🚫 Access Revoked
+                  </span>
+                } @else {
+                  <button
+                    type="button"
+                    (click)="copyCode(space, $event)"
+                    [attr.aria-label]="'Copy join code ' + space.joinCode"
+                    class="shrink-0 flex items-center gap-1.5 rounded-lg bg-slate-950 border border-slate-800 px-3 py-1.5 font-mono text-xs tracking-wider text-slate-400 transition hover:bg-slate-900 hover:text-slate-200"
+                  >
+                    {{ space.joinCode }}
+                    @if (copiedId() === space.id) {
+                      <svg class="h-3.5 w-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                      </svg>
+                    } @else {
+                      <svg class="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
+                      </svg>
+                    }
+                  </button>
+                }
               </div>
             </li>
           }
+
+          <!-- Ghost "Create Room" tile — fills the row and doubles as a CTA -->
+          <li>
+            <button
+              type="button"
+              (click)="openCreate()"
+              class="group flex h-full min-h-[160px] w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-800 bg-slate-900/10 p-5 text-slate-500 transition hover:-translate-y-1 hover:border-indigo-500/50 hover:bg-slate-900/30 hover:text-indigo-300"
+            >
+              <span class="grid h-11 w-11 place-items-center rounded-full border border-dashed border-slate-700 transition group-hover:border-indigo-500/50 group-hover:bg-indigo-500/10">
+                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+                </svg>
+              </span>
+              <span class="text-xs font-bold uppercase tracking-wider">Create a Room</span>
+            </button>
+          </li>
         </ul>
       }
     </section>
@@ -200,17 +336,44 @@
       } @else {
         <ul role="list" appAutoAnimate class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           @for (space of discover(); track space.id) {
-            <li class="rounded-2xl border border-slate-900 bg-slate-900/40 p-5 hover:border-slate-800 transition">
+            <li [class]="isLive(space)
+              ? 'rounded-2xl border border-red-500/30 bg-slate-900/40 p-5 transition'
+              : space.auctionStatus === 'CONCLUDED'
+              ? 'rounded-2xl border border-emerald-500/30 bg-slate-900/40 p-5 transition'
+              : 'rounded-2xl border border-slate-900 bg-slate-900/40 p-5 hover:border-slate-800 transition'">
               <div class="flex items-start justify-between gap-3">
-                <h3 class="font-bold text-slate-100 text-lg">{{ space.name }}</h3>
-                <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold bg-slate-950 border border-slate-800 text-slate-400">
-                  {{ space.members.length }}/5
-                </span>
+                <h3 class="font-bold text-slate-100 text-lg truncate">{{ space.name }}</h3>
+                @if (isLive(space)) {
+                  <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-red-950/70 border border-red-500/40 px-2.5 py-0.5 text-[11px] font-black text-red-400">
+                    <span class="relative flex h-1.5 w-1.5">
+                      <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75"></span>
+                      <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                    </span>
+                    LIVE
+                  </span>
+                } @else if (space.auctionStatus === 'CONCLUDED') {
+                  <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-emerald-950/70 border border-emerald-500/40 px-2.5 py-0.5 text-[11px] font-black text-emerald-400">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                    COMPLETED
+                  </span>
+                }
               </div>
-              <p class="mt-2 text-xs text-slate-400 font-semibold">
-                By {{ space.createdByName }}
-              </p>
-              
+              <div class="mt-2.5 flex items-center gap-2">
+                <div class="flex items-center gap-1" [attr.aria-label]="space.members.length + ' of 5 managers'">
+                  @for (slot of [0,1,2,3,4]; track slot) {
+                    <span class="h-1.5 w-4 rounded-full" [class]="slot < space.members.length ? (space.auctionStatus === 'CONCLUDED' ? 'bg-emerald-400' : 'bg-indigo-400') : 'bg-slate-800'"></span>
+                  }
+                </div>
+                <span class="text-[11px] font-bold text-slate-500">{{ space.members.length }}/5</span>
+                <span class="ml-auto text-xs text-slate-400 font-semibold truncate">By {{ space.createdByName }}</span>
+              </div>
+              @if (hasPlayerOnBlock(space)) {
+                <div class="mt-3 flex items-center justify-between gap-2 rounded-lg border border-red-500/15 bg-red-950/15 px-2.5 py-1.5">
+                  <span class="text-[9px] font-bold uppercase tracking-widest text-red-400/80 shrink-0">Bidding</span>
+                  <span class="text-[11px] font-bold text-slate-200 truncate">{{ space.currentPlayerName }} · {{ formatBid(space.currentBid) }}</span>
+                </div>
+              }
+
               <button
                 type="button"
                 (click)="joinPublic(space)"
@@ -286,6 +449,78 @@
             Public rooms are listed under Discover Lobbies. Private rooms require a direct join code.
           </p>
 
+          <!-- Dynamic Bid Timer Slider -->
+          <label for="bid-timer" class="mt-5 block text-xs font-bold uppercase tracking-wider text-slate-400 flex justify-between items-center">
+            <span>Bid Timer</span>
+            <span class="font-mono text-sm font-bold text-indigo-400">{{ newBidTimer() }} seconds</span>
+          </label>
+          <div class="mt-2 flex items-center gap-3">
+            <span class="text-[10px] text-slate-500 font-mono">10s</span>
+            <div class="relative flex-1 flex items-center">
+              <!-- Slider snap/tick marks -->
+              <div class="absolute inset-x-[8px] pointer-events-none flex items-center h-full">
+                @for (tick of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track tick) {
+                  @let pct = tick * 10;
+                  @let isFilled = (newBidTimer() - 10) / 50 * 100 >= pct;
+                  <span 
+                    [style.left.%]="pct" 
+                    [class]="isFilled ? 'bg-indigo-300 shadow-[0_0_5px_rgba(99,102,241,0.8)]' : 'bg-slate-950'"
+                    class="absolute w-1.5 h-1.5 rounded-full -translate-x-1/2 transition-colors duration-200 border border-slate-900/40">
+                  </span>
+                }
+              </div>
+              <input
+                id="bid-timer"
+                name="bidTimer"
+                type="range"
+                min="10"
+                max="60"
+                step="5"
+                [ngModel]="newBidTimer()"
+                (ngModelChange)="newBidTimer.set($event)"
+                [style.background]="'linear-gradient(to right, #6366f1 0%, #a855f7 ' + ((newBidTimer() - 10) / 50 * 100) + '%, #0f172a ' + ((newBidTimer() - 10) / 50 * 100) + '%, #0f172a 100%)'"
+                class="relative z-10 w-full h-1.5 rounded-lg appearance-none cursor-pointer focus:outline-none transition-all duration-150"
+              />
+            </div>
+            <span class="text-[10px] text-slate-500 font-mono">60s</span>
+          </div>
+
+          <!-- Dynamic Purse Limit Slider -->
+          <label for="max-budget" class="mt-5 block text-xs font-bold uppercase tracking-wider text-slate-400 flex justify-between items-center">
+            <span>Team Purse Limit</span>
+            <span class="font-mono text-sm font-bold text-indigo-400">{{ newMaxBudget() }} Crore</span>
+          </label>
+          <div class="mt-2 flex items-center gap-3">
+            <span class="text-[10px] text-slate-500 font-mono">60 Cr</span>
+            <div class="relative flex-1 flex items-center">
+              <!-- Slider snap/tick marks -->
+              <div class="absolute inset-x-[8px] pointer-events-none flex items-center h-full">
+                @for (step of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; track step) {
+                  @let pct = step * (100 / 12);
+                  @let isFilled = (newMaxBudget() - 60) / 60 * 100 >= pct;
+                  <span 
+                    [style.left.%]="pct" 
+                    [class]="isFilled ? 'bg-indigo-300 shadow-[0_0_5px_rgba(99,102,241,0.8)]' : 'bg-slate-950'"
+                    class="absolute w-1.5 h-1.5 rounded-full -translate-x-1/2 transition-colors duration-200 border border-slate-900/40">
+                  </span>
+                }
+              </div>
+              <input
+                id="max-budget"
+                name="maxBudget"
+                type="range"
+                min="60"
+                max="120"
+                step="5"
+                [ngModel]="newMaxBudget()"
+                (ngModelChange)="newMaxBudget.set($event)"
+                [style.background]="'linear-gradient(to right, #6366f1 0%, #a855f7 ' + ((newMaxBudget() - 60) / 60 * 100) + '%, #0f172a ' + ((newMaxBudget() - 60) / 60 * 100) + '%, #0f172a 100%)'"
+                class="relative z-10 w-full h-1.5 rounded-lg appearance-none cursor-pointer focus:outline-none transition-all duration-150"
+              />
+            </div>
+            <span class="text-[10px] text-slate-500 font-mono">120 Cr</span>
+          </div>
+
           @if (createError()) {
             <p role="alert" class="mt-3 text-xs text-red-400 font-semibold">{{ createError() }}</p>
           }
@@ -355,6 +590,45 @@
             </button>
           </div>
         </form>
+      </div>
+    </div>
+  }
+
+  <!-- ===== Delete Room Confirm ===== -->
+  @if (confirmDeleteSpace(); as target) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="delete-title" (keydown.escape)="cancelDelete()">
+      <div class="animate-fade-in absolute inset-0 bg-slate-950/80 backdrop-blur-sm" (click)="cancelDelete()" aria-hidden="true"></div>
+      <div class="animate-pop-in relative w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl z-10 text-left">
+        <div class="flex items-start gap-3">
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-red-500/15 text-red-400" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <h2 id="delete-title" class="text-xl font-black text-white">Delete “{{ target.name }}”?</h2>
+            <p class="mt-1.5 text-sm text-slate-400">
+              This permanently removes the room and <strong class="text-slate-300">everything in it</strong> — the auction pool, all bids, every franchise, and announcements. This can't be undone.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-7 flex justify-end gap-3 border-t border-slate-800/80 pt-5">
+          <button type="button" (click)="cancelDelete()" [disabled]="!!deletingId()" class="rounded-xl border border-slate-800 bg-slate-950 hover:bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-400 transition disabled:opacity-60">
+            Cancel
+          </button>
+          <button type="button" (click)="confirmDelete()" [disabled]="!!deletingId()" class="flex items-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 px-5 py-2.5 text-xs font-bold text-white transition disabled:opacity-60">
+            @if (deletingId()) {
+              <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" />
+              </svg>
+              Deleting…
+            } @else {
+              Delete Room
+            }
+          </button>
+        </div>
       </div>
     </div>
   }

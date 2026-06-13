@@ -1,6 +1,7 @@
 import {
   Component,
   ElementRef,
+  OnDestroy,
   computed,
   effect,
   inject,
@@ -14,6 +15,7 @@ import { of, switchMap, tap } from 'rxjs';
 
 import { AuthService } from '../../core/services/auth.service';
 import { SpaceService } from '../../core/services/space.service';
+import { AuctionService } from '../../core/services/auction.service';
 import { ToastService } from '../../core/services/toast.service';
 import { Space, SpaceVisibility } from '../../models/space.model';
 import { AutoAnimateDirective } from '../../shared/directives/auto-animate.directive';
@@ -23,13 +25,61 @@ import { AutoAnimateDirective } from '../../shared/directives/auto-animate.direc
   imports: [FormsModule, AutoAnimateDirective],
   templateUrl: './dashboard.html',
 })
-export class Dashboard {
+export class Dashboard implements OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly spaces = inject(SpaceService);
+  private readonly auction = inject(AuctionService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
 
   protected readonly user = this.auth.currentUser;
+
+  /**
+   * A 1Hz clock signal driving every card's live countdown. One shared timer
+   * (not one per card) keeps the dashboard cheap; reads are reactive.
+   */
+  protected readonly now = signal(Date.now());
+  private readonly clock = setInterval(() => this.now.set(Date.now()), 1000);
+
+  ngOnDestroy(): void {
+    clearInterval(this.clock);
+  }
+
+  /** A room is live when its auction is running (status set by AuctionService). */
+  protected isLive(space: Space): boolean {
+    return space.auctionStatus === 'LIVE';
+  }
+
+  /** Live AND a player is currently on the block (vs. live-but-between-players). */
+  protected hasPlayerOnBlock(space: Space): boolean {
+    return this.isLive(space) && !!space.currentPlayerName;
+  }
+
+  /** Whole seconds left on the current bid window, or null when not counting down. */
+  protected secondsLeft(space: Space): number | null {
+    const end = space.biddingEndTime;
+    if (!end) return null;
+    const diff = end.toMillis() - this.now();
+    return diff <= 0 ? 0 : Math.ceil(diff / 1000);
+  }
+
+  /** mm:ss for the countdown pill. */
+  protected formatClock(space: Space): string {
+    const s = this.secondsLeft(space) ?? 0;
+    const m = Math.floor(s / 60);
+    return `${m}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  /** Lakhs → "₹X.XX Cr" / "₹X L" for the live bid figure. */
+  protected formatBid(lakhs: number | undefined): string {
+    const v = lakhs ?? 0;
+    return v >= 100 ? `₹${(v / 100).toFixed(2)} Cr` : `₹${v} L`;
+  }
+
+  /** How many of the user's rooms are live right now — drives the header pulse. */
+  protected readonly liveCount = computed(
+    () => this.mySpaces().filter((s) => s.auctionStatus === 'LIVE').length,
+  );
 
   // Track first emission so we can show skeletons instead of an empty flash.
   protected readonly mySpacesLoaded = signal(false);
@@ -65,6 +115,8 @@ export class Dashboard {
   protected readonly showCreate = signal(false);
   protected readonly newName = signal('');
   protected readonly newVisibility = signal<SpaceVisibility>('public');
+  protected readonly newBidTimer = signal(20);
+  protected readonly newMaxBudget = signal(120);
   protected readonly creating = signal(false);
   protected readonly createError = signal<string | null>(null);
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
@@ -98,7 +150,57 @@ export class Dashboard {
 
   /** Open a space's detail/announcements page. */
   protected open(space: Space): void {
+    if (space.banned && space.banned.includes(this.user()?.uid ?? '')) {
+      this.toast.error('You have been banned from this auction room.');
+      return;
+    }
     this.router.navigate(['/spaces', space.id]);
+  }
+
+  // --- Per-card owner kebab menu + delete ---
+  /** Which card's kebab menu is open (only one at a time). */
+  protected readonly menuOpenId = signal<string | null>(null);
+  /** Space awaiting delete confirmation. */
+  protected readonly confirmDeleteSpace = signal<Space | null>(null);
+  /** Space id currently being deleted (drives the spinner). */
+  protected readonly deletingId = signal<string | null>(null);
+
+  protected toggleMenu(space: Space, event: Event): void {
+    event.stopPropagation();
+    this.menuOpenId.update((id) => (id === space.id ? null : space.id));
+  }
+
+  protected requestDelete(space: Space, event: Event): void {
+    event.stopPropagation();
+    this.menuOpenId.set(null);
+    this.confirmDeleteSpace.set(space);
+  }
+
+  protected cancelDelete(): void {
+    if (this.deletingId()) return;
+    this.confirmDeleteSpace.set(null);
+  }
+
+  /**
+   * Deletes everything tied to the space: auction docs (players, bids,
+   * participants) via the auction service, then announcements + the space
+   * document itself. The live list drops the card automatically.
+   */
+  protected async confirmDelete(): Promise<void> {
+    const space = this.confirmDeleteSpace();
+    if (!space) return;
+    this.deletingId.set(space.id);
+    try {
+      await this.auction.closeAndDestroyAuction(space.id);
+      await this.spaces.deleteSpace(space.id);
+      this.toast.success(`“${space.name}” deleted`);
+      this.confirmDeleteSpace.set(null);
+    } catch (err) {
+      this.toast.error('Could not delete the room. Please try again.');
+      console.error('Delete room failed', err);
+    } finally {
+      this.deletingId.set(null);
+    }
   }
 
   /** Copy a space's join code to the clipboard with brief visual + toast feedback. */
@@ -120,6 +222,8 @@ export class Dashboard {
   protected openCreate(): void {
     this.newName.set('');
     this.newVisibility.set('public');
+    this.newBidTimer.set(20);
+    this.newMaxBudget.set(120);
     this.createError.set(null);
     this.showCreate.set(true);
   }
@@ -138,7 +242,8 @@ export class Dashboard {
     this.creating.set(true);
     this.createError.set(null);
     try {
-      await this.spaces.createSpace(name, this.newVisibility());
+      const budgetLakhs = this.newMaxBudget() * 100; // e.g. 120 Cr -> 12000 Lakhs
+      await this.spaces.createSpace(name, this.newVisibility(), this.newBidTimer(), budgetLakhs);
       this.showCreate.set(false);
       this.toast.success(`“${name}” created`);
     } catch (err) {
@@ -181,6 +286,9 @@ export class Dashboard {
           return;
         case 'full':
           this.joinError.set(`“${result.name}” is full. Max 5 members allowed.`);
+          return;
+        case 'banned':
+          this.joinError.set('You have been banned from this auction room.');
           return;
         case 'joined':
           this.toast.success(`Joined “${result.name}”`);

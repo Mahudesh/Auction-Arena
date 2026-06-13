@@ -112,8 +112,89 @@ body {
   animation: slide-in-down 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Squad cards "deal out" on open — pair with an inline animation-delay per index. */
+@keyframes deal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.deal-in {
+  opacity: 0;
+  animation: deal-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Meter fill grows from 0 to its target width when the modal opens. */
+@keyframes meter-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.meter-fill {
+  transform-origin: left;
+  animation: meter-fill 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Live auction card: a slow red breathing glow so it reads as "happening now". */
+@keyframes live-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35), 0 0 18px -4px rgba(239, 68, 68, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.6), 0 0 28px -2px rgba(239, 68, 68, 0.55);
+  }
+}
+
+.live-glow {
+  animation: live-glow 2.2s ease-in-out infinite;
+}
+
+/* Replays whenever the bid value's element is re-created (tracked by amount). */
+@keyframes bid-bump {
+  0% {
+    transform: scale(1);
+    color: rgb(250, 204, 21);
+  }
+  35% {
+    transform: scale(1.18);
+    color: rgb(250, 204, 21);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.bid-bump {
+  display: inline-block;
+  animation: bid-bump 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Toast lifetime bar — width set via animation-duration bound in the template. */
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toast-progress {
+  animation: toast-progress linear forwards;
+}
+
 .feed-track {
-  animation: feed-scroll 16s linear infinite;
+  animation: feed-scroll 28s linear infinite;
 }
 
 /* ---------------------------------------------------------------------------
@@ -131,11 +212,94 @@ body {
   }
 
   .animate-float,
-  .feed-track,
   .animate-pop-in,
   .animate-fade-in,
   .animate-slide-in-right,
-  .animate-slide-in-down {
+  .animate-slide-in-down,
+  .meter-fill,
+  .live-glow,
+  .bid-bump,
+  .toast-progress {
+    animation: none;
+  }
+
+  .deal-in {
+    opacity: 1;
     animation: none;
   }
 }
+
+/* Premium Custom Range Slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 6px;
+}
+
+input[type="range"]::-moz-range-track {
+  background: transparent;
+  height: 6px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5px; /* Center the thumb on the track */
+  height: 16px;
+  width: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #6366f1;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+  background: #6366f1;
+  border-color: #a855f7;
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.8);
+}
+
+input[type="range"]::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #6366f1;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="range"]::-moz-range-thumb:hover {
+  transform: scale(1.25);
+  background: #6366f1;
+  border-color: #a855f7;
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.8);
+}
+
+/* Dynamic Franchise Card Glows */
+.franchise-select-card {
+  --team-brand: #6366f1;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.franchise-select-card:hover:not(:disabled) {
+  transform: translateY(-6px) scale(1.03) !important;
+  border-color: var(--team-brand) !important;
+  box-shadow: 
+    0 20px 25px -5px rgba(0, 0, 0, 0.6), 
+    0 0 35px -5px var(--team-brand) !important;
+}
+
+.franchise-select-card:active:not(:disabled) {
+  transform: translateY(-2px) scale(0.97) !important;
+}
+

@@ -14,7 +14,8 @@ import {
   Timestamp,
   deleteDoc,
   where,
-  getDocs
+  getDocs,
+  getDoc
 } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -25,29 +26,49 @@ export class AuctionService {
   private readonly firestore = inject(Firestore);
   private readonly auth = inject(AuthService);
 
-  /** Seeding the 50 players from JSON to subcollection */
-  async seedAuctionPlayers(spaceId: string, players: Omit<AuctionPlayer, 'soldTo' | 'soldToName'>[]): Promise<void> {
-    const batch = writeBatch(this.firestore);
+  /** Seeding the players from JSON to subcollection in chunks of 450 to avoid Firestore limits */
+  async seedAuctionPlayers(
+    spaceId: string, 
+    players: Omit<AuctionPlayer, 'soldTo' | 'soldToName'>[],
+    onProgress?: (currentBatch: number, totalBatches: number) => void
+  ): Promise<void> {
+    const chunkSize = 200;
+    const totalBatches = Math.ceil(players.length / chunkSize);
     
-    players.forEach(p => {
-      const pRef = doc(this.firestore, `spaces/${spaceId}/players`, p.id);
-      batch.set(pRef, {
-        id: p.id,
-        name: p.name,
-        role: p.role,
-        nationality: p.nationality,
-        basePrice: p.basePrice,
-        photoUrl: p.photoUrl,
-        status: 'UNBIDDEN',
-        soldPrice: 0,
-        soldTo: null,
-        soldToName: null
+    for (let i = 0; i < players.length; i += chunkSize) {
+      const chunk = players.slice(i, i + chunkSize);
+      const batch = writeBatch(this.firestore);
+      
+      chunk.forEach(p => {
+        const pRef = doc(this.firestore, `spaces/${spaceId}/players`, p.id);
+        batch.set(pRef, {
+          id: p.id,
+          name: p.name,
+          role: p.role,
+          nationality: p.nationality,
+          basePrice: p.basePrice,
+          photoUrl: p.photoUrl,
+          status: 'UNBIDDEN',
+          soldPrice: 0,
+          soldTo: null,
+          soldToName: null,
+          set: p.set || null,
+          setName: p.setName || null,
+          cappedStatus: p.cappedStatus || null
+        });
       });
-    });
+      
+      await batch.commit();
+
+      if (onProgress) {
+        onProgress(Math.floor(i / chunkSize) + 1, totalBatches);
+      }
+    }
 
     // Reset space auction fields
     const spaceRef = doc(this.firestore, 'spaces', spaceId);
-    batch.update(spaceRef, {
+    const spaceBatch = writeBatch(this.firestore);
+    spaceBatch.update(spaceRef, {
       currentPlayerId: null,
       currentPlayerName: null,
       currentBid: 0,
@@ -56,8 +77,7 @@ export class AuctionService {
       biddingEndTime: null,
       auctionStatus: 'LIVE'
     });
-
-    await batch.commit();
+    await spaceBatch.commit();
   }
 
   /** Reset all collections and reset budgets */
@@ -71,6 +91,11 @@ export class AuctionService {
     const participantsRef = collection(this.firestore, `spaces/${spaceId}/participants`);
     const participantsSnapshot = await getDocs(query(participantsRef));
 
+    const spaceRef = doc(this.firestore, 'spaces', spaceId);
+    const spaceSnap = await getDoc(spaceRef);
+    const spaceData = spaceSnap.exists() ? spaceSnap.data() : null;
+    const maxBudget = spaceData?.['maxBudget'] || 12000;
+
     const batch = writeBatch(this.firestore);
 
     // Delete players
@@ -81,11 +106,10 @@ export class AuctionService {
 
     // Reset budgets for participants
     participantsSnapshot.docs.forEach(d => {
-      batch.update(d.ref, { budget: 12000 }); // Reset to 120 Cr
+      batch.update(d.ref, { budget: maxBudget }); // Reset to dynamic maxBudget
     });
 
     // Reset space state
-    const spaceRef = doc(this.firestore, 'spaces', spaceId);
     batch.update(spaceRef, {
       currentPlayerId: null,
       currentPlayerName: null,
@@ -99,17 +123,25 @@ export class AuctionService {
     await batch.commit();
   }
 
-  /** Ensure participant record exists with initial 120 Cr budget */
+  /** Ensure participant record exists with dynamic initial budget */
   async joinAuctionAsParticipant(spaceId: string, user: { uid: string, displayName: string, photoURL: string | null }): Promise<void> {
+    const spaceRef = doc(this.firestore, 'spaces', spaceId);
     const pRef = doc(this.firestore, `spaces/${spaceId}/participants`, user.uid);
     await runTransaction(this.firestore, async (transaction) => {
+      const spaceSnap = await transaction.get(spaceRef);
+      if (!spaceSnap.exists()) {
+        throw new Error('Space does not exist');
+      }
+      const spaceData = spaceSnap.data();
+      const maxBudget = spaceData?.['maxBudget'] || 12000;
+
       const pSnap = await transaction.get(pRef);
       if (!pSnap.exists()) {
         transaction.set(pRef, {
           uid: user.uid,
           displayName: user.displayName || 'Anonymous Team',
           photoURL: user.photoURL,
-          budget: 12000 // 120.00 Crore in Lakhs
+          budget: maxBudget
         });
       }
     });
@@ -211,9 +243,10 @@ export class AuctionService {
         throw new Error('Insufficient budget to place this bid.');
       }
 
-      // 5. Reset timer to full 20s on every single bid
+      // 5. Reset timer to custom bidTimer on every single bid
+      const timerSec = spaceData['bidTimer'] || 20;
       const now = Date.now();
-      const newEndTime = Timestamp.fromMillis(now + 20000);
+      const newEndTime = Timestamp.fromMillis(now + (timerSec * 1000));
 
       // 6. Update Space Document
       transaction.update(spaceRef, {
@@ -243,9 +276,12 @@ export class AuctionService {
   }
 
   /** Put player on block, update space and start timer */
-  async startPlayerAuction(spaceId: string, player: AuctionPlayer, durationSeconds = 20): Promise<void> {
+  async startPlayerAuction(spaceId: string, player: AuctionPlayer, durationSeconds?: number): Promise<void> {
     const spaceRef = doc(this.firestore, 'spaces', spaceId);
     const playerRef = doc(this.firestore, `spaces/${spaceId}/players`, player.id);
+    const spaceSnap = await getDoc(spaceRef);
+    const spaceData = spaceSnap.exists() ? spaceSnap.data() : null;
+    const timerSec = durationSeconds ?? spaceData?.['bidTimer'] ?? 20;
 
     const batch = writeBatch(this.firestore);
 
@@ -260,7 +296,7 @@ export class AuctionService {
       currentBidderId: null,
       currentBidderName: null,
       currentBidderTeamId: null,
-      biddingEndTime: Timestamp.fromMillis(Date.now() + durationSeconds * 1000),
+      biddingEndTime: Timestamp.fromMillis(Date.now() + timerSec * 1000),
       auctionStatus: 'LIVE'
     });
 
@@ -421,6 +457,41 @@ export class AuctionService {
     }
   }
 
+  /**
+   * Host leaves the auction: stop bidding and tear down players/bids, but KEEP
+   * the other participants' docs intact. Their clients detect the owner's
+   * absence (owner participant removed) and show the "Host has left" modal,
+   * then self-remove as they redirect. Resets space state to WAITING.
+   */
+  async hostLeaveAuction(spaceId: string, ownerUid: string): Promise<void> {
+    const playersRef = collection(this.firestore, `spaces/${spaceId}/players`);
+    const playersSnapshot = await getDocs(query(playersRef));
+
+    const bidsRef = collection(this.firestore, `spaces/${spaceId}/bids`);
+    const bidsSnapshot = await getDocs(query(bidsRef));
+
+    const batch = writeBatch(this.firestore);
+
+    playersSnapshot.docs.forEach((d) => batch.delete(d.ref));
+    bidsSnapshot.docs.forEach((d) => batch.delete(d.ref));
+
+    // Remove ONLY the owner's participant — this is the signal others detect.
+    batch.delete(doc(this.firestore, `spaces/${spaceId}/participants`, ownerUid));
+
+    const spaceRef = doc(this.firestore, 'spaces', spaceId);
+    batch.update(spaceRef, {
+      currentPlayerId: null,
+      currentPlayerName: null,
+      currentBid: 0,
+      currentBidderId: null,
+      currentBidderName: null,
+      biddingEndTime: null,
+      auctionStatus: 'WAITING',
+    });
+
+    await batch.commit();
+  }
+
   /** Destroys all auction documents and resets space state when Host leaves */
   async closeAndDestroyAuction(spaceId: string): Promise<void> {
     const playersRef = collection(this.firestore, `spaces/${spaceId}/players`);
@@ -457,4 +528,22 @@ export class AuctionService {
 
     await batch.commit();
   }
+
+  /** Manually conclude the auction and clear active player fields */
+  async endAuction(spaceId: string): Promise<void> {
+    const spaceRef = doc(this.firestore, 'spaces', spaceId);
+    await runTransaction(this.firestore, async (transaction) => {
+      transaction.update(spaceRef, {
+        auctionStatus: 'CONCLUDED',
+        currentPlayerId: null,
+        currentPlayerName: null,
+        currentBid: 0,
+        currentBidderId: null,
+        currentBidderName: null,
+        currentBidderTeamId: null,
+        biddingEndTime: null
+      });
+    });
+  }
 }
+

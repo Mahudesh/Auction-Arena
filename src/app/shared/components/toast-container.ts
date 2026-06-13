@@ -9,14 +9,15 @@ import { ToastService } from '../../core/services/toast.service';
 @Component({
   selector: 'app-toast-container',
   template: `
-    <div class="pointer-events-none fixed left-1/2 top-4 z-[100] flex w-full max-w-sm -translate-x-1/2 flex-col items-center gap-2.5 px-4">
+    <div class="pointer-events-none fixed left-1/2 top-5 z-[100] flex w-full max-w-md -translate-x-1/2 flex-col items-center gap-3 px-4">
       @for (toast of toasts(); track toast.id) {
         <div
           role="status"
-          class="animate-slide-in-down pointer-events-auto flex w-full items-start gap-3 overflow-hidden rounded-xl border border-l-4 bg-white px-4 py-3 shadow-lg shadow-slate-900/5 ring-1 ring-black/5"
-          [class]="borderClass(toast.type)"
+          class="animate-slide-in-down pointer-events-auto relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl border bg-slate-900/90 px-4 py-3.5 shadow-2xl backdrop-blur-md"
+          [class]="cardClass(toast.type)"
         >
-          <span class="mt-0.5 shrink-0" [class]="iconClass(toast.type)">
+          <!-- Tinted icon disc -->
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full" [class]="iconWrapClass(toast.type)">
             @switch (toast.type) {
               @case ('success') {
                 <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -35,17 +36,24 @@ import { ToastService } from '../../core/services/toast.service';
               }
             }
           </span>
-          <p class="flex-1 text-sm text-slate-700">{{ toast.message }}</p>
+          <p class="flex-1 text-sm font-semibold text-slate-100 leading-snug">{{ toast.message }}</p>
           <button
             type="button"
             (click)="toastService.dismiss(toast.id)"
-            class="shrink-0 text-slate-400 transition hover:text-slate-600"
+            class="shrink-0 rounded-lg p-1 text-slate-500 transition hover:bg-white/10 hover:text-slate-200"
             aria-label="Dismiss"
           >
             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
             </svg>
           </button>
+
+          <!-- Countdown progress bar: shrinks over the toast's lifetime -->
+          <span
+            class="toast-progress absolute bottom-0 left-0 h-1 w-full origin-left"
+            [class]="barClass(toast.type)"
+            [style.animation-duration.ms]="toast.durationMs"
+          ></span>
         </div>
       }
     </div>
@@ -55,15 +63,23 @@ export class ToastContainer {
   protected readonly toastService = inject(ToastService);
   protected readonly toasts = this.toastService.toasts;
 
-  protected borderClass(type: string): string {
-    if (type === 'success') return 'border-emerald-100 border-l-emerald-500';
-    if (type === 'error') return 'border-red-100 border-l-red-500';
-    return 'border-slate-100 border-l-slate-400';
+  /** Card border + ambient glow, tinted per type. */
+  protected cardClass(type: string): string {
+    if (type === 'success')
+      return 'border-emerald-500/30 shadow-emerald-500/10';
+    if (type === 'error') return 'border-red-500/30 shadow-red-500/10';
+    return 'border-indigo-500/30 shadow-indigo-500/10';
   }
 
-  protected iconClass(type: string): string {
-    if (type === 'success') return 'text-emerald-500';
-    if (type === 'error') return 'text-red-500';
-    return 'text-slate-400';
+  protected iconWrapClass(type: string): string {
+    if (type === 'success') return 'bg-emerald-500/15 text-emerald-400';
+    if (type === 'error') return 'bg-red-500/15 text-red-400';
+    return 'bg-indigo-500/15 text-indigo-400';
+  }
+
+  protected barClass(type: string): string {
+    if (type === 'success') return 'bg-emerald-500';
+    if (type === 'error') return 'bg-red-500';
+    return 'bg-indigo-500';
   }
 }

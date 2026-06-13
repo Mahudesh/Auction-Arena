@@ -17,5 +17,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./features/space/space-detail').then((m) => m.SpaceDetail),
   },
+  {
+    path: 'spaces/:id/post-auction-analysis',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/space/post-auction-analysis').then((m) => m.PostAuctionAnalysis),
+  },
   { path: '**', redirectTo: '' },
-];
+]; // Trigger rebuild
+

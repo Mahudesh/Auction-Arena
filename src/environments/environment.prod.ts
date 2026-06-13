@@ -6,7 +6,7 @@
  * `environments/environment` — they never reference this file directly.
  *
  * In a real company setup you would point this at a SEPARATE Firebase project
- * (e.g. `collab-platform-prod`) so dev experiments never touch production data.
+ * (e.g. `auction-arena-prod`) so dev experiments never touch production data.
  * For this learning project we reuse the same project, but the file is kept separate
  * so the professional pattern is in place from day one.
  */
