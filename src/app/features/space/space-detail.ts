@@ -1,7 +1,7 @@
-import { Component, computed, inject, signal, effect, OnDestroy } from '@angular/core';
+import { Component, computed, inject, signal, effect, OnDestroy, HostListener } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, NavigationStart } from '@angular/router';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap, tap } from 'rxjs';
 
@@ -13,8 +13,8 @@ import { ToastService } from '../../core/services/toast.service';
 import { AuctionService } from '../../core/services/auction.service';
 import { Announcement, REACTION_EMOJIS } from '../../models/announcement.model';
 import { AppUser } from '../../models/user.model';
-import { AuctionPlayer, AuctionParticipant, BidLog, IPL_TEAMS, IPLTeam } from '../../models/auction.model';
-import { AutoAnimateDirective } from '../../shared/directives/auto-animate.directive';
+import { AuctionPlayer, AuctionParticipant, IPL_TEAMS, IPLTeam } from '../../models/auction.model';
+import { CanDeactivateComponent } from '../../core/guards/auction-leave.guard';
 import confetti from 'canvas-confetti';
 
 const CATEGORY_ORDER = ['BA', 'AL', 'WK', 'FA', 'SP', 'UBA', 'UAL', 'UWK', 'UFA', 'USP'];
@@ -73,10 +73,10 @@ export function getSetLabel(setCode: string): string {
 
 @Component({
   selector: 'app-space-detail',
-  imports: [FormsModule, DatePipe, AutoAnimateDirective],
+  imports: [FormsModule, DatePipe],
   templateUrl: './space-detail.html',
 })
-export class SpaceDetail implements OnDestroy {
+export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
@@ -106,6 +106,7 @@ export class SpaceDetail implements OnDestroy {
     teamId?: string;
   } | null>(null);
   protected readonly showExitWarning = signal(false);
+  protected readonly rejoining = signal(false);
   protected readonly selectedFranchise = signal<AuctionParticipant | null>(null);
   protected readonly setCompletionOverlay = signal<{
     show: boolean;
@@ -149,7 +150,7 @@ export class SpaceDetail implements OnDestroy {
   // --- Real-time Auction Streams ---
   protected readonly players = toSignal(this.auctionService.watchPlayers(this.spaceId), { initialValue: [] as AuctionPlayer[] });
   protected readonly participants = toSignal(this.auctionService.watchParticipants(this.spaceId), { initialValue: [] as AuctionParticipant[] });
-  protected readonly bids = toSignal(this.auctionService.watchBids(this.spaceId), { initialValue: [] as BidLog[] });
+  protected readonly bids = computed(() => (this.space()?.recentBids) || []);
 
   // --- Derived Auction State Computations ---
   protected readonly myParticipant = computed(() => {
@@ -251,6 +252,7 @@ export class SpaceDetail implements OnDestroy {
   protected readonly wasOutbid = signal(false);
   private prevHighest = false;
   private prevPlayerId: string | null = null;
+  private hasCheckedRejoin = false;
 
 
 
@@ -294,6 +296,15 @@ export class SpaceDetail implements OnDestroy {
   protected readonly confirmResetPool = signal(false);
   protected readonly confirmBanParticipant = signal<AuctionParticipant | null>(null);
 
+  // --- Host Leave Guard State ---
+  protected readonly showHostLeaveWarning = signal(false);
+  protected readonly terminatingAuction = signal(false);
+
+  // --- Timer Adjustment Signals ---
+  protected readonly showTimerSelector = signal(false);
+  protected readonly updatingTimer = signal(false);
+  private pendingNavigationUrl: string | null = null;
+
   private readonly onVisibilityChange = () => {
     if (document.visibilityState === 'visible') {
       const s = this.space();
@@ -309,12 +320,30 @@ export class SpaceDetail implements OnDestroy {
     effect(() => {
       const u = this.user();
       const tab = this.activeTab();
-      if (u && this.isMember() && tab === 'auction') {
-        this.auctionService.joinAuctionAsParticipant(this.spaceId, {
-          uid: u.uid,
-          displayName: u.displayName || 'Bidder',
-          photoURL: u.photoURL
-        });
+      const s = this.space();
+      if (u && s && this.isMember() && tab === 'auction' && !this.hasCheckedRejoin) {
+        this.hasCheckedRejoin = true;
+        (async () => {
+          const exists = await this.auctionService.checkParticipantExists(this.spaceId, u.uid);
+          const isConcluded = s.auctionStatus === 'CONCLUDED';
+          if (exists && !isConcluded) {
+            this.rejoining.set(true);
+            await this.auctionService.joinAuctionAsParticipant(this.spaceId, {
+              uid: u.uid,
+              displayName: u.displayName || 'Bidder',
+              photoURL: u.photoURL
+            });
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            this.rejoining.set(false);
+            this.toast.success('Auction rejoined! Roster and budget restored.');
+          } else {
+            await this.auctionService.joinAuctionAsParticipant(this.spaceId, {
+              uid: u.uid,
+              displayName: u.displayName || 'Bidder',
+              photoURL: u.photoURL
+            });
+          }
+        })();
       }
     });
 
@@ -518,6 +547,7 @@ export class SpaceDetail implements OnDestroy {
 
   ngOnDestroy(): void {
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    this.routerSub.unsubscribe();
     this.clearSpaceDeletedTimers();
     this.stopLocalTimer();
     if (this.speechUtterance) {
@@ -734,7 +764,7 @@ export class SpaceDetail implements OnDestroy {
       this.timeLeft.set(seconds);
 
       // Smooth percentage calculation based on custom bidTimer
-      const timerSec = this.space()?.bidTimer ?? 20;
+      const timerSec = this.space()?.currentBidTimer ?? this.space()?.bidTimer ?? 20;
       const pct = Math.min(100, Math.max(0, (diff / (timerSec * 1000)) * 100));
       this.timePercentage.set(pct);
 
@@ -1100,6 +1130,12 @@ export class SpaceDetail implements OnDestroy {
   });
 
   protected confirmExit(): void {
+    // If host is trying to leave during a live auction, show the host-specific modal
+    if (this.isOwner() && this.isAuctionLive()) {
+      this.pendingNavigationUrl = '/dashboard';
+      this.showHostLeaveWarning.set(true);
+      return;
+    }
     this.showExitWarning.set(true);
   }
 
@@ -1108,18 +1144,96 @@ export class SpaceDetail implements OnDestroy {
     this.exitToDashboard();
   }
 
+  // --- Host Leave Guard Methods ---
+
+  /** Whether the auction is currently in a live/active state */
+  private isAuctionLive(): boolean {
+    const s = this.space();
+    return !!s && s.auctionStatus === 'LIVE';
+  }
+
+  /**
+   * Called by the CanDeactivate route guard.
+   * Returns false to block navigation when the host is in a live auction,
+   * showing a confirmation modal instead.
+   */
+  canDeactivate(): boolean {
+    // Only block if user is the host AND auction is live
+    if (this.isOwner() && this.isAuctionLive()) {
+      // Store the URL the router was trying to navigate to
+      // We listen for NavigationStart to capture it
+      this.showHostLeaveWarning.set(true);
+      return false;
+    }
+    return true;
+  }
+
+  /** Catch browser back/forward navigation to capture the target URL */
+  private routerSub = this.router.events.subscribe(event => {
+    if (event instanceof NavigationStart && this.isOwner() && this.isAuctionLive()) {
+      this.pendingNavigationUrl = event.url;
+    }
+  });
+
+  /** Prevent browser tab close / refresh when host is in a live auction */
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.isOwner() && this.isAuctionLive()) {
+      event.preventDefault();
+    }
+  }
+
+  /** Host confirmed: terminate auction for all and navigate away */
+  protected async confirmHostLeave(): Promise<void> {
+    this.terminatingAuction.set(true);
+    try {
+      const u = this.user();
+      if (u) {
+        await this.auctionService.hostLeaveAuction(this.spaceId, u.uid);
+      }
+      this.showHostLeaveWarning.set(false);
+      const targetUrl = this.pendingNavigationUrl || '/dashboard';
+      this.pendingNavigationUrl = null;
+      this.router.navigate([targetUrl]);
+    } catch (err: any) {
+      this.toast.error('Failed to terminate auction: ' + err.message);
+      console.error('Host leave failed:', err);
+    } finally {
+      this.terminatingAuction.set(false);
+    }
+  }
+
+  /** Host cancelled: stay on the page */
+  protected cancelHostLeave(): void {
+    this.showHostLeaveWarning.set(false);
+    this.pendingNavigationUrl = null;
+  }
+
+  protected openTimerSelector(): void {
+    this.showTimerSelector.set(true);
+  }
+
+  protected async setBidTimer(seconds: number): Promise<void> {
+    this.updatingTimer.set(true);
+    try {
+      await this.auctionService.updateBidTimer(this.spaceId, seconds);
+      this.toast.success(`Bidding timer updated to ${seconds} seconds!`);
+      this.showTimerSelector.set(false);
+    } catch (err: any) {
+      this.toast.error('Failed to update timer: ' + err.message);
+    } finally {
+      this.updatingTimer.set(false);
+    }
+  }
+
   protected async exitToDashboard(): Promise<void> {
     if (this.redirectTimeout) {
       clearTimeout(this.redirectTimeout);
       this.redirectTimeout = null;
     }
     const u = this.user();
-    if (u) {
-      if (this.isOwner()) {
-        await this.auctionService.hostLeaveAuction(this.spaceId, u.uid);
-      } else {
-        await this.auctionService.leaveAuction(this.spaceId, u.uid);
-      }
+    if (u && this.isOwner()) {
+      await this.auctionService.hostLeaveAuction(this.spaceId, u.uid);
     }
     this.router.navigate(['/dashboard']);
   }
@@ -1317,12 +1431,8 @@ export class SpaceDetail implements OnDestroy {
     this.leaving.set(true);
     try {
       const u = this.user();
-      if (u) {
-        if (this.isOwner()) {
-          await this.auctionService.hostLeaveAuction(this.spaceId, u.uid);
-        } else {
-          await this.auctionService.leaveAuction(this.spaceId, u.uid);
-        }
+      if (u && this.isOwner()) {
+        await this.auctionService.hostLeaveAuction(this.spaceId, u.uid);
       }
       await this.spaces.leaveSpace(this.spaceId);
       this.toast.success('You left the space');

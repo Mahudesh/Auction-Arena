@@ -14,51 +14,7 @@
     "setName": "Marquee Set 1",
     "cappedStatus": "Capped"
   },
-  {
-    "id": "eea88052-1274-45c4-8683-980f2b2d6607",
-    "name": "Mahu Desh",
-    "role": "All-Rounder",
-    "nationality": "India",
-    "basePrice": 100,
-    "photoUrl": "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png",
-    "status": "UNBIDDEN",
-    "soldPrice": 0,
-    "soldTo": null,
-    "soldToName": null,
-    "set": "M1",
-    "setName": "Marquee Set 1",
-    "cappedStatus": "Uncapped"
-  },
-  {
-    "id": "2525406e-ee99-4535-b9fb-898b4370a110",
-    "name": "Pavi Shek",
-    "role": "All-Rounder",
-    "nationality": "India",
-    "basePrice": 100,
-    "photoUrl": "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png",
-    "status": "UNBIDDEN",
-    "soldPrice": 0,
-    "soldTo": null,
-    "soldToName": null,
-    "set": "M1",
-    "setName": "Marquee Set 1",
-    "cappedStatus": "Uncapped"
-  },
-  {
-    "id": "b8f82740-8244-4b3e-8686-5cba757ba8c8",
-    "name": "Chan Deesh",
-    "role": "All-Rounder",
-    "nationality": "India",
-    "basePrice": 100,
-    "photoUrl": "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png",
-    "status": "UNBIDDEN",
-    "soldPrice": 0,
-    "soldTo": null,
-    "soldToName": null,
-    "set": "M1",
-    "setName": "Marquee Set 1",
-    "cappedStatus": "Uncapped"
-  },
+
   {
     "id": "9d49460e-7ac5-4bc5-b782-b604ff4807aa",
     "name": "Virat Kohli",

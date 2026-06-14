@@ -464,8 +464,8 @@
                   @let isFilled = (newBidTimer() - 10) / 50 * 100 >= pct;
                   <span 
                     [style.left.%]="pct" 
-                    [class]="isFilled ? 'bg-indigo-300 shadow-[0_0_5px_rgba(99,102,241,0.8)]' : 'bg-slate-950'"
-                    class="absolute w-1.5 h-1.5 rounded-full -translate-x-1/2 transition-colors duration-200 border border-slate-900/40">
+                    [class]="isFilled ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.6)]' : 'bg-slate-700/80'"
+                    class="absolute w-2 h-2 rounded-full -translate-x-1/2 transition-colors duration-200 border border-slate-950/35">
                   </span>
                 }
               </div>
@@ -500,8 +500,8 @@
                   @let isFilled = (newMaxBudget() - 60) / 60 * 100 >= pct;
                   <span 
                     [style.left.%]="pct" 
-                    [class]="isFilled ? 'bg-indigo-300 shadow-[0_0_5px_rgba(99,102,241,0.8)]' : 'bg-slate-950'"
-                    class="absolute w-1.5 h-1.5 rounded-full -translate-x-1/2 transition-colors duration-200 border border-slate-900/40">
+                    [class]="isFilled ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.6)]' : 'bg-slate-700/80'"
+                    class="absolute w-2 h-2 rounded-full -translate-x-1/2 transition-colors duration-200 border border-slate-950/35">
                   </span>
                 }
               </div>

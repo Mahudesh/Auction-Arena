@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth.guard';
+import { auctionLeaveGuard } from './core/guards/auction-leave.guard';
 
 export const routes: Routes = [
   {
@@ -15,6 +16,7 @@ export const routes: Routes = [
   {
     path: 'spaces/:id',
     canActivate: [authGuard],
+    canDeactivate: [auctionLeaveGuard],
     loadComponent: () => import('./features/space/space-detail').then((m) => m.SpaceDetail),
   },
   {

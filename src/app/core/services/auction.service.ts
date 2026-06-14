@@ -8,9 +8,6 @@ import {
   writeBatch,
   runTransaction,
   query,
-  orderBy,
-  limit,
-  serverTimestamp,
   Timestamp,
   deleteDoc,
   where,
@@ -19,7 +16,7 @@ import {
 } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
-import { AuctionPlayer, AuctionParticipant, BidLog } from '../../models/auction.model';
+import { AuctionPlayer, AuctionParticipant } from '../../models/auction.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuctionService {
@@ -75,7 +72,8 @@ export class AuctionService {
       currentBidderId: null,
       currentBidderName: null,
       biddingEndTime: null,
-      auctionStatus: 'LIVE'
+      auctionStatus: 'LIVE',
+      recentBids: []
     });
     await spaceBatch.commit();
   }
@@ -84,9 +82,6 @@ export class AuctionService {
   async resetAuction(spaceId: string): Promise<void> {
     const playersRef = collection(this.firestore, `spaces/${spaceId}/players`);
     const playersSnapshot = await getDocs(query(playersRef));
-    
-    const bidsRef = collection(this.firestore, `spaces/${spaceId}/bids`);
-    const bidsSnapshot = await getDocs(query(bidsRef));
 
     const participantsRef = collection(this.firestore, `spaces/${spaceId}/participants`);
     const participantsSnapshot = await getDocs(query(participantsRef));
@@ -100,13 +95,10 @@ export class AuctionService {
 
     // Delete players
     playersSnapshot.docs.forEach(d => batch.delete(d.ref));
-    
-    // Delete bids
-    bidsSnapshot.docs.forEach(d => batch.delete(d.ref));
 
     // Reset budgets for participants
     participantsSnapshot.docs.forEach(d => {
-      batch.update(d.ref, { budget: maxBudget }); // Reset to dynamic maxBudget
+      batch.update(d.ref, { budget: maxBudget });
     });
 
     // Reset space state
@@ -117,7 +109,8 @@ export class AuctionService {
       currentBidderId: null,
       currentBidderName: null,
       biddingEndTime: null,
-      auctionStatus: 'WAITING'
+      auctionStatus: 'WAITING',
+      recentBids: []
     });
 
     await batch.commit();
@@ -147,14 +140,43 @@ export class AuctionService {
     });
   }
 
-  /** Select IPL Franchise team for participant */
+  /** Select IPL Franchise team for participant with race condition protection */
   async selectTeam(spaceId: string, uid: string, teamId: string, teamName: string): Promise<void> {
+    const spaceRef = doc(this.firestore, 'spaces', spaceId);
     const pRef = doc(this.firestore, `spaces/${spaceId}/participants`, uid);
+
     await runTransaction(this.firestore, async (transaction) => {
+      const spaceSnap = await transaction.get(spaceRef);
+      if (!spaceSnap.exists()) {
+        throw new Error('Space does not exist');
+      }
+      
+      const spaceData = spaceSnap.data();
+      const members = (spaceData['members'] as string[]) || [];
+
+      // Fetch all participant docs for all space members to verify team uniqueness
+      const participantSnaps = await Promise.all(
+        members.map(memberUid => {
+          const ref = doc(this.firestore, `spaces/${spaceId}/participants`, memberUid);
+          return transaction.get(ref);
+        })
+      );
+
+      // Check if any other participant has already claimed this team
+      for (const snap of participantSnaps) {
+        if (snap.exists() && snap.id !== uid) {
+          const data = snap.data();
+          if (data['teamId'] === teamId) {
+            throw new Error(`The team "${teamName}" has already been claimed by another manager.`);
+          }
+        }
+      }
+
       const pSnap = await transaction.get(pRef);
       if (!pSnap.exists()) {
         throw new Error('Participant profile not found');
       }
+      
       const rawName = pSnap.data()['displayName'] || 'Bidder';
       const cleanName = rawName.split(' (')[0];
       transaction.update(pRef, {
@@ -177,12 +199,7 @@ export class AuctionService {
     return collectionData(ref, { idField: 'uid' }) as Observable<AuctionParticipant[]>;
   }
 
-  /** Watch bid logs ordered by time (limit to 30) */
-  watchBids(spaceId: string): Observable<BidLog[]> {
-    const ref = collection(this.firestore, `spaces/${spaceId}/bids`);
-    const q = query(ref, orderBy('timestamp', 'desc'), limit(50));
-    return collectionData(q, { idField: 'id' }) as Observable<BidLog[]>;
-  }
+
 
   /** 
    * Transaction safe bid execution.
@@ -244,35 +261,36 @@ export class AuctionService {
       }
 
       // 5. Reset timer to custom bidTimer on every single bid
-      const timerSec = spaceData['bidTimer'] || 20;
+      const timerSec = spaceData['currentBidTimer'] ?? spaceData['bidTimer'] ?? 20;
       const now = Date.now();
       const newEndTime = Timestamp.fromMillis(now + (timerSec * 1000));
 
-      // 6. Update Space Document
-      transaction.update(spaceRef, {
-        currentBid: newBid,
-        currentBidderId: user.uid,
-        currentBidderName: participantData.teamId ? `${user.displayName} (${participantData.teamId})` : (user.displayName || 'Bidder'),
-        currentBidderTeamId: participantData.teamId || null,
-        biddingEndTime: newEndTime
-      });
-
-      // 7. Write Bid Log document
-      const bidLogRef = doc(collection(this.firestore, `spaces/${spaceId}/bids`));
-      transaction.set(bidLogRef, {
-        id: bidLogRef.id,
+      // 6. Build new bid log entry
+      const newBidLog = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
         playerId: playerId,
         playerName: spaceData['currentPlayerName'] || 'Player',
         bidderId: user.uid,
         bidderName: user.displayName || 'Bidder',
         bidderTeamId: participantData.teamId || null,
         amount: newBid,
-        timestamp: serverTimestamp()
+        timestamp: Timestamp.now()
+      };
+
+      // 7. Append to recentBids array (keep last 30)
+      const currentBids = (spaceData['recentBids'] as any[]) || [];
+      const updatedBids = [newBidLog, ...currentBids].slice(0, 30);
+
+      // 8. Update Space Document with bid info + inline bid log
+      transaction.update(spaceRef, {
+        currentBid: newBid,
+        currentBidderId: user.uid,
+        currentBidderName: participantData.teamId ? `${user.displayName} (${participantData.teamId})` : (user.displayName || 'Bidder'),
+        currentBidderTeamId: participantData.teamId || null,
+        biddingEndTime: newEndTime,
+        recentBids: updatedBids
       });
     });
-
-    // Clean up oldest bids asynchronously
-    this.cleanupOldBids(spaceId, 50);
   }
 
   /** Put player on block, update space and start timer */
@@ -297,6 +315,7 @@ export class AuctionService {
       currentBidderName: null,
       currentBidderTeamId: null,
       biddingEndTime: Timestamp.fromMillis(Date.now() + timerSec * 1000),
+      currentBidTimer: timerSec,
       auctionStatus: 'LIVE'
     });
 
@@ -315,6 +334,22 @@ export class AuctionService {
         const spaceData = spaceSnap.data();
 
         transaction.update(playerRef, { status: 'UNSOLD' });
+
+        // Build unsold bid log entry
+        const unsoldLog = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+          playerId: playerId,
+          playerName: spaceData['currentPlayerName'] || 'Player',
+          bidderId: 'system_unsold',
+          bidderName: 'UNSOLD',
+          bidderTeamId: null,
+          amount: 0,
+          timestamp: Timestamp.now(),
+          isUnsold: true
+        };
+        const currentBids = (spaceData['recentBids'] as any[]) || [];
+        const updatedBids = [unsoldLog, ...currentBids].slice(0, 30);
+
         transaction.update(spaceRef, {
           currentPlayerId: null,
           currentPlayerName: null,
@@ -322,25 +357,11 @@ export class AuctionService {
           currentBidderId: null,
           currentBidderName: null,
           currentBidderTeamId: null,
-          biddingEndTime: null
-        });
-
-        // Write Unsold Bid Log
-        const bidLogRef = doc(collection(this.firestore, `spaces/${spaceId}/bids`));
-        transaction.set(bidLogRef, {
-          id: bidLogRef.id,
-          playerId: playerId,
-          playerName: spaceData['currentPlayerName'] || 'Player',
-          bidderId: 'system_unsold',
-          bidderName: 'UNSOLD',
-          bidderTeamId: null,
-          amount: 0,
-          timestamp: serverTimestamp(),
-          isUnsold: true
+          biddingEndTime: null,
+          recentBids: updatedBids
         });
       });
 
-      this.cleanupOldBids(spaceId, 50);
       return;
     }
 
@@ -379,7 +400,22 @@ export class AuctionService {
         soldToTeamName: participantData.teamName || null
       });
 
-      // Clear space fields
+      // Build sold bid log entry
+      const soldLog = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        playerId: playerId,
+        playerName: spaceData['currentPlayerName'] || 'Player',
+        bidderId: bidderId,
+        bidderName: participantData.displayName,
+        bidderTeamId: participantData.teamId || null,
+        amount: finalPrice,
+        timestamp: Timestamp.now(),
+        isSold: true
+      };
+      const currentBids = (spaceData['recentBids'] as any[]) || [];
+      const updatedBids = [soldLog, ...currentBids].slice(0, 30);
+
+      // Clear space fields + update bid log
       transaction.update(spaceRef, {
         currentPlayerId: null,
         currentPlayerName: null,
@@ -387,45 +423,19 @@ export class AuctionService {
         currentBidderId: null,
         currentBidderName: null,
         currentBidderTeamId: null,
-        biddingEndTime: null
-      });
-
-      // Write Sold Bid Log
-      const bidLogRef = doc(collection(this.firestore, `spaces/${spaceId}/bids`));
-      transaction.set(bidLogRef, {
-        id: bidLogRef.id,
-        playerId: playerId,
-        playerName: spaceData['currentPlayerName'] || 'Player',
-        bidderId: bidderId,
-        bidderName: participantData.displayName,
-        bidderTeamId: participantData.teamId || null,
-        amount: finalPrice,
-        timestamp: serverTimestamp(),
-        isSold: true
+        biddingEndTime: null,
+        recentBids: updatedBids
       });
     });
-
-    this.cleanupOldBids(spaceId, 50);
   }
 
-  /** Cleanup old bids beyond a maxLimit to optimize storage */
-  private async cleanupOldBids(spaceId: string, maxLimit: number): Promise<void> {
-    try {
-      const bidsRef = collection(this.firestore, `spaces/${spaceId}/bids`);
-      const q = query(bidsRef, orderBy('timestamp', 'desc'));
-      const snap = await getDocs(q);
-      if (snap.size > maxLimit) {
-        const batch = writeBatch(this.firestore);
-        const docsToDelete = snap.docs.slice(maxLimit);
-        for (const docSnap of docsToDelete) {
-          batch.delete(docSnap.ref);
-        }
-        await batch.commit();
-        console.log(`Cleaned up ${docsToDelete.length} old bids from database.`);
-      }
-    } catch (err) {
-      console.warn('Error cleaning up old bids:', err);
-    }
+
+
+  /** Check if a participant record exists in Firestore */
+  async checkParticipantExists(spaceId: string, uid: string): Promise<boolean> {
+    const pRef = doc(this.firestore, `spaces/${spaceId}/participants`, uid);
+    const snap = await getDoc(pRef);
+    return snap.exists();
   }
 
   /** Remove a single participant when they leave the page */
@@ -463,42 +473,28 @@ export class AuctionService {
    * absence (owner participant removed) and show the "Host has left" modal,
    * then self-remove as they redirect. Resets space state to WAITING.
    */
+  /** Host leaves the auction: conclude the auction, preserving all data */
   async hostLeaveAuction(spaceId: string, ownerUid: string): Promise<void> {
-    const playersRef = collection(this.firestore, `spaces/${spaceId}/players`);
-    const playersSnapshot = await getDocs(query(playersRef));
-
-    const bidsRef = collection(this.firestore, `spaces/${spaceId}/bids`);
-    const bidsSnapshot = await getDocs(query(bidsRef));
-
-    const batch = writeBatch(this.firestore);
-
-    playersSnapshot.docs.forEach((d) => batch.delete(d.ref));
-    bidsSnapshot.docs.forEach((d) => batch.delete(d.ref));
-
-    // Remove ONLY the owner's participant — this is the signal others detect.
-    batch.delete(doc(this.firestore, `spaces/${spaceId}/participants`, ownerUid));
-
     const spaceRef = doc(this.firestore, 'spaces', spaceId);
-    batch.update(spaceRef, {
-      currentPlayerId: null,
-      currentPlayerName: null,
-      currentBid: 0,
-      currentBidderId: null,
-      currentBidderName: null,
-      biddingEndTime: null,
-      auctionStatus: 'WAITING',
+    await runTransaction(this.firestore, async (transaction) => {
+      transaction.update(spaceRef, {
+        auctionStatus: 'CONCLUDED',
+        currentPlayerId: null,
+        currentPlayerName: null,
+        currentBid: 0,
+        currentBidderId: null,
+        currentBidderName: null,
+        currentBidderTeamId: null,
+        biddingEndTime: null,
+        recentBids: []
+      });
     });
-
-    await batch.commit();
   }
 
   /** Destroys all auction documents and resets space state when Host leaves */
   async closeAndDestroyAuction(spaceId: string): Promise<void> {
     const playersRef = collection(this.firestore, `spaces/${spaceId}/players`);
     const playersSnapshot = await getDocs(query(playersRef));
-    
-    const bidsRef = collection(this.firestore, `spaces/${spaceId}/bids`);
-    const bidsSnapshot = await getDocs(query(bidsRef));
 
     const participantsRef = collection(this.firestore, `spaces/${spaceId}/participants`);
     const participantsSnapshot = await getDocs(query(participantsRef));
@@ -507,9 +503,6 @@ export class AuctionService {
 
     // Delete players
     playersSnapshot.docs.forEach(d => batch.delete(d.ref));
-    
-    // Delete bids
-    bidsSnapshot.docs.forEach(d => batch.delete(d.ref));
 
     // Delete participants
     participantsSnapshot.docs.forEach(d => batch.delete(d.ref));
@@ -523,7 +516,8 @@ export class AuctionService {
       currentBidderId: null,
       currentBidderName: null,
       biddingEndTime: null,
-      auctionStatus: 'WAITING'
+      auctionStatus: 'WAITING',
+      recentBids: []
     });
 
     await batch.commit();
@@ -541,8 +535,28 @@ export class AuctionService {
         currentBidderId: null,
         currentBidderName: null,
         currentBidderTeamId: null,
-        biddingEndTime: null
+        biddingEndTime: null,
+        recentBids: []
       });
+    });
+  }
+
+  /** Update the active bid timer setting for the space (Host only) */
+  async updateBidTimer(spaceId: string, seconds: number): Promise<void> {
+    const user = this.auth.currentUser();
+    if (!user) throw new Error('Not signed in');
+
+    const spaceRef = doc(this.firestore, 'spaces', spaceId);
+    await runTransaction(this.firestore, async (transaction) => {
+      const spaceSnap = await transaction.get(spaceRef);
+      if (!spaceSnap.exists()) {
+        throw new Error('Space does not exist');
+      }
+      const spaceData = spaceSnap.data();
+      if (spaceData['createdBy'] !== user.uid) {
+        throw new Error('Only the Space Host can adjust the bidding timer.');
+      }
+      transaction.update(spaceRef, { bidTimer: seconds });
     });
   }
 }
