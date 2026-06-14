@@ -120,8 +120,8 @@ export class SpaceService {
       if (spaceData.banned && spaceData.banned.includes(user.uid)) {
         throw new Error('You have been banned from this auction room.');
       }
-      if (spaceData.members && spaceData.members.length >= 5) {
-        throw new Error('This auction room has reached its maximum capacity of 5 members.');
+      if (spaceData.members && spaceData.members.length >= 7) {
+        throw new Error('This auction room has reached its maximum capacity of 7 members.');
       }
     }
     await updateDoc(ref, { members: arrayUnion(user.uid) });
@@ -163,7 +163,7 @@ export class SpaceService {
       return { status: 'already', spaceId: match.id, name: space.name };
     }
 
-    if (space.members && space.members.length >= 5) {
+    if (space.members && space.members.length >= 7) {
       return { status: 'full', name: space.name };
     }
 

@@ -704,7 +704,7 @@
               </h3>
               <span
                 class="text-[10px] text-indigo-400 font-bold bg-slate-950/50 px-1.5 py-0.5 rounded border border-slate-800">
-                {{ participants().length }}/5 Joined
+                {{ participants().length }}/7 Joined
               </span>
             </div>
 
@@ -1522,7 +1522,7 @@
 
           <!-- Standard preset buttons -->
           <div class="mt-5 grid grid-cols-2 gap-3">
-            @for (preset of [10, 15, 20, 25, 30, 45, 60]; track preset) {
+            @for (preset of [5, 10, 15, 20, 25, 30, 45, 60]; track preset) {
             <button type="button" (click)="setBidTimer(preset)" [disabled]="updatingTimer()"
               class="flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border font-bold text-xs transition uppercase"
               [class]="(space()?.bidTimer ?? 20) === preset 

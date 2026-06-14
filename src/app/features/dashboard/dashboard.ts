@@ -285,7 +285,7 @@ export class Dashboard implements OnDestroy {
           this.showJoin.set(false);
           return;
         case 'full':
-          this.joinError.set(`“${result.name}” is full. Max 5 members allowed.`);
+          this.joinError.set(`“${result.name}” is full. Max 7 members allowed.`);
           return;
         case 'banned':
           this.joinError.set('You have been banned from this auction room.');
