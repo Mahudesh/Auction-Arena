@@ -12,9 +12,10 @@ import {
   deleteDoc,
   where,
   getDocs,
-  getDoc
+  getDoc,
+  setDoc
 } from '@angular/fire/firestore';
-import { Observable } from 'rxjs';
+import { Observable, from, switchMap, map } from 'rxjs';
 import { AuthService } from './auth.service';
 import { AuctionPlayer, AuctionParticipant } from '../../models/auction.model';
 
@@ -23,49 +24,41 @@ export class AuctionService {
   private readonly firestore = inject(Firestore);
   private readonly auth = inject(AuthService);
 
-  /** Seeding the players from JSON to subcollection in chunks of 450 to avoid Firestore limits */
-  async seedAuctionPlayers(
-    spaceId: string, 
-    players: Omit<AuctionPlayer, 'soldTo' | 'soldToName'>[],
-    onProgress?: (currentBatch: number, totalBatches: number) => void
-  ): Promise<void> {
-    const chunkSize = 200;
-    const totalBatches = Math.ceil(players.length / chunkSize);
-    
-    for (let i = 0; i < players.length; i += chunkSize) {
-      const chunk = players.slice(i, i + chunkSize);
-      const batch = writeBatch(this.firestore);
-      
-      chunk.forEach(p => {
-        const pRef = doc(this.firestore, `spaces/${spaceId}/players`, p.id);
-        batch.set(pRef, {
-          id: p.id,
-          name: p.name,
-          role: p.role,
-          nationality: p.nationality,
-          basePrice: p.basePrice,
-          photoUrl: p.photoUrl,
-          status: 'UNBIDDEN',
-          soldPrice: 0,
-          soldTo: null,
-          soldToName: null,
-          set: p.set || null,
-          setName: p.setName || null,
-          cappedStatus: p.cappedStatus || null
-        });
+  // --- Static player data cache (loaded once from CDN) ---
+  private staticPlayersCache: AuctionPlayer[] | null = null;
+  private staticPlayersPromise: Promise<AuctionPlayer[]> | null = null;
+
+  /**
+   * Loads the full 630-player list from the static JSON file (served by CDN).
+   * Cached in memory — only fetched once per app session.
+   */
+  private loadStaticPlayers(): Promise<AuctionPlayer[]> {
+    if (this.staticPlayersCache) return Promise.resolve(this.staticPlayersCache);
+    if (this.staticPlayersPromise) return this.staticPlayersPromise;
+
+    this.staticPlayersPromise = fetch('/data/players.json')
+      .then(res => {
+        if (!res.ok) throw new Error('Could not load players.json');
+        return res.json();
+      })
+      .then((list: AuctionPlayer[]) => {
+        this.staticPlayersCache = list;
+        return list;
       });
-      
-      await batch.commit();
 
-      if (onProgress) {
-        onProgress(Math.floor(i / chunkSize) + 1, totalBatches);
-      }
-    }
+    return this.staticPlayersPromise;
+  }
 
-    // Reset space auction fields
+  /**
+   * Simplified seeding — no longer writes 630 player docs to Firestore.
+   * Just flips the space status to LIVE so the auction can begin.
+   * Static player data is served from the local JSON file via CDN.
+   */
+  async seedAuctionPlayers(spaceId: string): Promise<void> {
     const spaceRef = doc(this.firestore, 'spaces', spaceId);
-    const spaceBatch = writeBatch(this.firestore);
-    spaceBatch.update(spaceRef, {
+    const batch = writeBatch(this.firestore);
+
+    batch.update(spaceRef, {
       currentPlayerId: null,
       currentPlayerName: null,
       currentBid: 0,
@@ -75,10 +68,11 @@ export class AuctionService {
       auctionStatus: 'LIVE',
       recentBids: []
     });
-    await spaceBatch.commit();
+
+    await batch.commit();
   }
 
-  /** Reset all collections and reset budgets */
+  /** Reset all auction state — only deletes the sparse player docs that exist */
   async resetAuction(spaceId: string): Promise<void> {
     const playersRef = collection(this.firestore, `spaces/${spaceId}/players`);
     const playersSnapshot = await getDocs(query(playersRef));
@@ -93,7 +87,7 @@ export class AuctionService {
 
     const batch = writeBatch(this.firestore);
 
-    // Delete players
+    // Delete only the sparse player docs that exist (IN_PROGRESS/SOLD/UNSOLD)
     playersSnapshot.docs.forEach(d => batch.delete(d.ref));
 
     // Reset budgets for participants
@@ -187,10 +181,43 @@ export class AuctionService {
     });
   }
 
-  /** Watch all players subcollection */
+  /**
+   * Watch auctioned players (sparse collection) and merge with static JSON.
+   *
+   * Returns the full 630-player array with live status updates from Firestore
+   * overlaid on top of the static JSON data. Only players that have been
+   * put on the block (IN_PROGRESS / SOLD / UNSOLD) exist in Firestore.
+   * All other players are UNBIDDEN and come from the local JSON file.
+   *
+   * Cost: only N reads where N = number of auctioned players (not 630).
+   */
   watchPlayers(spaceId: string): Observable<AuctionPlayer[]> {
     const ref = collection(this.firestore, `spaces/${spaceId}/players`);
-    return collectionData(ref, { idField: 'id' }) as Observable<AuctionPlayer[]>;
+    const firestoreStream$ = collectionData(ref, { idField: 'id' }) as Observable<AuctionPlayer[]>;
+
+    return from(this.loadStaticPlayers()).pipe(
+      switchMap(staticPlayers =>
+        firestoreStream$.pipe(
+          map(firestorePlayers => {
+            if (staticPlayers.length === 0) return [];
+
+            // Build a lookup map of Firestore updates by player ID
+            const updateMap = new Map(firestorePlayers.map(p => [p.id, p]));
+
+            // Merge: overlay Firestore data on top of static JSON data
+            return staticPlayers.map(player => {
+              const update = updateMap.get(player.id);
+              if (update) {
+                // This player was auctioned — merge static + dynamic
+                return { ...player, ...update };
+              }
+              // This player is still UNBIDDEN — use JSON as-is
+              return player;
+            });
+          })
+        )
+      )
+    );
   }
 
   /** Watch all participants subcollection */
@@ -293,7 +320,11 @@ export class AuctionService {
     });
   }
 
-  /** Put player on block, update space and start timer */
+  /**
+   * Put player on block, update space and start timer.
+   * Uses set() instead of update() because player docs are sparse —
+   * they don't pre-exist in Firestore until they're put on the block.
+   */
   async startPlayerAuction(spaceId: string, player: AuctionPlayer, durationSeconds?: number): Promise<void> {
     const spaceRef = doc(this.firestore, 'spaces', spaceId);
     const playerRef = doc(this.firestore, `spaces/${spaceId}/players`, player.id);
@@ -303,8 +334,9 @@ export class AuctionService {
 
     const batch = writeBatch(this.firestore);
 
-    // Set player to IN_PROGRESS
-    batch.update(playerRef, { status: 'IN_PROGRESS' });
+    // Create player doc with IN_PROGRESS status (doc may not exist yet)
+    // Include basePrice so ban/reset logic can read it without needing JSON
+    batch.set(playerRef, { status: 'IN_PROGRESS', basePrice: player.basePrice }, { merge: true });
 
     // Set space active fields
     batch.update(spaceRef, {
@@ -438,27 +470,24 @@ export class AuctionService {
     return snap.exists();
   }
 
-  /** Remove a single participant when they leave the page */
+  /**
+   * Remove a single participant when they leave the page.
+   * Deletes player docs instead of updating to UNBIDDEN (sparse collection model).
+   */
   async leaveAuction(spaceId: string, uid: string): Promise<void> {
     const pRef = doc(this.firestore, `spaces/${spaceId}/participants`, uid);
     try {
       await deleteDoc(pRef);
 
       // Release all players bought by this participant back to the pool
+      // by deleting their Firestore docs (they revert to UNBIDDEN from JSON)
       const playersRef = collection(this.firestore, `spaces/${spaceId}/players`);
       const q = query(playersRef, where('soldTo', '==', uid));
       const snap = await getDocs(q);
       if (!snap.empty) {
         const batch = writeBatch(this.firestore);
         snap.docs.forEach(d => {
-          batch.update(d.ref, {
-            status: 'UNBIDDEN',
-            soldPrice: null,
-            soldTo: null,
-            soldToName: null,
-            soldToTeamId: null,
-            soldToTeamName: null
-          });
+          batch.delete(d.ref);
         });
         await batch.commit();
       }
@@ -468,10 +497,7 @@ export class AuctionService {
   }
 
   /**
-   * Host leaves the auction: stop bidding and tear down players/bids, but KEEP
-   * the other participants' docs intact. Their clients detect the owner's
-   * absence (owner participant removed) and show the "Host has left" modal,
-   * then self-remove as they redirect. Resets space state to WAITING.
+   * Host leaves the auction: conclude the auction, preserving all data
    */
   /** Host leaves the auction: conclude the auction, preserving all data */
   async hostLeaveAuction(spaceId: string, ownerUid: string): Promise<void> {
@@ -501,7 +527,7 @@ export class AuctionService {
 
     const batch = writeBatch(this.firestore);
 
-    // Delete players
+    // Delete sparse player docs (only auctioned players exist)
     playersSnapshot.docs.forEach(d => batch.delete(d.ref));
 
     // Delete participants
@@ -560,4 +586,3 @@ export class AuctionService {
     });
   }
 }
-

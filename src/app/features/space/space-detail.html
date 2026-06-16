@@ -341,7 +341,7 @@
     </div>
     } @else {
     <!-- Not Seeded State -->
-    @if (players().length === 0) {
+    @if (!isSeeded()) {
     <div class="flex-1 flex items-center justify-center">
       <div
         class="rounded-3xl p-8 text-center glass-card border border-slate-800 shadow-2xl max-w-md w-full relative overflow-hidden py-16">
@@ -367,11 +367,7 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" />
           </svg>
-            @if (seedingBatch() > 0) {
-              Seeding Pool (Batch {{ seedingBatch() }} of {{ seedingTotalBatches() }})…
-            } @else {
-              Seeding Pool…
-            }
+            Initializing Auction…
           } @else {
           Seed IPL Player Pool
           }

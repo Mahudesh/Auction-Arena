@@ -149,6 +149,10 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
 
   // --- Real-time Auction Streams ---
   protected readonly players = toSignal(this.auctionService.watchPlayers(this.spaceId), { initialValue: [] as AuctionPlayer[] });
+  protected readonly isSeeded = computed(() => {
+    const s = this.space();
+    return s ? s.auctionStatus === 'LIVE' || s.auctionStatus === 'PAUSED' || s.auctionStatus === 'CONCLUDED' : false;
+  });
   protected readonly participants = toSignal(this.auctionService.watchParticipants(this.spaceId), { initialValue: [] as AuctionParticipant[] });
   protected readonly bids = computed(() => (this.space()?.recentBids) || []);
 
@@ -207,7 +211,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   protected readonly groupedUpcomingPlayers = computed(() => {
     const list = this.upcomingPlayers();
     if (list.length === 0) return [];
-    
+
     // Group by set
     const groupsMap = new Map<string, AuctionPlayer[]>();
     for (const p of list) {
@@ -217,7 +221,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
       }
       groupsMap.get(setCode)!.push(p);
     }
-    
+
     // Convert to array and sort groups by set code
     const groups = Array.from(groupsMap.entries()).map(([setCode, players]) => {
       return {
@@ -226,7 +230,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
         players
       };
     });
-    
+
     groups.sort((a, b) => compareSets(a.setCode, b.setCode));
     return groups;
   });
@@ -868,17 +872,9 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   // --- Host Dashboard Operations ---
   protected async seedAuction(): Promise<void> {
     this.seeding.set(true);
-    this.seedingBatch.set(0);
-    this.seedingTotalBatches.set(0);
     try {
-      const res = await fetch('/data/players.json');
-      if (!res.ok) throw new Error('Could not download players.json dataset');
-      const list = await res.json();
-      await this.auctionService.seedAuctionPlayers(this.spaceId, list, (current, total) => {
-        this.seedingBatch.set(current);
-        this.seedingTotalBatches.set(total);
-      });
-      this.toast.success(`Successfully seeded ${list.length} players into the auction!`);
+      await this.auctionService.seedAuctionPlayers(this.spaceId);
+      this.toast.success('Successfully initialized the player pool and started the auction!');
     } catch (err: any) {
       this.toast.error('Failed to seed: ' + err.message);
     } finally {
@@ -1100,7 +1096,16 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     [...this.feed()].sort((a, b) => Number(b.pinned) - Number(a.pinned)),
   );
 
-  private readonly memberUids = computed(() => this.space()?.members ?? []);
+  private readonly memberUids = computed(
+    () => this.space()?.members ?? [],
+    {
+      equal: (a, b) => {
+        if (a.length !== b.length) return false;
+        const setA = new Set(a);
+        return b.every(val => setA.has(val));
+      }
+    }
+  );
 
   protected readonly members = toSignal(
     toObservable(this.memberUids).pipe(switchMap((uids) => this.users.watchProfiles(uids))),

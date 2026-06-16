@@ -1,6 +1,15 @@
 import { Injectable, Injector, inject, runInInjectionContext } from '@angular/core';
-import { Firestore, doc, docData } from '@angular/fire/firestore';
-import { Observable, combineLatest, map, of } from 'rxjs';
+import {
+  Firestore,
+  doc,
+  docData,
+  collection,
+  collectionData,
+  query,
+  where,
+  documentId,
+} from '@angular/fire/firestore';
+import { Observable, map, of } from 'rxjs';
 
 import { AppUser } from '../../models/user.model';
 
@@ -19,20 +28,24 @@ export class UserService {
 
   /**
    * LIVE stream of several user profiles, given their uids.
-   * `combineLatest` merges the per-user streams into one array that re-emits
-   * whenever any profile changes. Missing profiles fall back to a placeholder
-   * so a member without a `users` doc still shows up.
+   * Uses a single query with the 'in' operator to retrieve up to 30 profiles,
+   * keeping listener count at exactly 1.
+   * Missing profiles fall back to a placeholder so a member without a `users` doc still shows up.
    */
   watchProfiles(uids: string[]): Observable<AppUser[]> {
     if (uids.length === 0) {
       return of([]);
     }
-    return combineLatest(
-      uids.map((uid) =>
-        this.getProfile(uid).pipe(
-          map(
-            (profile): AppUser =>
-              profile ?? {
+    return runInInjectionContext(this.injector, () => {
+      const activeUids = uids.slice(0, 30);
+      const ref = collection(this.firestore, 'users');
+      const q = query(ref, where(documentId(), 'in', activeUids));
+      return (collectionData(q, { idField: 'uid' }) as Observable<AppUser[]>).pipe(
+        map((profiles) => {
+          const profileMap = new Map(profiles.map((p) => [p.uid, p]));
+          return uids.map(
+            (uid): AppUser =>
+              profileMap.get(uid) ?? {
                 uid,
                 displayName: null,
                 email: null,
@@ -40,9 +53,9 @@ export class UserService {
                 createdAt: null,
                 lastLoginAt: null,
               },
-          ),
-        ),
-      ),
-    );
+          );
+        }),
+      );
+    });
   }
 }
