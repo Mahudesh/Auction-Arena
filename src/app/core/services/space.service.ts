@@ -17,8 +17,10 @@ import {
   updateDoc,
   where,
   writeBatch,
+  Timestamp,
 } from '@angular/fire/firestore';
-import { Observable, map } from 'rxjs';
+import { Observable, combineLatest, map } from 'rxjs';
+import { getDatabase, ref as rtdRef, update as rtdUpdate, onValue } from 'firebase/database';
 
 import { AuthService } from './auth.service';
 import { JoinResult, Space, SpaceVisibility } from '../../models/space.model';
@@ -68,8 +70,52 @@ export class SpaceService {
   /** LIVE stream of a single space document (or undefined if it doesn't exist). */
   getSpace(spaceId: string): Observable<Space | undefined> {
     return runInInjectionContext(this.injector, () => {
-      const ref = doc(this.firestore, 'spaces', spaceId);
-      return docData(ref, { idField: 'id' }) as Observable<Space | undefined>;
+      const spaceRef = doc(this.firestore, 'spaces', spaceId);
+      const space$ = docData(spaceRef, { idField: 'id' }) as Observable<Space | undefined>;
+
+      // Listen to the RTD biddingState path
+      const db = getDatabase();
+      const biddingRef = rtdRef(db, `spaces/${spaceId}/biddingState`);
+
+      const biddingState$ = new Observable<any>((subscriber) => {
+        const unsubscribe = onValue(
+          biddingRef,
+          (snapshot) => {
+            subscriber.next(snapshot.val());
+          },
+          (error) => {
+            console.warn('RTD biddingState read error or not initialized:', error);
+            subscriber.next(null);
+          }
+        );
+        return () => unsubscribe();
+      });
+
+      // Combine Firestore space document and RTD biddingState
+      return combineLatest([space$, biddingState$]).pipe(
+        map(([space, biddingState]) => {
+          if (!space) return undefined;
+          if (!biddingState) return space;
+
+          return {
+            ...space,
+            currentPlayerId: biddingState.currentPlayerId ?? null,
+            currentPlayerName: biddingState.currentPlayerName ?? null,
+            currentBid: biddingState.currentBid ?? 0,
+            currentBidderId: biddingState.currentBidderId ?? null,
+            currentBidderName: biddingState.currentBidderName ?? null,
+            currentBidderTeamId: biddingState.currentBidderTeamId ?? null,
+            biddingEndTime: biddingState.biddingEndTime
+              ? Timestamp.fromMillis(biddingState.biddingEndTime)
+              : null,
+            currentBidTimer: biddingState.currentBidTimer ?? null,
+            recentBids: (biddingState.recentBids || []).map((bid: any) => ({
+              ...bid,
+              timestamp: bid.timestamp ? Timestamp.fromMillis(bid.timestamp) : Timestamp.now(),
+            })),
+          };
+        })
+      );
     });
   }
 
@@ -225,6 +271,8 @@ export class SpaceService {
     });
 
     // 4. If they held the current highest bid, reset the current bid to the player's base price
+    let shouldResetRtd = false;
+    let basePrice = 20;
     const spaceSnap = await getDoc(spaceRef);
     if (spaceSnap.exists()) {
       const spaceData = spaceSnap.data();
@@ -232,7 +280,7 @@ export class SpaceService {
         const currentPlayerId = spaceData['currentPlayerId'];
         const playerRef = doc(this.firestore, `spaces/${spaceId}/players`, currentPlayerId);
         const playerSnap = await getDoc(playerRef);
-        const basePrice = playerSnap.exists() ? (playerSnap.data()?.[ 'basePrice' ] || 20) : 20;
+        basePrice = playerSnap.exists() ? (playerSnap.data()?.[ 'basePrice' ] || 20) : 20;
 
         batch.update(spaceRef, {
           currentBid: basePrice,
@@ -240,10 +288,26 @@ export class SpaceService {
           currentBidderName: null,
           currentBidderTeamId: null
         });
+        shouldResetRtd = true;
       }
     }
 
     await batch.commit();
+
+    if (shouldResetRtd) {
+      const db = getDatabase();
+      const biddingRef = rtdRef(db, `spaces/${spaceId}/biddingState`);
+      try {
+        await rtdUpdate(biddingRef, {
+          currentBid: basePrice,
+          currentBidderId: null,
+          currentBidderName: null,
+          currentBidderTeamId: null
+        });
+      } catch (err) {
+        console.warn('Failed to update RTD biddingState on ban:', err);
+      }
+    }
   }
 
   /** Newest-first sort done in memory (avoids needing a composite index for now). */

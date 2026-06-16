@@ -16,6 +16,7 @@ import {
   setDoc
 } from '@angular/fire/firestore';
 import { Observable, from, switchMap, map } from 'rxjs';
+import { getDatabase, ref as rtdRef, set as rtdSet, get as rtdGet, runTransaction as runRtdTransaction } from 'firebase/database';
 import { AuthService } from './auth.service';
 import { AuctionPlayer, AuctionParticipant } from '../../models/auction.model';
 
@@ -70,6 +71,20 @@ export class AuctionService {
     });
 
     await batch.commit();
+
+    // Clear RTD
+    const db = getDatabase();
+    const biddingRef = rtdRef(db, `spaces/${spaceId}/biddingState`);
+    await rtdSet(biddingRef, {
+      currentPlayerId: null,
+      currentPlayerName: null,
+      currentBid: 0,
+      currentBidderId: null,
+      currentBidderName: null,
+      currentBidderTeamId: null,
+      biddingEndTime: null,
+      recentBids: []
+    });
   }
 
   /** Reset all auction state — only deletes the sparse player docs that exist */
@@ -108,6 +123,20 @@ export class AuctionService {
     });
 
     await batch.commit();
+
+    // Clear RTD
+    const db = getDatabase();
+    const biddingRef = rtdRef(db, `spaces/${spaceId}/biddingState`);
+    await rtdSet(biddingRef, {
+      currentPlayerId: null,
+      currentPlayerName: null,
+      currentBid: 0,
+      currentBidderId: null,
+      currentBidderName: null,
+      currentBidderTeamId: null,
+      biddingEndTime: null,
+      recentBids: []
+    });
   }
 
   /** Ensure participant record exists with dynamic initial budget */
@@ -232,92 +261,108 @@ export class AuctionService {
    * Transaction safe bid execution.
    * Solves race conditions by verifying states before committing updates.
    */
-  async placeBid(spaceId: string, playerId: string, targetBid: number): Promise<void> {
+  async placeBid(
+    spaceId: string,
+    playerId: string,
+    targetBid: number,
+    myBudget: number,
+    myTeamId: string | null
+  ): Promise<void> {
     const user = this.auth.currentUser();
     if (!user) throw new Error('Not signed in');
 
-    const spaceRef = doc(this.firestore, 'spaces', spaceId);
-    const participantRef = doc(this.firestore, `spaces/${spaceId}/participants`, user.uid);
+    const db = getDatabase();
+    const biddingRef = rtdRef(db, `spaces/${spaceId}/biddingState`);
 
-    await runTransaction(this.firestore, async (transaction) => {
-      const spaceSnap = await transaction.get(spaceRef);
-      const participantSnap = await transaction.get(participantRef);
+    let abortReason: string | null = null;
 
-      if (!spaceSnap.exists()) throw new Error('Space does not exist');
-      if (!participantSnap.exists()) throw new Error('You are not registered as a bidding participant');
-
-      const spaceData = spaceSnap.data();
-      const participantData = participantSnap.data() as AuctionParticipant;
-
-      // 1. Verify player is currently active
-      if (spaceData['currentPlayerId'] !== playerId) {
-        throw new Error('This player is not currently active for bidding.');
-      }
-
-      // 2. Verify bidding window is open
-      const biddingEndTime = spaceData['biddingEndTime'];
-      if (!biddingEndTime || biddingEndTime.toMillis() < Date.now()) {
-        throw new Error('Bidding has ended for this player.');
-      }
-
-      // 3. Verify user is not already the highest bidder
-      if (spaceData['currentBidderId'] === user.uid) {
-        throw new Error('You are already holding the highest bid.');
-      }
-
-      const currentBid = spaceData['currentBid'] || 0;
-      const currentBidderId = spaceData['currentBidderId'];
-
-      if (currentBidderId === null) {
-        // First bid: targetBid must be at least currentBid (basePrice)
-        if (targetBid < currentBid) {
-          throw new Error('Bid must be at least the base price.');
+    try {
+      const result = await runRtdTransaction(biddingRef, (currentData) => {
+        if (!currentData) {
+          abortReason = 'No active auction state found.';
+          return;
         }
-      } else {
-        // Subsequent bids: targetBid must be strictly greater than currentBid
-        if (targetBid <= currentBid) {
-          throw new Error('Someone else placed a higher or equal bid. Please bid again.');
+
+        // 1. Verify player is currently active
+        if (currentData.currentPlayerId !== playerId) {
+          abortReason = 'This player is not currently active for bidding.';
+          return;
         }
-      }
 
-      const newBid = targetBid;
+        // 2. Verify bidding window is open
+        const biddingEndTime = currentData.biddingEndTime;
+        if (!biddingEndTime || biddingEndTime < Date.now()) {
+          abortReason = 'Bidding has ended for this player.';
+          return;
+        }
 
-      // 4. Verify participant budget
-      if (newBid > participantData.budget) {
-        throw new Error('Insufficient budget to place this bid.');
-      }
+        // 3. Verify user is not already the highest bidder
+        if (currentData.currentBidderId === user.uid) {
+          abortReason = 'You are already holding the highest bid.';
+          return;
+        }
 
-      // 5. Reset timer to custom bidTimer on every single bid
-      const timerSec = spaceData['currentBidTimer'] ?? spaceData['bidTimer'] ?? 20;
-      const now = Date.now();
-      const newEndTime = Timestamp.fromMillis(now + (timerSec * 1000));
+        const currentBid = currentData.currentBid || 0;
+        const currentBidderId = currentData.currentBidderId;
 
-      // 6. Build new bid log entry
-      const newBidLog = {
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-        playerId: playerId,
-        playerName: spaceData['currentPlayerName'] || 'Player',
-        bidderId: user.uid,
-        bidderName: user.displayName || 'Bidder',
-        bidderTeamId: participantData.teamId || null,
-        amount: newBid,
-        timestamp: Timestamp.now()
-      };
+        if (!currentBidderId) {
+          // First bid: targetBid must be at least currentBid (basePrice)
+          if (targetBid < currentBid) {
+            abortReason = 'Bid must be at least the base price.';
+            return;
+          }
+        } else {
+          // Subsequent bids: targetBid must be strictly greater than currentBid
+          if (targetBid <= currentBid) {
+            abortReason = 'Someone else placed a higher or equal bid. Please bid again.';
+            return;
+          }
+        }
 
-      // 7. Append to recentBids array (keep last 30)
-      const currentBids = (spaceData['recentBids'] as any[]) || [];
-      const updatedBids = [newBidLog, ...currentBids].slice(0, 30);
+        // 4. Verify participant budget
+        if (targetBid > myBudget) {
+          abortReason = 'Insufficient budget to place this bid.';
+          return;
+        }
 
-      // 8. Update Space Document with bid info + inline bid log
-      transaction.update(spaceRef, {
-        currentBid: newBid,
-        currentBidderId: user.uid,
-        currentBidderName: participantData.teamId ? `${user.displayName} (${participantData.teamId})` : (user.displayName || 'Bidder'),
-        currentBidderTeamId: participantData.teamId || null,
-        biddingEndTime: newEndTime,
-        recentBids: updatedBids
+        // 5. Reset timer to custom bidTimer on every single bid
+        const timerSec = currentData.currentBidTimer ?? 20;
+        const newEndTime = Date.now() + (timerSec * 1000);
+
+        // 6. Build new bid log entry
+        const newBidLog = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+          playerId: playerId,
+          playerName: currentData.currentPlayerName || 'Player',
+          bidderId: user.uid,
+          bidderName: myTeamId ? `${user.displayName} (${myTeamId})` : (user.displayName || 'Bidder'),
+          bidderTeamId: myTeamId || null,
+          amount: targetBid,
+          timestamp: Date.now()
+        };
+
+        // 7. Append to recentBids array (keep last 30)
+        const currentBids = currentData.recentBids || [];
+        const updatedBids = [newBidLog, ...currentBids].slice(0, 30);
+
+        // 8. Update state
+        return {
+          ...currentData,
+          currentBid: targetBid,
+          currentBidderId: user.uid,
+          currentBidderName: myTeamId ? `${user.displayName} (${myTeamId})` : (user.displayName || 'Bidder'),
+          currentBidderTeamId: myTeamId || null,
+          biddingEndTime: newEndTime,
+          recentBids: updatedBids
+        };
       });
-    });
+
+      if (!result.committed) {
+        throw new Error(abortReason || 'Bid transaction aborted.');
+      }
+    } catch (error: any) {
+      throw new Error(error.message);
+    }
   }
 
   /**
@@ -352,36 +397,63 @@ export class AuctionService {
     });
 
     await batch.commit();
+
+    // Sync to RTD!
+    const db = getDatabase();
+    const biddingRef = rtdRef(db, `spaces/${spaceId}/biddingState`);
+    await rtdSet(biddingRef, {
+      currentPlayerId: player.id,
+      currentPlayerName: player.name,
+      currentBid: player.basePrice,
+      currentBidderId: null,
+      currentBidderName: null,
+      currentBidderTeamId: null,
+      biddingEndTime: Date.now() + timerSec * 1000,
+      currentBidTimer: timerSec,
+      recentBids: [] // reset recent bids for this player
+    });
   }
 
-  /** Complete bidding for current player (either SOLD or UNSOLD) */
   async closeAuctionStatus(spaceId: string, playerId: string, action: 'SOLD' | 'UNSOLD'): Promise<void> {
+    const user = this.auth.currentUser();
+    if (!user) throw new Error('Not signed in');
+
     const spaceRef = doc(this.firestore, 'spaces', spaceId);
+    const spaceSnap = await getDoc(spaceRef);
+    if (!spaceSnap.exists()) throw new Error('Space does not exist');
+    const spaceData = spaceSnap.data();
+
+    // Security Check: Only Space Host can close the auction status
+    if (spaceData['createdBy'] !== user.uid) {
+      throw new Error('Only the Space Host can adjust the bidding status.');
+    }
+
     const playerRef = doc(this.firestore, `spaces/${spaceId}/players`, playerId);
 
+    // Get active bidding state from Realtime Database
+    const db = getDatabase();
+    const biddingRef = rtdRef(db, `spaces/${spaceId}/biddingState`);
+    const biddingSnap = await rtdGet(biddingRef);
+    const biddingState = biddingSnap.exists() ? biddingSnap.val() : null;
+
     if (action === 'UNSOLD') {
+      const currentBids = biddingState?.recentBids || [];
+      const unsoldLog = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        playerId: playerId,
+        playerName: biddingState?.currentPlayerName || spaceData['currentPlayerName'] || 'Player',
+        bidderId: 'system_unsold',
+        bidderName: 'UNSOLD',
+        bidderTeamId: null,
+        amount: 0,
+        timestamp: Date.now(),
+        isUnsold: true
+      };
+      const updatedBids = [unsoldLog, ...currentBids].slice(0, 30);
+
+      // Update Firestore
       await runTransaction(this.firestore, async (transaction) => {
-        const spaceSnap = await transaction.get(spaceRef);
-        if (!spaceSnap.exists()) throw new Error('Space does not exist');
-        const spaceData = spaceSnap.data();
-
         transaction.update(playerRef, { status: 'UNSOLD' });
-
-        // Build unsold bid log entry
-        const unsoldLog = {
-          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-          playerId: playerId,
-          playerName: spaceData['currentPlayerName'] || 'Player',
-          bidderId: 'system_unsold',
-          bidderName: 'UNSOLD',
-          bidderTeamId: null,
-          amount: 0,
-          timestamp: Timestamp.now(),
-          isUnsold: true
-        };
-        const currentBids = (spaceData['recentBids'] as any[]) || [];
-        const updatedBids = [unsoldLog, ...currentBids].slice(0, 30);
-
         transaction.update(spaceRef, {
           currentPlayerId: null,
           currentPlayerName: null,
@@ -390,27 +462,38 @@ export class AuctionService {
           currentBidderName: null,
           currentBidderTeamId: null,
           biddingEndTime: null,
-          recentBids: updatedBids
+          recentBids: updatedBids.map(b => ({ ...b, timestamp: Timestamp.fromMillis(b.timestamp) }))
         });
+      });
+
+      // Update RTD
+      await rtdSet(biddingRef, {
+        currentPlayerId: null,
+        currentPlayerName: null,
+        currentBid: 0,
+        currentBidderId: null,
+        currentBidderName: null,
+        currentBidderTeamId: null,
+        biddingEndTime: null,
+        recentBids: updatedBids
       });
 
       return;
     }
 
     // If SOLD, update participant budget, player sold status, and space active fields
+    const bidderId = biddingState?.currentBidderId;
+    const finalPrice = biddingState?.currentBid;
+
+    if (!bidderId) {
+      throw new Error('No bids placed to close as SOLD');
+    }
+
+    const participantRef = doc(this.firestore, `spaces/${spaceId}/participants`, bidderId);
+
+    const currentBids = biddingState?.recentBids || [];
+
     await runTransaction(this.firestore, async (transaction) => {
-      const spaceSnap = await transaction.get(spaceRef);
-      if (!spaceSnap.exists()) throw new Error('Space does not exist');
-      const spaceData = spaceSnap.data();
-
-      const bidderId = spaceData['currentBidderId'];
-      const finalPrice = spaceData['currentBid'];
-
-      if (!bidderId) {
-        throw new Error('No bids placed to close as SOLD');
-      }
-
-      const participantRef = doc(this.firestore, `spaces/${spaceId}/participants`, bidderId);
       const participantSnap = await transaction.get(participantRef);
       if (!participantSnap.exists()) {
         throw new Error('Highest bidder team profile not found');
@@ -418,6 +501,10 @@ export class AuctionService {
 
       const participantData = participantSnap.data() as AuctionParticipant;
       const newBudget = participantData.budget - finalPrice;
+
+      if (newBudget < 0) {
+        throw new Error(`Insufficient budget: ${participantData.displayName} has negative remaining budget.`);
+      }
 
       // Update bidder budget
       transaction.update(participantRef, { budget: newBudget });
@@ -436,19 +523,30 @@ export class AuctionService {
       const soldLog = {
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
         playerId: playerId,
-        playerName: spaceData['currentPlayerName'] || 'Player',
+        playerName: biddingState?.currentPlayerName || spaceData['currentPlayerName'] || 'Player',
         bidderId: bidderId,
         bidderName: participantData.displayName,
         bidderTeamId: participantData.teamId || null,
         amount: finalPrice,
-        timestamp: Timestamp.now(),
+        timestamp: Date.now(),
         isSold: true
       };
-      const currentBids = (spaceData['recentBids'] as any[]) || [];
       const updatedBids = [soldLog, ...currentBids].slice(0, 30);
 
-      // Clear space fields + update bid log
+      // Clear space fields + update bid log in Firestore
       transaction.update(spaceRef, {
+        currentPlayerId: null,
+        currentPlayerName: null,
+        currentBid: 0,
+        currentBidderId: null,
+        currentBidderName: null,
+        currentBidderTeamId: null,
+        biddingEndTime: null,
+        recentBids: updatedBids.map(b => ({ ...b, timestamp: Timestamp.fromMillis(b.timestamp) }))
+      });
+
+      // Update RTD
+      await rtdSet(biddingRef, {
         currentPlayerId: null,
         currentPlayerName: null,
         currentBid: 0,
@@ -515,6 +613,20 @@ export class AuctionService {
         recentBids: []
       });
     });
+
+    // Clear RTD
+    const db = getDatabase();
+    const biddingRef = rtdRef(db, `spaces/${spaceId}/biddingState`);
+    await rtdSet(biddingRef, {
+      currentPlayerId: null,
+      currentPlayerName: null,
+      currentBid: 0,
+      currentBidderId: null,
+      currentBidderName: null,
+      currentBidderTeamId: null,
+      biddingEndTime: null,
+      recentBids: []
+    });
   }
 
   /** Destroys all auction documents and resets space state when Host leaves */
@@ -547,6 +659,20 @@ export class AuctionService {
     });
 
     await batch.commit();
+
+    // Clear RTD
+    const db = getDatabase();
+    const biddingRef = rtdRef(db, `spaces/${spaceId}/biddingState`);
+    await rtdSet(biddingRef, {
+      currentPlayerId: null,
+      currentPlayerName: null,
+      currentBid: 0,
+      currentBidderId: null,
+      currentBidderName: null,
+      currentBidderTeamId: null,
+      biddingEndTime: null,
+      recentBids: []
+    });
   }
 
   /** Manually conclude the auction and clear active player fields */
@@ -564,6 +690,20 @@ export class AuctionService {
         biddingEndTime: null,
         recentBids: []
       });
+    });
+
+    // Clear RTD
+    const db = getDatabase();
+    const biddingRef = rtdRef(db, `spaces/${spaceId}/biddingState`);
+    await rtdSet(biddingRef, {
+      currentPlayerId: null,
+      currentPlayerName: null,
+      currentBid: 0,
+      currentBidderId: null,
+      currentBidderName: null,
+      currentBidderTeamId: null,
+      biddingEndTime: null,
+      recentBids: []
     });
   }
 

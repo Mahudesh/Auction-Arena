@@ -1048,8 +1048,12 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     const hasPreviousBid = sp.currentBidderId !== null;
     const targetBid = hasPreviousBid ? (currentBid + increment) : currentBid;
 
+    const myP = this.myParticipant();
+    const myBudget = myP?.budget || 0;
+    const myTeamId = myP?.teamId || null;
+
     try {
-      await this.auctionService.placeBid(this.spaceId, cp.id, targetBid);
+      await this.auctionService.placeBid(this.spaceId, cp.id, targetBid, myBudget, myTeamId);
     } catch (err: any) {
       this.toast.error(err.message);
     } finally {

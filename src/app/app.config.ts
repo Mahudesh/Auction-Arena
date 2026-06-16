@@ -7,6 +7,7 @@ import { provideRouter } from '@angular/router';
 import { getApp, initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { getAuth, provideAuth } from '@angular/fire/auth';
 import { initializeFirestore, persistentLocalCache, provideFirestore } from '@angular/fire/firestore';
+import { getDatabase, provideDatabase } from '@angular/fire/database';
 
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
@@ -24,5 +25,6 @@ export const appConfig: ApplicationConfig = {
     provideFirestore(() =>
       initializeFirestore(getApp(), { localCache: persistentLocalCache() })
     ),
+    provideDatabase(() => getDatabase()),
   ],
 };
