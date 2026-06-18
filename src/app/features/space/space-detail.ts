@@ -417,9 +417,8 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
 
           // Check if this was the last player in the current set/pool
           const pSet = p.set;
-          const setPlayers = currentPlayersList.filter(pl => pl.set === pSet);
-          // A set is completed if all of its players have status SOLD or UNSOLD
-          const isSetFinished = !!pSet && setPlayers.every(pl => pl.status === 'SOLD' || pl.status === 'UNSOLD');
+          // A set is completed if there are no more UNBIDDEN players in it
+          const isSetFinished = !!pSet && !currentPlayersList.some(pl => pl.set === pSet && pl.status === 'UNBIDDEN');
 
           // Clear any existing overlay timeouts first
           if (this.overlayTimeout1) {
@@ -793,6 +792,56 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     }
   }
 
+  private queueNextPlayer(cp: AuctionPlayer): void {
+    if (this.autoCloseTimeout) {
+      clearTimeout(this.autoCloseTimeout);
+    }
+
+    const plist = this.players() || [];
+    const currentSet = cp.set;
+    // A set is completed if there are no more UNBIDDEN players in it
+    const isSetFinished = !plist.some(p => p.set === currentSet && p.status === 'UNBIDDEN' && p.id !== cp.id);
+
+    // If the set completed, wait 8.2s (3s player overlay + 3s set overlay + 2.2s fetching buffer)
+    // Otherwise wait 5.2s (3s player overlay + 2.2s fetching buffer)
+    const delayMs = isSetFinished ? 8200 : 5200;
+
+    // Automatically queue the next player after the delay
+    this.autoCloseTimeout = setTimeout(() => {
+      const updatedList = this.players() || [];
+      const unbidden = updatedList.filter(p => p.status === 'UNBIDDEN');
+
+      if (unbidden.length > 0) {
+        // Identify active set (the first set that has unbidden players)
+        const uniqueSets = Array.from(new Set(unbidden.map(p => p.set || ''))).filter(Boolean);
+        uniqueSets.sort(compareSets);
+        const activeSet = uniqueSets[0];
+        const activeSetPlayers = unbidden.filter(p => p.set === activeSet);
+
+        const idx = Math.floor(Math.random() * activeSetPlayers.length);
+        const nextPlayer = activeSetPlayers[idx];
+
+        this.auctionService.startPlayerAuction(this.spaceId, nextPlayer)
+          .then(() => {
+            this.toast.success(`Active player set: ${nextPlayer.name}`);
+          })
+          .catch(err => {
+            console.error('Failed to auto-start next player:', err);
+          })
+          .finally(() => {
+            this.closingPlayer.set(false);
+          });
+      } else {
+        this.speak("The IPL Mega Auction has successfully concluded! Thank you for participating.");
+        this.toast.success("Auction concluded! All players have been auctioned.");
+        this.closingPlayer.set(false);
+        this.auctionService.endAuction(this.spaceId).catch(err => {
+          console.error('Failed to auto-end auction:', err);
+        });
+      }
+    }, delayMs);
+  }
+
   private async triggerAutoClose(): Promise<void> {
     if (!this.isOwner()) return;
     if (this.closingPlayer()) return;
@@ -812,56 +861,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
         this.toast.info(`${cp.name} marked UNSOLD.`);
       }
 
-      // Clear any pre-existing autoCloseTimeout
-      if (this.autoCloseTimeout) {
-        clearTimeout(this.autoCloseTimeout);
-      }
-
-      // Predict if the set finishes with this player completion.
-      // Since cp is about to be marked SOLD or UNSOLD, it is complete.
-      const plist = this.players() || [];
-      const currentSet = cp.set;
-      const setPlayers = plist.filter(p => p.set === currentSet);
-      const isSetFinished = !!currentSet && setPlayers.every(p => p.id === cp.id ? true : (p.status === 'SOLD' || p.status === 'UNSOLD'));
-
-      // If the set completed, wait 8.2s (3s player overlay + 3s set overlay + 2.2s fetching buffer)
-      // Otherwise wait 5.2s (3s player overlay + 2.2s fetching buffer)
-      const delayMs = isSetFinished ? 8200 : 5200;
-
-      // Automatically queue the next player after the delay
-      this.autoCloseTimeout = setTimeout(() => {
-        const updatedList = this.players() || [];
-        const unbidden = updatedList.filter(p => p.status === 'UNBIDDEN');
-
-        if (unbidden.length > 0) {
-          // Identify active set (the first set that has unbidden players)
-          const uniqueSets = Array.from(new Set(unbidden.map(p => p.set || ''))).filter(Boolean);
-          uniqueSets.sort(compareSets);
-          const activeSet = uniqueSets[0];
-          const activeSetPlayers = unbidden.filter(p => p.set === activeSet);
-
-          const idx = Math.floor(Math.random() * activeSetPlayers.length);
-          const nextPlayer = activeSetPlayers[idx];
-
-          this.auctionService.startPlayerAuction(this.spaceId, nextPlayer)
-            .then(() => {
-              this.toast.success(`Active player set: ${nextPlayer.name}`);
-            })
-            .catch(err => {
-              console.error('Failed to auto-start next player:', err);
-            })
-            .finally(() => {
-              this.closingPlayer.set(false);
-            });
-        } else {
-          this.speak("The IPL Mega Auction has successfully concluded! Thank you for participating.");
-          this.toast.success("Auction concluded! All players have been auctioned.");
-          this.closingPlayer.set(false);
-          this.auctionService.endAuction(this.spaceId).catch(err => {
-            console.error('Failed to auto-end auction:', err);
-          });
-        }
-      }, delayMs);
+      this.queueNextPlayer(cp);
 
     } catch (err: any) {
       console.error('Auto close failed:', err);
@@ -927,25 +927,29 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   }
 
   protected async markSold(playerId: string): Promise<void> {
+    const cp = this.currentPlayer();
+    if (!cp) return;
     this.closingPlayer.set(true);
     try {
       await this.auctionService.closeAuctionStatus(this.spaceId, playerId, 'SOLD');
       this.toast.success('Player marked as SOLD!');
+      this.queueNextPlayer(cp);
     } catch (err: any) {
       this.toast.error('Failed to sell: ' + err.message);
-    } finally {
       this.closingPlayer.set(false);
     }
   }
 
   protected async markUnsold(playerId: string): Promise<void> {
+    const cp = this.currentPlayer();
+    if (!cp) return;
     this.closingPlayer.set(true);
     try {
       await this.auctionService.closeAuctionStatus(this.spaceId, playerId, 'UNSOLD');
       this.toast.success('Player marked as UNSOLD!');
+      this.queueNextPlayer(cp);
     } catch (err: any) {
       this.toast.error('Failed to set unsold: ' + err.message);
-    } finally {
       this.closingPlayer.set(false);
     }
   }
@@ -1118,7 +1122,11 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
 
   protected readonly ownerUid = computed(() => this.space()?.createdBy);
 
-  protected readonly isOwner = computed(() => this.space()?.createdBy === this.user()?.uid);
+  protected readonly isOwner = computed(() => {
+    const s = this.space();
+    const u = this.user();
+    return !!s && !!u && s.createdBy === u.uid;
+  });
 
   protected readonly hostLeft = computed(() => {
     const s = this.space();

@@ -1,4 +1,4 @@
-import { Injectable, Injector, inject, runInInjectionContext } from '@angular/core';
+import { Injectable, Injector, inject, runInInjectionContext, NgZone } from '@angular/core';
 import {
   Firestore,
   addDoc,
@@ -20,7 +20,7 @@ import {
   Timestamp,
 } from '@angular/fire/firestore';
 import { Observable, combineLatest, map } from 'rxjs';
-import { getDatabase, ref as rtdRef, update as rtdUpdate, onValue } from 'firebase/database';
+import { getDatabase, ref as rtdRef, update as rtdUpdate, onValue, set as rtdSet } from 'firebase/database';
 
 import { AuthService } from './auth.service';
 import { JoinResult, Space, SpaceVisibility } from '../../models/space.model';
@@ -30,6 +30,7 @@ export class SpaceService {
   private readonly firestore = inject(Firestore);
   private readonly auth = inject(AuthService);
   private readonly injector = inject(Injector);
+  private readonly ngZone = inject(NgZone);
 
   /** Reference to the top-level `spaces` collection. */
   private readonly spacesRef = collection(this.firestore, 'spaces');
@@ -81,11 +82,15 @@ export class SpaceService {
         const unsubscribe = onValue(
           biddingRef,
           (snapshot) => {
-            subscriber.next(snapshot.val());
+            this.ngZone.run(() => {
+              subscriber.next(snapshot.val());
+            });
           },
           (error) => {
             console.warn('RTD biddingState read error or not initialized:', error);
-            subscriber.next(null);
+            this.ngZone.run(() => {
+              subscriber.next(null);
+            });
           }
         );
         return () => unsubscribe();
@@ -240,6 +245,15 @@ export class SpaceService {
     const snapshot = await getDocs(announcementsRef);
     await Promise.all(snapshot.docs.map((d) => deleteDoc(d.ref)));
     await deleteDoc(doc(this.firestore, 'spaces', spaceId));
+
+    // Delete in RTD
+    const db = getDatabase();
+    const spaceRtdRef = rtdRef(db, `spaces/${spaceId}`);
+    try {
+      await rtdSet(spaceRtdRef, null);
+    } catch (err) {
+      console.warn('Failed to delete space in Realtime Database:', err);
+    }
   }
 
   /** Bans a user, evicts their participant document, and releases their purchased players. */
