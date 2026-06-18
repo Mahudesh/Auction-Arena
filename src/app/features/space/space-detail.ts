@@ -11,6 +11,7 @@ import { AnnouncementService } from '../../core/services/announcement.service';
 import { UserService } from '../../core/services/user.service';
 import { ToastService } from '../../core/services/toast.service';
 import { AuctionService } from '../../core/services/auction.service';
+import { BreakpointService } from '../../core/services/breakpoint.service';
 import { Announcement, REACTION_EMOJIS } from '../../models/announcement.model';
 import { AppUser } from '../../models/user.model';
 import { AuctionPlayer, AuctionParticipant, IPL_TEAMS, IPLTeam } from '../../models/auction.model';
@@ -85,7 +86,11 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   private readonly users = inject(UserService);
   private readonly toast = inject(ToastService);
   private readonly auctionService = inject(AuctionService);
+  private readonly breakpoint = inject(BreakpointService);
 
+  protected readonly isMobile = this.breakpoint.isMobile;
+  protected readonly isTablet = this.breakpoint.isTablet;
+  protected readonly isLaptop = this.breakpoint.isLaptop;
   protected readonly spaceId = this.route.snapshot.paramMap.get('id') ?? '';
   protected readonly emojis = REACTION_EMOJIS;
 
@@ -94,6 +99,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
 
   // --- Navigation Tabs ---
   protected readonly activeTab = signal<'auction' | 'chat'>('auction');
+  protected readonly mobileTab = signal<'logs' | 'upcoming' | 'franchises'>('logs');
 
   // --- IPL Team & Overlay Signals ---
   protected readonly iplTeams = IPL_TEAMS;
@@ -1249,7 +1255,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
       this.redirectTimeout = null;
     }
     const u = this.user();
-    if (u && this.isOwner()) {
+    if (u && this.isOwner() && this.isAuctionLive()) {
       await this.auctionService.hostLeaveAuction(this.spaceId, u.uid);
     }
     this.router.navigate(['/dashboard']);
