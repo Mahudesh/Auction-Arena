@@ -45,4 +45,9 @@ export class ToastService {
   dismiss(id: number): void {
     this._toasts.update((list) => list.filter((t) => t.id !== id));
   }
+
+  /** Remove all visible toasts at once (e.g. when a full-screen overlay opens). */
+  clear(): void {
+    this._toasts.set([]);
+  }
 }

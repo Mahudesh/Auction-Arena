@@ -50,6 +50,19 @@ export interface AuctionParticipant {
   teamName?: string | null;
 }
 
+/**
+ * A single participant's "Accelerate Set" selection, stored transiently in the
+ * Realtime Database at `spaces/{spaceId}/acceleratePicks/{uid}` (one node per
+ * user, keyed by UID so writes never collide). Deleted once the host finishes
+ * or cancels accelerate.
+ */
+export interface AcceleratePick {
+  uid: string;
+  displayName: string;
+  playerIds: string[];
+  count: number;
+}
+
 export interface BidLog {
   id: string;
   playerId: string;

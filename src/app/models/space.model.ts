@@ -58,6 +58,19 @@ export interface Space {
   maxBudget?: number;
   banned?: string[];
 
+  // --- Accelerate Auction Mode ---
+  /**
+   * Drives the accelerate flow. `undefined`/null = normal auction.
+   * PENDING   — host requested accelerate while a player was on the block; we
+   *             finish the current player first.
+   * SELECTING — auction paused; everyone ticks players + submits.
+   * ACTIVE    — the deduplicated Accelerated Set is running (picker constrained
+   *             to `acceleratedPlayerIds`).
+   */
+  acceleratePhase?: 'PENDING' | 'SELECTING' | 'ACTIVE' | null;
+  /** The deduplicated allowlist of player ids that make up the Accelerated Set. */
+  acceleratedPlayerIds?: string[] | null;
+
   /** Last 30 bid log entries stored inline to avoid a separate subcollection. */
   recentBids?: BidLog[];
 }

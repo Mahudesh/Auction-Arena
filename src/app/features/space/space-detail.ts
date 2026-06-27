@@ -14,7 +14,7 @@ import { AuctionService } from '../../core/services/auction.service';
 import { BreakpointService } from '../../core/services/breakpoint.service';
 import { Announcement, REACTION_EMOJIS } from '../../models/announcement.model';
 import { AppUser } from '../../models/user.model';
-import { AuctionPlayer, AuctionParticipant, IPL_TEAMS, IPLTeam } from '../../models/auction.model';
+import { AuctionPlayer, AuctionParticipant, AcceleratePick, IPL_TEAMS, IPLTeam } from '../../models/auction.model';
 import { CanDeactivateComponent } from '../../core/guards/auction-leave.guard';
 import confetti from 'canvas-confetti';
 
@@ -210,13 +210,27 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     const plist = this.players() || [];
     if (!s) return [];
     // Filter all players that are UNBIDDEN and not the current player
-    const list = plist.filter(p => p.status === 'UNBIDDEN' && p.id !== s.currentPlayerId);
+    let list = plist.filter(p => p.status === 'UNBIDDEN' && p.id !== s.currentPlayerId);
+    // In an active accelerated set, only the chosen players remain in the pool.
+    if (s.acceleratePhase === 'ACTIVE' && s.acceleratedPlayerIds?.length) {
+      const allow = new Set(s.acceleratedPlayerIds);
+      list = list.filter(p => allow.has(p.id));
+    }
     return [...list].sort((a, b) => compareSets(a.set || '', b.set || ''));
   });
 
   protected readonly groupedUpcomingPlayers = computed(() => {
     const list = this.upcomingPlayers();
     if (list.length === 0) return [];
+
+    // Accelerated set is one flat pool — show it as a single "Accelerated Set" group.
+    if (this.space()?.acceleratePhase === 'ACTIVE') {
+      return [{
+        setCode: 'ACCELERATED',
+        setName: 'Accelerated Set',
+        players: [...list].sort((a, b) => a.name.localeCompare(b.name)),
+      }];
+    }
 
     // Group by set
     const groupsMap = new Map<string, AuctionPlayer[]>();
@@ -251,6 +265,99 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
 
   protected readonly unsoldPlayers = computed(() => (this.players() || []).filter(p => p.status === 'UNBIDDEN' || p.status === 'UNSOLD'));
   protected readonly soldPlayers = computed(() => (this.players() || []).filter(p => p.status === 'SOLD'));
+
+  // ===========================================================
+  // === ACCELERATE AUCTION MODE ===
+  // ===========================================================
+  protected readonly acceleratePhase = computed(() => this.space()?.acceleratePhase ?? null);
+
+  /** Roles available as filter chips in the selection modal. */
+  protected readonly accelerateRoles = ['ALL', 'Batsman', 'All-Rounder', 'Wicketkeeper', 'Bowler'] as const;
+
+  protected readonly showAccelerateConfirm = signal(false);
+  protected readonly requestingAccelerate = signal(false);
+  protected readonly acceleratePicked = signal<Set<string>>(new Set());
+  protected readonly accelerateSearch = signal('');
+  protected readonly accelerateRoleFilter = signal<string>('ALL');
+  protected readonly hasSubmittedPicks = signal(false);
+  protected readonly submittingPicks = signal(false);
+  protected readonly finishingAccelerate = signal(false);
+  protected readonly cancellingAccelerate = signal(false);
+  protected readonly showAccelerateStarting = signal(false);
+  private acceleratePicksHydrated = false;
+  private accelerateRevealShown = false;
+
+  /** Live stream of everyone's submissions — host panel + counts. */
+  protected readonly acceleratePicks = toSignal(
+    this.auctionService.watchAcceleratePicks(this.spaceId),
+    { initialValue: [] as AcceleratePick[] },
+  );
+
+  /**
+   * Combined, deduplicated, searchable + role-filtered pool for the selection
+   * modal: every UNBIDDEN (upcoming) + UNSOLD player except the one currently on
+   * the block. Built entirely from the already-cached `players()` signal — no fetch.
+   */
+  protected readonly accelerateSelectablePlayers = computed(() => {
+    const plist = this.players() || [];
+    const currentId = this.space()?.currentPlayerId;
+    const seen = new Set<string>();
+    const out: AuctionPlayer[] = [];
+    for (const p of plist) {
+      if (p.id === currentId) continue;
+      if (p.status !== 'UNBIDDEN' && p.status !== 'UNSOLD') continue;
+      if (seen.has(p.id)) continue;
+      seen.add(p.id);
+      out.push(p);
+    }
+
+    const role = this.accelerateRoleFilter();
+    const q = this.accelerateSearch().trim().toLowerCase();
+    let filtered = out;
+    if (role !== 'ALL') filtered = filtered.filter(p => p.role === role);
+    if (q) {
+      filtered = filtered.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.role.toLowerCase().includes(q) ||
+        (p.nationality || '').toLowerCase().includes(q),
+      );
+    }
+    return filtered.sort((a, b) => a.name.localeCompare(b.name));
+  });
+
+  /** Total selectable players (unfiltered) — for the header count. */
+  protected readonly accelerateTotalSelectable = computed(() => {
+    const plist = this.players() || [];
+    const currentId = this.space()?.currentPlayerId;
+    return plist.filter(p => p.id !== currentId && (p.status === 'UNBIDDEN' || p.status === 'UNSOLD')).length;
+  });
+
+  protected readonly acceleratePickedCount = computed(() => this.acceleratePicked().size);
+
+  /** How many managers have submitted vs. total managers in the room. */
+  protected readonly accelerateSubmittedCount = computed(() => this.acceleratePicks().length);
+  protected readonly accelerateManagerCount = computed(() => (this.participants() || []).length);
+
+  /** Union of all submitted picks (deduped) — preview count for the host. */
+  protected readonly accelerateUnionCount = computed(() => {
+    const ids = new Set<string>();
+    for (const pick of this.acceleratePicks()) {
+      for (const id of pick.playerIds || []) ids.add(id);
+    }
+    return ids.size;
+  });
+
+  /** Final Accelerated Set size, for the "starting" reveal modal. */
+  protected readonly acceleratedSetSize = computed(() => this.space()?.acceleratedPlayerIds?.length ?? 0);
+
+  protected isAcceleratePicked(id: string): boolean {
+    return this.acceleratePicked().has(id);
+  }
+
+  /** Per-manager submission status row for the host panel. */
+  protected acceleratePickFor(uid: string): AcceleratePick | null {
+    return this.acceleratePicks().find(p => p.uid === uid) || null;
+  }
 
   protected readonly isHighestBidder = computed(() => {
     const s = this.space();
@@ -556,6 +663,61 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
       this.prevHighest = highest;
     });
 
+    // --- Accelerate: stop any background auction the instant selection starts,
+    //     and restore this user's own picks on entry/rejoin. ---
+    effect(() => {
+      const phase = this.acceleratePhase();
+      const u = this.user();
+
+      if (phase === 'SELECTING') {
+        // Hard-stop anything that could put a player on the block.
+        if (this.autoCloseTimeout) {
+          clearTimeout(this.autoCloseTimeout);
+          this.autoCloseTimeout = null;
+        }
+        this.stopLocalTimer();
+        // Clear any lingering result overlays / toasts so the selection modal is
+        // clean on every client (host AND participants).
+        this.soldOverlay.set(null);
+        this.setCompletionOverlay.set(null);
+        this.toast.clear();
+
+        // Hydrate this user's saved picks once (state retention on rejoin).
+        if (u && !this.acceleratePicksHydrated) {
+          this.acceleratePicksHydrated = true;
+          (async () => {
+            const mine = await this.auctionService.getMyAcceleratePicks(this.spaceId, u.uid);
+            if (mine?.playerIds?.length) {
+              this.acceleratePicked.set(new Set(mine.playerIds));
+              this.hasSubmittedPicks.set(true);
+            }
+          })();
+        }
+      } else {
+        // Leaving SELECTING — allow a future accelerate to re-hydrate cleanly.
+        this.acceleratePicksHydrated = false;
+        if (phase !== 'PENDING') {
+          // Back to a normal/active/idle auction: drop the local selection state.
+          this.acceleratePicked.set(new Set());
+          this.hasSubmittedPicks.set(false);
+          this.accelerateSearch.set('');
+          this.accelerateRoleFilter.set('ALL');
+        }
+      }
+    });
+
+    // --- Accelerate: show the "N players — Let's go!" reveal when the set starts. ---
+    effect(() => {
+      if (this.acceleratePhase() === 'ACTIVE' && !this.accelerateRevealShown) {
+        this.accelerateRevealShown = true;
+        this.showAccelerateStarting.set(true);
+        setTimeout(() => this.showAccelerateStarting.set(false), 4500);
+      }
+      if (this.acceleratePhase() !== 'ACTIVE') {
+        this.accelerateRevealShown = false;
+      }
+    });
+
     document.addEventListener('visibilitychange', this.onVisibilityChange);
   }
 
@@ -803,15 +965,69 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     }
   }
 
+  /**
+   * UNBIDDEN players still eligible to be auctioned. During an ACTIVE accelerated
+   * set this is intersected with the host-built allowlist so only the selected
+   * players ever come up — every other auction rule stays identical.
+   * In normal mode (acceleratePhase null) this returns exactly the original
+   * `unbidden` list, so behaviour is unchanged.
+   */
+  private eligibleUnbidden(): AuctionPlayer[] {
+    const list = (this.players() || []).filter(p => p.status === 'UNBIDDEN');
+    const s = this.space();
+    if (s?.acceleratePhase === 'ACTIVE' && s.acceleratedPlayerIds?.length) {
+      const allow = new Set(s.acceleratedPlayerIds);
+      return list.filter(p => allow.has(p.id));
+    }
+    return list;
+  }
+
+  /**
+   * Pick the next player to put on the block. Normal mode keeps the original
+   * behaviour exactly: random within the first (set-ordered) set. ACTIVE
+   * accelerate mode picks flat-random across the whole selected pool.
+   */
+  private pickNextPlayer(): AuctionPlayer | null {
+    const eligible = this.eligibleUnbidden();
+    if (eligible.length === 0) return null;
+
+    if (this.space()?.acceleratePhase === 'ACTIVE') {
+      return eligible[Math.floor(Math.random() * eligible.length)];
+    }
+
+    // --- original logic, unchanged ---
+    const uniqueSets = Array.from(new Set(eligible.map(p => p.set || ''))).filter(Boolean);
+    uniqueSets.sort(compareSets);
+    const activeSet = uniqueSets[0];
+    const activeSetPlayers = eligible.filter(p => p.set === activeSet);
+    return activeSetPlayers[Math.floor(Math.random() * activeSetPlayers.length)];
+  }
+
   private queueNextPlayer(cp: AuctionPlayer): void {
     if (this.autoCloseTimeout) {
       clearTimeout(this.autoCloseTimeout);
     }
 
+    // Accelerate requested mid-player: the player just finished — divert into the
+    // selection phase instead of starting another player. No background auction.
+    // Let the SOLD/UNSOLD overlay play (~3.5s) first, then pause for selection.
+    if (this.space()?.acceleratePhase === 'PENDING') {
+      this.closingPlayer.set(false);
+      this.autoCloseTimeout = setTimeout(() => {
+        this.soldOverlay.set(null);
+        this.auctionService.enterAccelerateSelection(this.spaceId).catch(err =>
+          console.error('Failed to enter accelerate selection:', err),
+        );
+      }, 3500);
+      return;
+    }
+
+    const isAccelerate = this.space()?.acceleratePhase === 'ACTIVE';
     const plist = this.players() || [];
     const currentSet = cp.set;
-    // A set is completed if there are no more UNBIDDEN players in it
-    const isSetFinished = !plist.some(p => p.set === currentSet && p.status === 'UNBIDDEN' && p.id !== cp.id);
+    // In accelerate (flat pool) mode there are no sets — never show set completion.
+    const isSetFinished = !isAccelerate &&
+      !plist.some(p => p.set === currentSet && p.status === 'UNBIDDEN' && p.id !== cp.id);
 
     // If the set completed, wait 8.2s (3s player overlay + 3s set overlay + 2.2s fetching buffer)
     // Otherwise wait 5.2s (3s player overlay + 2.2s fetching buffer)
@@ -819,19 +1035,18 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
 
     // Automatically queue the next player after the delay
     this.autoCloseTimeout = setTimeout(() => {
-      const updatedList = this.players() || [];
-      const unbidden = updatedList.filter(p => p.status === 'UNBIDDEN');
+      // Guard: if accelerate selection started while we were waiting, stand down —
+      // no player should come up while managers are selecting.
+      const phase = this.space()?.acceleratePhase;
+      if (phase === 'PENDING' || phase === 'SELECTING') {
+        this.soldOverlay.set(null);
+        this.closingPlayer.set(false);
+        return;
+      }
 
-      if (unbidden.length > 0) {
-        // Identify active set (the first set that has unbidden players)
-        const uniqueSets = Array.from(new Set(unbidden.map(p => p.set || ''))).filter(Boolean);
-        uniqueSets.sort(compareSets);
-        const activeSet = uniqueSets[0];
-        const activeSetPlayers = unbidden.filter(p => p.set === activeSet);
+      const nextPlayer = this.pickNextPlayer();
 
-        const idx = Math.floor(Math.random() * activeSetPlayers.length);
-        const nextPlayer = activeSetPlayers[idx];
-
+      if (nextPlayer) {
         this.auctionService.startPlayerAuction(this.spaceId, nextPlayer)
           .then(() => {
             this.soldOverlay.set(null);
@@ -914,23 +1129,20 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   }
 
   protected async startNextPlayer(): Promise<void> {
-    const plist = this.players() || [];
-    const unbidden = plist.filter(p => p.status === 'UNBIDDEN');
+    // No player may be started while managers are selecting their accelerate set.
+    const phase = this.space()?.acceleratePhase;
+    if (phase === 'PENDING' || phase === 'SELECTING') {
+      this.toast.info('Auction is paused for player selection.');
+      return;
+    }
 
-    if (unbidden.length === 0) {
+    const nextPlayer = this.pickNextPlayer();
+    if (!nextPlayer) {
       this.toast.info('No more players left in the pool!');
       return;
     }
     this.startingPlayer.set(true);
     try {
-      // Pick randomly within the active set
-      const uniqueSets = Array.from(new Set(unbidden.map(p => p.set || ''))).filter(Boolean);
-      uniqueSets.sort(compareSets);
-      const activeSet = uniqueSets[0];
-      const activeSetPlayers = unbidden.filter(p => p.set === activeSet);
-
-      const idx = Math.floor(Math.random() * activeSetPlayers.length);
-      const nextPlayer = activeSetPlayers[idx];
       await this.auctionService.startPlayerAuction(this.spaceId, nextPlayer);
       this.toast.success(`Active player set: ${nextPlayer.name}`);
     } catch (err: any) {
@@ -965,6 +1177,102 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     } catch (err: any) {
       this.toast.error('Failed to set unsold: ' + err.message);
       this.closingPlayer.set(false);
+    }
+  }
+
+  // --- Accelerate Auction handlers ---
+
+  /** Host opens the confirmation popup. */
+  protected openAccelerateConfirm(): void {
+    this.menuOpen.set(false);
+    this.showAccelerateConfirm.set(true);
+  }
+
+  /** Host confirms: request accelerate (finishes current player first if any). */
+  protected async confirmAccelerate(): Promise<void> {
+    this.requestingAccelerate.set(true);
+    try {
+      const phase = await this.auctionService.requestAccelerate(this.spaceId);
+      this.showAccelerateConfirm.set(false);
+      if (phase === 'PENDING') {
+        this.toast.info('Finishing the current player, then opening player selection…');
+      } else {
+        this.toast.info('Auction paused. Pick the players you still want.');
+      }
+    } catch (err: any) {
+      this.toast.error(err.message || 'Failed to start accelerate.');
+    } finally {
+      this.requestingAccelerate.set(false);
+    }
+  }
+
+  /** Toggle a player in/out of the local selection (no DB write — pure local). */
+  protected toggleAcceleratePick(id: string): void {
+    const next = new Set(this.acceleratePicked());
+    if (next.has(id)) next.delete(id); else next.add(id);
+    this.acceleratePicked.set(next);
+  }
+
+  protected setAccelerateRole(role: string): void {
+    this.accelerateRoleFilter.set(role);
+  }
+
+  /** Count of selectable players for a given role chip. */
+  protected accelerateRoleCount(role: string): number {
+    const plist = this.players() || [];
+    const currentId = this.space()?.currentPlayerId;
+    const base = plist.filter(p => p.id !== currentId && (p.status === 'UNBIDDEN' || p.status === 'UNSOLD'));
+    if (role === 'ALL') return base.length;
+    return base.filter(p => p.role === role).length;
+  }
+
+  /** Participant submits (or re-submits) their picks. One RTD write. */
+  protected async submitAcceleratePicks(): Promise<void> {
+    const ids = [...this.acceleratePicked()];
+    if (ids.length === 0) {
+      this.toast.info('Select at least one player first.');
+      return;
+    }
+    this.submittingPicks.set(true);
+    try {
+      await this.auctionService.submitAcceleratePicks(this.spaceId, ids);
+      this.hasSubmittedPicks.set(true);
+      this.toast.success(`Submitted ${ids.length} players. You can still edit & resubmit.`);
+    } catch (err: any) {
+      this.toast.error(err.message || 'Failed to submit picks.');
+    } finally {
+      this.submittingPicks.set(false);
+    }
+  }
+
+  /** Host finishes selection → builds the Accelerated Set and starts it. */
+  protected async finishAccelerate(): Promise<void> {
+    this.finishingAccelerate.set(true);
+    try {
+      const count = await this.auctionService.finishAccelerate(this.spaceId);
+      this.toast.success(`Accelerated Set created with ${count} players!`);
+      // The ACTIVE reveal modal shows for everyone; the host auto-starts the first
+      // player right after it so the accelerated set begins on its own.
+      setTimeout(() => {
+        this.startNextPlayer().catch(err => console.error('Auto-start accelerated set failed:', err));
+      }, 4500);
+    } catch (err: any) {
+      this.toast.error(err.message || 'Failed to start the accelerated set.');
+    } finally {
+      this.finishingAccelerate.set(false);
+    }
+  }
+
+  /** Host cancels accelerate before finishing — resumes the normal auction. */
+  protected async cancelAccelerate(): Promise<void> {
+    this.cancellingAccelerate.set(true);
+    try {
+      await this.auctionService.cancelAccelerate(this.spaceId);
+      this.toast.info('Accelerate cancelled. Resuming the auction.');
+    } catch (err: any) {
+      this.toast.error(err.message || 'Failed to cancel accelerate.');
+    } finally {
+      this.cancellingAccelerate.set(false);
     }
   }
 
@@ -1177,10 +1485,20 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
 
   // --- Host Leave Guard Methods ---
 
-  /** Whether the auction is currently in a live/active state */
+  /**
+   * Whether the auction is currently in a live/active state. Accelerate phases
+   * (including the PAUSED selection window) count as "live" so the host-leave
+   * guard fires there too — the host can't silently abandon mid-accelerate.
+   */
   private isAuctionLive(): boolean {
     const s = this.space();
-    return !!s && s.auctionStatus === 'LIVE';
+    if (!s) return false;
+    // Once concluded, the auction is never "live" — allow navigation to
+    // post-auction-analysis without the leave guard blocking it.
+    if (s.auctionStatus === 'CONCLUDED') return false;
+    if (s.auctionStatus === 'LIVE') return true;
+    const phase = s.acceleratePhase;
+    return phase === 'PENDING' || phase === 'SELECTING' || phase === 'ACTIVE';
   }
 
   /**

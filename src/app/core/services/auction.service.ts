@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, Injector, inject, runInInjectionContext } from '@angular/core';
 import {
   Firestore,
   collection,
@@ -13,17 +13,19 @@ import {
   where,
   getDocs,
   getDoc,
-  setDoc
+  setDoc,
+  updateDoc
 } from '@angular/fire/firestore';
 import { Observable, from, switchMap, map } from 'rxjs';
-import { getDatabase, ref as rtdRef, set as rtdSet, get as rtdGet, runTransaction as runRtdTransaction } from 'firebase/database';
+import { getDatabase, ref as rtdRef, set as rtdSet, get as rtdGet, remove as rtdRemove, onValue, runTransaction as runRtdTransaction } from 'firebase/database';
 import { AuthService } from './auth.service';
-import { AuctionPlayer, AuctionParticipant } from '../../models/auction.model';
+import { AuctionPlayer, AuctionParticipant, AcceleratePick } from '../../models/auction.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuctionService {
   private readonly firestore = inject(Firestore);
   private readonly auth = inject(AuthService);
+  private readonly injector = inject(Injector);
 
   // --- Static player data cache (loaded once from CDN) ---
   private staticPlayersCache: AuctionPlayer[] | null = null;
@@ -119,7 +121,9 @@ export class AuctionService {
       currentBidderName: null,
       biddingEndTime: null,
       auctionStatus: 'WAITING',
-      recentBids: []
+      recentBids: [],
+      acceleratePhase: null,
+      acceleratedPlayerIds: null
     });
 
     await batch.commit();
@@ -137,13 +141,14 @@ export class AuctionService {
       biddingEndTime: null,
       recentBids: []
     });
+    await rtdRemove(rtdRef(db, `spaces/${spaceId}/acceleratePicks`));
   }
 
   /** Ensure participant record exists with dynamic initial budget */
   async joinAuctionAsParticipant(spaceId: string, user: { uid: string, displayName: string, photoURL: string | null }): Promise<void> {
     const spaceRef = doc(this.firestore, 'spaces', spaceId);
     const pRef = doc(this.firestore, `spaces/${spaceId}/participants`, user.uid);
-    await runTransaction(this.firestore, async (transaction) => {
+    await runInInjectionContext(this.injector, () => runTransaction(this.firestore, async (transaction) => {
       const spaceSnap = await transaction.get(spaceRef);
       if (!spaceSnap.exists()) {
         throw new Error('Space does not exist');
@@ -160,7 +165,7 @@ export class AuctionService {
           budget: maxBudget
         });
       }
-    });
+    }));
   }
 
   /** Select IPL Franchise team for participant with race condition protection */
@@ -564,7 +569,7 @@ export class AuctionService {
   /** Check if a participant record exists in Firestore */
   async checkParticipantExists(spaceId: string, uid: string): Promise<boolean> {
     const pRef = doc(this.firestore, `spaces/${spaceId}/participants`, uid);
-    const snap = await getDoc(pRef);
+    const snap = await runInInjectionContext(this.injector, () => getDoc(pRef));
     return snap.exists();
   }
 
@@ -610,7 +615,9 @@ export class AuctionService {
         currentBidderName: null,
         currentBidderTeamId: null,
         biddingEndTime: null,
-        recentBids: []
+        recentBids: [],
+        acceleratePhase: null,
+        acceleratedPlayerIds: null
       });
     });
 
@@ -627,6 +634,7 @@ export class AuctionService {
       biddingEndTime: null,
       recentBids: []
     });
+    await rtdRemove(rtdRef(db, `spaces/${spaceId}/acceleratePicks`));
   }
 
   /** Destroys all auction documents and resets space state when Host leaves */
@@ -688,7 +696,9 @@ export class AuctionService {
         currentBidderName: null,
         currentBidderTeamId: null,
         biddingEndTime: null,
-        recentBids: []
+        recentBids: [],
+        acceleratePhase: null,
+        acceleratedPlayerIds: null,
       });
     });
 
@@ -705,6 +715,144 @@ export class AuctionService {
       biddingEndTime: null,
       recentBids: []
     });
+    // Clean up any leftover accelerate picks
+    await rtdRemove(rtdRef(db, `spaces/${spaceId}/acceleratePicks`));
+  }
+
+  // ============================================================
+  // === ACCELERATE AUCTION MODE ===
+  // ============================================================
+
+  /**
+   * Host requests accelerate. If a player is currently on the block we mark the
+   * space PENDING (the existing close flow finishes that player, then the client
+   * calls `enterAccelerateSelection`). If nothing is live, we jump straight to
+   * the SELECTING phase and pause the auction.
+   */
+  async requestAccelerate(spaceId: string): Promise<'PENDING' | 'SELECTING'> {
+    const user = this.auth.currentUser();
+    if (!user) throw new Error('Not signed in');
+    const spaceRef = doc(this.firestore, 'spaces', spaceId);
+    return runTransaction(this.firestore, async (tx) => {
+      const snap = await tx.get(spaceRef);
+      if (!snap.exists()) throw new Error('Space does not exist');
+      const data = snap.data();
+      if (data['createdBy'] !== user.uid) throw new Error('Only the host can accelerate the auction.');
+      const hasLivePlayer = !!data['currentPlayerId'];
+      const phase = hasLivePlayer ? 'PENDING' : 'SELECTING';
+      tx.update(spaceRef, {
+        acceleratePhase: phase,
+        // Only pause now if no player is live; otherwise wait for the player to finish.
+        auctionStatus: hasLivePlayer ? data['auctionStatus'] : 'PAUSED',
+      });
+      return phase;
+    });
+  }
+
+  /** Move from PENDING (current player just finished) into the SELECTING phase. */
+  async enterAccelerateSelection(spaceId: string): Promise<void> {
+    const spaceRef = doc(this.firestore, 'spaces', spaceId);
+    await updateDoc(spaceRef, { acceleratePhase: 'SELECTING', auctionStatus: 'PAUSED' });
+  }
+
+  /** Host cancels accelerate before finishing — clears picks and resumes the auction. */
+  async cancelAccelerate(spaceId: string): Promise<void> {
+    const db = getDatabase();
+    await rtdRemove(rtdRef(db, `spaces/${spaceId}/acceleratePicks`));
+    const spaceRef = doc(this.firestore, 'spaces', spaceId);
+    await updateDoc(spaceRef, {
+      acceleratePhase: null,
+      acceleratedPlayerIds: null,
+      auctionStatus: 'LIVE',
+    });
+  }
+
+  /**
+   * Participant submits (or re-submits) the players they still want.
+   * Stored in RTD under their own UID — safe parallel writes, off Firestore quota.
+   */
+  async submitAcceleratePicks(spaceId: string, playerIds: string[]): Promise<void> {
+    const user = this.auth.currentUser();
+    if (!user) throw new Error('Not signed in');
+    const db = getDatabase();
+    const ref = rtdRef(db, `spaces/${spaceId}/acceleratePicks/${user.uid}`);
+    await rtdSet(ref, {
+      uid: user.uid,
+      displayName: user.displayName || 'Bidder',
+      playerIds,
+      count: playerIds.length,
+    });
+  }
+
+  /** Read this user's own saved picks once (used to restore state on rejoin). */
+  async getMyAcceleratePicks(spaceId: string, uid: string): Promise<AcceleratePick | null> {
+    const db = getDatabase();
+    const ref = rtdRef(db, `spaces/${spaceId}/acceleratePicks/${uid}`);
+    const snap = await rtdGet(ref);
+    return snap.exists() ? (snap.val() as AcceleratePick) : null;
+  }
+
+  /** Live stream of everyone's submissions — drives the host's "who submitted" panel. */
+  watchAcceleratePicks(spaceId: string): Observable<AcceleratePick[]> {
+    const db = getDatabase();
+    const picksRef = rtdRef(db, `spaces/${spaceId}/acceleratePicks`);
+    return new Observable<AcceleratePick[]>((subscriber) => {
+      const unsub = onValue(picksRef, (snap) => {
+        const val = snap.exists() ? snap.val() : {};
+        subscriber.next(Object.values(val) as AcceleratePick[]);
+      }, (err) => subscriber.error(err));
+      return () => unsub();
+    });
+  }
+
+  /**
+   * Host finishes selection: union + dedupe everyone's picks into the allowlist,
+   * revert any selected-UNSOLD players back to UNBIDDEN, flip the space to ACTIVE,
+   * then clear the transient RTD picks. Returns the size of the Accelerated Set.
+   */
+  async finishAccelerate(spaceId: string): Promise<number> {
+    const user = this.auth.currentUser();
+    if (!user) throw new Error('Not signed in');
+
+    const db = getDatabase();
+    const picksRef = rtdRef(db, `spaces/${spaceId}/acceleratePicks`);
+    const picksSnap = await rtdGet(picksRef);
+    const picksVal = picksSnap.exists() ? picksSnap.val() : {};
+
+    // 1. Union + dedupe all submitted player ids (host's own picks included).
+    const allow = new Set<string>();
+    Object.values(picksVal).forEach((p: any) => {
+      (p?.playerIds || []).forEach((id: string) => allow.add(id));
+    });
+    const allowList = [...allow];
+    if (allowList.length === 0) {
+      throw new Error('No players were selected. Ask managers to submit, or pick some yourself.');
+    }
+
+    // 2. Revert any selected players that were UNSOLD back to UNBIDDEN by deleting
+    //    their sparse Firestore doc. Upcoming UNBIDDEN players need no write.
+    const playersRef = collection(this.firestore, `spaces/${spaceId}/players`);
+    const unsoldSnap = await getDocs(query(playersRef, where('status', '==', 'UNSOLD')));
+
+    const batch = writeBatch(this.firestore);
+    unsoldSnap.docs.forEach((d) => {
+      if (allow.has(d.id)) batch.delete(d.ref);
+    });
+
+    // 3. Flip the space into ACTIVE accelerate mode with the allowlist (one write).
+    const spaceRef = doc(this.firestore, 'spaces', spaceId);
+    batch.update(spaceRef, {
+      acceleratedPlayerIds: allowList,
+      acceleratePhase: 'ACTIVE',
+      auctionStatus: 'LIVE',
+    });
+
+    await batch.commit();
+
+    // 4. Cleanup the transient picks node.
+    await rtdRemove(picksRef);
+
+    return allowList.length;
   }
 
   /** Update the active bid timer setting for the space (Host only) */
