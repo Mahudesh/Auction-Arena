@@ -76,6 +76,35 @@ export class Dashboard implements OnDestroy {
     return v >= 100 ? `₹${(v / 100).toFixed(2)} Cr` : `₹${v} L`;
   }
 
+  // --- Display name editing ---
+  protected readonly editingName = signal(false);
+  protected readonly editNameValue = signal('');
+  protected readonly savingName = signal(false);
+
+  protected startEditName(): void {
+    this.editNameValue.set(this.user()?.displayName || '');
+    this.editingName.set(true);
+  }
+
+  protected cancelEditName(): void {
+    this.editingName.set(false);
+  }
+
+  protected async saveDisplayName(): Promise<void> {
+    const name = this.editNameValue().trim();
+    if (!name) return;
+    this.savingName.set(true);
+    try {
+      await this.auth.updateDisplayName(name);
+      this.editingName.set(false);
+      this.toast.success('Display name updated');
+    } catch {
+      this.toast.error('Could not update name. Please try again.');
+    } finally {
+      this.savingName.set(false);
+    }
+  }
+
   /** How many of the user's rooms are live right now — drives the header pulse. */
   protected readonly liveCount = computed(
     () => this.mySpaces().filter((s) => s.auctionStatus === 'LIVE').length,
@@ -120,6 +149,7 @@ export class Dashboard implements OnDestroy {
   protected readonly creating = signal(false);
   protected readonly createError = signal<string | null>(null);
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
+  private readonly nameEditInput = viewChild<ElementRef<HTMLInputElement>>('nameEditInput');
 
   // --- Join-by-code modal ---
   protected readonly showJoin = signal(false);
@@ -140,6 +170,11 @@ export class Dashboard implements OnDestroy {
     effect(() => {
       if (this.showJoin()) {
         setTimeout(() => this.codeInput()?.nativeElement.focus());
+      }
+    });
+    effect(() => {
+      if (this.editingName()) {
+        setTimeout(() => this.nameEditInput()?.nativeElement.focus());
       }
     });
   }

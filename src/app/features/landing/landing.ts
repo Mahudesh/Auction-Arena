@@ -51,24 +51,28 @@ export class Landing {
   /** On the roadmap — listed so visitors see where the Arena is heading. */
   protected readonly roadmap: readonly FeatureCard[] = [
     {
-      title: 'Roster Analytics Dashboard',
-      description: 'Deep analytical breakdown of franchise spend and player rating index.',
-      icon: 'M10.5 6a7.5 7.5 0 1 0 7.5 7.5h-7.5V6Z',
+      title: 'AI Squad Intelligence',
+      description:
+        'After the auction closes, get an AI-generated breakdown of your squad — role balance, budget efficiency, overseas spread, and a rivalry summary vs. every other franchise in the room.',
+      icon: 'M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z',
     },
     {
-      title: 'Custom Player Pool Seeding',
-      description: 'Upload your own custom player lists via CSV/JSON formats.',
+      title: 'Custom Player Pool',
+      description:
+        'Bring your own pool — upload a CSV or JSON list of players with base prices and categories. Run any league, not just IPL.',
       icon: 'M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5h10.5a2.25 2.25 0 0 0 2.25-2.25V6.75a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 6.75v10.5a2.25 2.25 0 0 0 2.25 2.25Z',
     },
     {
       title: 'Franchise Chat Lobbies',
-      description: 'Live chat rooms with animated emoji reactions during bidding rounds.',
+      description:
+        'In-room chat with animated emoji reactions during live bidding so the trash-talk and strategy happen right where the action is.',
       icon: 'M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 0 1 1.037-.443 48.282 48.282 0 0 0 5.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z',
     },
     {
-      title: 'Automatic Stadium Audio',
-      description: 'Simulate full stadium audio effects, sirens, and crowd cheering.',
-      icon: 'M9 19.5h6a8 8 0 0 0 8-8V10a8 8 0 0 0-8-8H9a8 8 0 0 0-8 8v1.5a8 8 0 0 0 8 8Z',
+      title: 'RTM Card System',
+      description:
+        'Right to Match — when a player\'s former franchise goes under the hammer and another team wins the bid, the original franchise can invoke their RTM card to match the price and retain the player.',
+      icon: 'M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5',
     },
   ];
 

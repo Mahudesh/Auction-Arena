@@ -333,10 +333,17 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
       const s = this.space();
       if (u && s && this.isMember() && tab === 'auction' && !this.hasCheckedRejoin) {
         this.hasCheckedRejoin = true;
+        const isConcluded = s.auctionStatus === 'CONCLUDED';
+        // Instant decision from the persistently-cached participants stream:
+        // if we already have a participant doc, we're rejoining — show the loader
+        // immediately. A first-time entrant / room creator has none, so it stays hidden.
+        if (this.myParticipant() && !isConcluded) {
+          this.rejoining.set(true);
+        }
         (async () => {
           const exists = await this.auctionService.checkParticipantExists(this.spaceId, u.uid);
-          const isConcluded = s.auctionStatus === 'CONCLUDED';
           if (exists && !isConcluded) {
+            // Confirm the loader in case the cache hadn't populated yet.
             this.rejoining.set(true);
             await this.auctionService.joinAuctionAsParticipant(this.spaceId, {
               uid: u.uid,
@@ -347,11 +354,13 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
             this.rejoining.set(false);
             this.toast.success('Auction rejoined! Roster and budget restored.');
           } else {
+            // First-time entrant: just register, never show the rejoin loader.
             await this.auctionService.joinAuctionAsParticipant(this.spaceId, {
               uid: u.uid,
               displayName: u.displayName || 'Bidder',
               photoURL: u.photoURL
             });
+            this.rejoining.set(false);
           }
         })();
       }
@@ -453,7 +462,9 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
               }, 3000);
             }, 3000);
           } else {
-            // Transition to fetching next player screen after 3 seconds
+            // Transition to fetching next player screen after 3 seconds.
+            // The overlay stays in FETCHING state until queueNextPlayer dismisses it
+            // after startPlayerAuction resolves — no gap showing "Processing Bids".
             this.overlayTimeout1 = setTimeout(() => {
               this.soldOverlay.set({
                 show: true,
@@ -462,12 +473,6 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
               });
               this.overlayTimeout1 = null;
             }, 3000);
-
-            // Auto-dismiss the overlay after 5 seconds total
-            this.overlayTimeout2 = setTimeout(() => {
-              this.soldOverlay.set(null);
-              this.overlayTimeout2 = null;
-            }, 5000);
           }
 
           if (p.status === 'SOLD') {
@@ -829,15 +834,18 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
 
         this.auctionService.startPlayerAuction(this.spaceId, nextPlayer)
           .then(() => {
+            this.soldOverlay.set(null);
             this.toast.success(`Active player set: ${nextPlayer.name}`);
           })
           .catch(err => {
+            this.soldOverlay.set(null);
             console.error('Failed to auto-start next player:', err);
           })
           .finally(() => {
             this.closingPlayer.set(false);
           });
       } else {
+        this.soldOverlay.set(null);
         this.speak("The IPL Mega Auction has successfully concluded! Thank you for participating.");
         this.toast.success("Auction concluded! All players have been auctioned.");
         this.closingPlayer.set(false);
@@ -1215,9 +1223,11 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
         await this.auctionService.hostLeaveAuction(this.spaceId, u.uid);
       }
       this.showHostLeaveWarning.set(false);
-      const targetUrl = this.pendingNavigationUrl || '/dashboard';
       this.pendingNavigationUrl = null;
-      this.router.navigate([targetUrl]);
+      // The auction is now CONCLUDED. The conclusion watcher shows the
+      // post-auction loader and routes the host — like every participant —
+      // to the analysis board. We must NOT navigate to the dashboard here,
+      // or the host would land there and then get yanked to the analysis page.
     } catch (err: any) {
       this.toast.error('Failed to terminate auction: ' + err.message);
       console.error('Host leave failed:', err);

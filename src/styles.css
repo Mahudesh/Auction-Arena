@@ -9,6 +9,9 @@ html {
 html,
 body {
   height: 100%;
+  /* Prevent overscroll bounce revealing the white system background */
+  overscroll-behavior: none;
+  background-color: #020617; /* slate-950 — matches the app's darkest bg */
 }
 
 /* ---------------------------------------------------------------------------
@@ -301,5 +304,84 @@ input[type="range"]::-moz-range-thumb:hover {
 
 .franchise-select-card:active:not(:disabled) {
   transform: translateY(-2px) scale(0.97) !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Landing page: roadmap timeline
+   The node circle and connector line are children of a .roadmap-step element
+   that gets .reveal--visible from the RevealDirective.
+--------------------------------------------------------------------------- */
+.roadmap-node {
+  transition:
+    border-color 0.5s ease-out,
+    color 0.5s ease-out,
+    box-shadow 0.5s ease-out,
+    background-color 0.5s ease-out;
+}
+
+.roadmap-step.reveal--visible .roadmap-node {
+  border-color: rgba(99, 102, 241, 0.75);
+  color: #818cf8;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.08), 0 0 20px rgba(99, 102, 241, 0.25);
+}
+
+/* Connector line draws downward after the node lights up */
+.roadmap-connector {
+  transform-origin: top;
+  transform: scaleY(0);
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+}
+
+.roadmap-step.reveal--visible .roadmap-connector {
+  transform: scaleY(1);
+}
+
+/* Card slides in from the correct side on reveal */
+.roadmap-card-left {
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: opacity 0.55s ease-out 0.15s, transform 0.55s ease-out 0.15s;
+}
+
+.roadmap-card-right {
+  opacity: 0;
+  transform: translateX(20px);
+  transition: opacity 0.55s ease-out 0.15s, transform 0.55s ease-out 0.15s;
+}
+
+.roadmap-step.reveal--visible .roadmap-card-left,
+.roadmap-step.reveal--visible .roadmap-card-right {
+  opacity: 1;
+  transform: none;
+}
+
+/* Feature card stagger on the landing features section */
+.feature-stagger-1 { transition-delay: 0ms; }
+.feature-stagger-2 { transition-delay: 120ms; }
+.feature-stagger-3 { transition-delay: 240ms; }
+
+/* Stat counter strip */
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.stat-reveal {
+  opacity: 0;
+  animation: count-up 0.5s ease-out forwards;
+}
+
+/* Reduced-motion overrides */
+@media (prefers-reduced-motion: reduce) {
+  .roadmap-connector,
+  .roadmap-node,
+  .roadmap-card-left,
+  .roadmap-card-right,
+  .stat-reveal {
+    transition: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 

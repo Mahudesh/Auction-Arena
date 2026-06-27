@@ -6,9 +6,11 @@ import {
   User,
   signInWithPopup,
   signOut,
+  updateProfile,
   user,
 } from '@angular/fire/auth';
 import { Firestore, doc, getDoc, serverTimestamp, setDoc } from '@angular/fire/firestore';
+import { Subject, merge } from 'rxjs';
 
 /**
  * Wraps Firebase Authentication.
@@ -21,6 +23,10 @@ import { Firestore, doc, getDoc, serverTimestamp, setDoc } from '@angular/fire/f
 export class AuthService {
   private readonly auth = inject(Auth);
   private readonly firestore = inject(Firestore);
+
+  // Emits the current Firebase Auth user whenever we need to force the signal
+  // to refresh (e.g. after updateProfile, which doesn't trigger onAuthStateChanged).
+  private readonly refresh$ = new Subject<User | null>();
 
   constructor() {
     this.user$.subscribe(async (u) => {
@@ -36,10 +42,11 @@ export class AuthService {
 
   /**
    * Live stream of the signed-in user, or `null` when signed out.
-   * Firebase persists the session, so on a page refresh this emits the
-   * restored user once auth state has been resolved.
+   * Merges Firebase Auth state changes with manual refresh triggers so the
+   * signal stays in sync after profile edits (updateProfile doesn't fire
+   * onAuthStateChanged by itself).
    */
-  readonly user$ = user(this.auth);
+  readonly user$ = merge(user(this.auth), this.refresh$);
 
   /** Signal mirror of `user$`, convenient for reading in components/templates. */
   readonly currentUser = toSignal(this.user$, { initialValue: null });
@@ -56,27 +63,57 @@ export class AuthService {
   }
 
   /**
+   * Updates the user's display name in both Firebase Auth and Firestore.
+   * Marks the Firestore doc with `hasCustomName: true` so subsequent logins
+   * don't overwrite it with the original Google name.
+   * Pushes the updated user into refresh$ so every component signal reflects
+   * the new name immediately without a page reload.
+   */
+  async updateDisplayName(newName: string): Promise<void> {
+    const u = this.auth.currentUser;
+    if (!u) throw new Error('Not signed in');
+    // Update Firebase Auth so all existing u.displayName reads pick up the new name
+    await updateProfile(u, { displayName: newName });
+    // Persist in Firestore and flag as user-customised
+    const ref = doc(this.firestore, 'users', u.uid);
+    await setDoc(ref, { displayName: newName, hasCustomName: true }, { merge: true });
+    // Force the currentUser signal to re-emit with the updated profile
+    this.refresh$.next(this.auth.currentUser);
+  }
+
+  /**
    * Upserts the user's profile into `users/{uid}`.
    *
    * We read the doc first so `createdAt` is written only ONCE (on first login)
-   * and never overwritten, while `lastLoginAt` refreshes every time. `setDoc`
-   * with `{ merge: true }` updates the given fields without clobbering the rest.
+   * and never overwritten, while `lastLoginAt` refreshes every time. If the
+   * user has previously set a custom name (`hasCustomName: true`), we skip
+   * writing `displayName` so the Google login doesn't overwrite their choice.
    */
   private async saveUserProfile(user: User): Promise<void> {
     const ref = doc(this.firestore, 'users', user.uid);
-    const profile = {
-      uid: user.uid,
-      displayName: user.displayName,
-      email: user.email,
-      photoURL: user.photoURL,
-      lastLoginAt: serverTimestamp(),
-    };
-
     const snapshot = await getDoc(ref);
+
     if (snapshot.exists()) {
-      await setDoc(ref, profile, { merge: true });
+      const base: Record<string, unknown> = {
+        uid: user.uid,
+        email: user.email,
+        photoURL: user.photoURL,
+        lastLoginAt: serverTimestamp(),
+      };
+      // Preserve the user's custom name — don't overwrite with the Google name
+      if (!snapshot.data()['hasCustomName']) {
+        base['displayName'] = user.displayName;
+      }
+      await setDoc(ref, base, { merge: true });
     } else {
-      await setDoc(ref, { ...profile, createdAt: serverTimestamp() });
+      await setDoc(ref, {
+        uid: user.uid,
+        displayName: user.displayName,
+        email: user.email,
+        photoURL: user.photoURL,
+        lastLoginAt: serverTimestamp(),
+        createdAt: serverTimestamp(),
+      });
     }
   }
 }
