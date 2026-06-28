@@ -670,17 +670,14 @@ export class AuctionService {
 
     // Clear RTD
     const db = getDatabase();
-    const biddingRef = rtdRef(db, `spaces/${spaceId}/biddingState`);
-    await rtdSet(biddingRef, {
-      currentPlayerId: null,
-      currentPlayerName: null,
-      currentBid: 0,
-      currentBidderId: null,
-      currentBidderName: null,
-      currentBidderTeamId: null,
-      biddingEndTime: null,
-      recentBids: []
-    });
+    try {
+      await Promise.all([
+        rtdSet(rtdRef(db, `spaces/${spaceId}/biddingState`), null),
+        rtdRemove(rtdRef(db, `spaces/${spaceId}/acceleratePicks`))
+      ]);
+    } catch (err) {
+      console.warn('Failed to clear RTD in closeAndDestroyAuction:', err);
+    }
   }
 
   /** Manually conclude the auction and clear active player fields */

@@ -234,11 +234,6 @@ export class SpaceService {
 
   /**
    * Deletes a space AND its announcements.
-   *
-   * Firestore does NOT cascade — deleting a document leaves its subcollections
-   * orphaned. So we read every announcement and delete them first, then delete
-   * the space itself. (In production with many docs you'd do this server-side
-   * in batches via a Cloud Function; for this app a client loop is fine.)
    */
   async deleteSpace(spaceId: string): Promise<void> {
     const announcementsRef = collection(this.firestore, 'spaces', spaceId, 'announcements');
@@ -248,9 +243,11 @@ export class SpaceService {
 
     // Delete in RTD
     const db = getDatabase();
-    const spaceRtdRef = rtdRef(db, `spaces/${spaceId}`);
     try {
-      await rtdSet(spaceRtdRef, null);
+      await Promise.all([
+        rtdSet(rtdRef(db, `spaces/${spaceId}/biddingState`), null),
+        rtdSet(rtdRef(db, `spaces/${spaceId}/acceleratePicks`), null)
+      ]);
     } catch (err) {
       console.warn('Failed to delete space in Realtime Database:', err);
     }

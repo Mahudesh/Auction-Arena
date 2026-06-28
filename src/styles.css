@@ -1,5 +1,6 @@
 /* Tailwind CSS v4 — single import pulls in base, components, and utilities. */
 @import 'tailwindcss';
+@import 'primeicons/primeicons.css';
 
 /* Global app styles below this line. */
 html {
@@ -383,5 +384,46 @@ input[type="range"]::-moz-range-thumb:hover {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Interactive Logo Animation & Glow
+--------------------------------------------------------------------------- */
+@keyframes logo-spin {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes logo-glow {
+  0%, 100% {
+    box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.15), 0 2px 4px -2px rgba(99, 102, 241, 0.15), 0 0 10px rgba(99, 102, 241, 0.2);
+  }
+  50% {
+    box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.35), 0 4px 6px -4px rgba(99, 102, 241, 0.3), 0 0 25px rgba(99, 102, 241, 0.65);
+  }
+}
+
+.logo-interactive {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  perspective: 1000px;
+}
+
+.logo-interactive:hover {
+  animation: logo-glow 2s ease-in-out infinite;
+  transform: scale(1.05);
+}
+
+.logo-interactive:hover .logo-emoji {
+  display: inline-block;
+  animation: logo-spin 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Push fixed headers down when mobile banner is active */
+.has-mobile-banner header {
+  top: 36px !important;
 }
 

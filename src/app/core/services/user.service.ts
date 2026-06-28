@@ -8,6 +8,7 @@ import {
   query,
   where,
   documentId,
+  setDoc,
 } from '@angular/fire/firestore';
 import { Observable, map, of } from 'rxjs';
 
@@ -57,5 +58,11 @@ export class UserService {
         }),
       );
     });
+  }
+
+  /** Updates fields within a user's Firestore document. */
+  async updateProfileFields(uid: string, fields: Partial<AppUser>): Promise<void> {
+    const ref = doc(this.firestore, 'users', uid);
+    await setDoc(ref, fields, { merge: true });
   }
 }

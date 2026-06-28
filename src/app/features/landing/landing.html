@@ -10,15 +10,16 @@
   <!-- ===================== NAV ===================== -->
   <header class="fixed inset-x-0 top-0 z-50 border-b border-slate-900/60 bg-slate-950/80 backdrop-blur-md">
     <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
-      <a href="#top" class="flex items-center gap-2.5 group">
-        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-sky-400 text-white shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition duration-300 text-base" aria-hidden="true">
-          🏏
+      <a href="#top" class="flex items-center gap-2.5 group logo-interactive cursor-pointer">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-sky-400 text-white shadow-lg shadow-indigo-500/20 text-base" aria-hidden="true">
+          <span class="logo-emoji">🏏</span>
         </span>
         <span class="text-sm font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">Auction Arena</span>
       </a>
 
       <div class="hidden items-center gap-8 text-sm font-medium text-slate-400 md:flex">
         <a href="#features" class="transition hover:text-white">Features</a>
+        <a href="#how-to-play" class="transition hover:text-white">How to Play</a>
         <a href="#roadmap" class="transition hover:text-white">Roadmap</a>
       </div>
 
@@ -186,6 +187,105 @@
     </div>
   </section>
 
+  <!-- ===================== HOW TO PLAY ===================== -->
+  <section id="how-to-play" class="relative z-10 border-t border-slate-900 bg-slate-950/40 py-20">
+    <div class="mx-auto max-w-4xl px-4">
+
+      <div appReveal class="mx-auto max-w-2xl text-center mb-16">
+        <span class="text-xs font-bold tracking-widest uppercase text-red-400">Step-by-Step Guide</span>
+        <h2 class="mt-3 text-3xl sm:text-4xl font-black text-white">How the Game Works</h2>
+        <p class="mt-3 text-slate-400 text-sm sm:text-base">A seamless vertical timeline walkthrough from lobby creation to the final hammer.</p>
+      </div>
+
+      <!-- Timeline: mobile = left spine; desktop = center spine with alternating cards -->
+      <div class="relative">
+        <!-- Center vertical line (hidden on mobile, centered on desktop) -->
+        <div class="absolute left-4 top-2 bottom-2 w-px bg-slate-800 lg:left-1/2 lg:-translate-x-1/2" aria-hidden="true"></div>
+
+        <div class="relative">
+          @for (step of howToPlaySteps; track step.title; let idx = $index; let last = $last) {
+
+            <!-- ── Mobile layout (< lg) ──────────────────────────────── -->
+            <div class="roadmap-step lg:hidden flex gap-5 pb-10 last:pb-0" appReveal>
+              <!-- Spine column -->
+              <div class="flex flex-col items-center shrink-0 w-8">
+                <div class="roadmap-node w-8 h-8 rounded-full bg-slate-950 border-2 border-red-500/50 flex items-center justify-center text-xs font-black text-red-400 shrink-0 z-10 shadow-[0_0_8px_rgba(239,68,68,0.2)]">
+                  {{ idx + 1 }}
+                </div>
+                @if (!last) {
+                  <div class="roadmap-connector mt-1 w-px flex-1 min-h-[60px] bg-gradient-to-b from-slate-700 via-slate-800 to-slate-800/20"></div>
+                }
+              </div>
+              <!-- Card -->
+              <div class="flex-1 pb-2 roadmap-card-right">
+                <span class="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-red-400 bg-red-950/30 border border-red-900/30 rounded-full px-2.5 py-1 mb-3">
+                  <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" class="h-3 w-3 text-red-400" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="step.icon" />
+                  </svg>
+                  {{ step.badge }}
+                </span>
+                <h3 class="font-bold text-white text-base">{{ step.title }}</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-slate-400">{{ step.description }}</p>
+              </div>
+            </div>
+
+            <!-- ── Desktop layout (lg+): alternating left / right ─────── -->
+            <div class="roadmap-step hidden lg:grid grid-cols-[1fr_64px_1fr] items-start gap-4 pb-14 last:pb-0" appReveal>
+
+              <!-- LEFT slot: card for even, empty for odd -->
+              <div [class]="idx % 2 === 0 ? 'roadmap-card-left pr-6' : 'invisible'">
+                @if (idx % 2 === 0) {
+                  <div class="rounded-xl border border-slate-800/60 bg-slate-900/40 p-5 group hover:border-red-500/40 hover:bg-slate-900/70 hover:shadow-xl hover:shadow-red-500/10 transition duration-300 text-right">
+                    <div class="flex items-center justify-end gap-2 mb-3">
+                      <span class="text-[9px] font-bold uppercase tracking-wider text-red-400 bg-red-950/30 border border-red-900/30 rounded-full px-2.5 py-1">{{ step.badge }}</span>
+                      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-950 text-red-400 border border-slate-800 group-hover:text-red-300 group-hover:border-red-500/40 transition duration-300 shadow-[0_0_8px_rgba(239,68,68,0.1)] group-hover:shadow-[0_0_12px_rgba(239,68,68,0.25)]" aria-hidden="true">
+                        <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" class="h-4 w-4">
+                          <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="step.icon" />
+                        </svg>
+                      </span>
+                    </div>
+                    <h3 class="font-bold text-white text-base">{{ step.title }}</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-slate-400">{{ step.description }}</p>
+                  </div>
+                }
+              </div>
+
+              <!-- CENTER: node + connector -->
+              <div class="flex flex-col items-center">
+                <div class="roadmap-node w-10 h-10 rounded-full bg-slate-950 border-2 border-red-500/50 flex items-center justify-center text-sm font-black text-red-400 z-10 shrink-0 shadow-[0_0_8px_rgba(239,68,68,0.2)]">
+                  {{ idx + 1 }}
+                </div>
+                @if (!last) {
+                  <div class="roadmap-connector mt-1 w-px flex-1 min-h-[80px] bg-gradient-to-b from-slate-700 via-slate-800 to-slate-800/20"></div>
+                }
+              </div>
+
+              <!-- RIGHT slot: card for odd, empty for even -->
+              <div [class]="idx % 2 !== 0 ? 'roadmap-card-right pl-6' : 'invisible'">
+                @if (idx % 2 !== 0) {
+                  <div class="rounded-xl border border-slate-800/60 bg-slate-900/40 p-5 group hover:border-red-500/40 hover:bg-slate-900/70 hover:shadow-xl hover:shadow-red-500/10 transition duration-300">
+                    <div class="flex items-center gap-2 mb-3">
+                      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-950 text-red-400 border border-slate-800 group-hover:text-red-300 group-hover:border-red-500/40 transition duration-300 shadow-[0_0_8px_rgba(239,68,68,0.1)] group-hover:shadow-[0_0_12px_rgba(239,68,68,0.25)]" aria-hidden="true">
+                        <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" class="h-4 w-4">
+                          <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="step.icon" />
+                        </svg>
+                      </span>
+                      <span class="text-[9px] font-bold uppercase tracking-wider text-red-400 bg-red-950/30 border border-red-900/30 rounded-full px-2.5 py-1">{{ step.badge }}</span>
+                    </div>
+                    <h3 class="font-bold text-white text-base">{{ step.title }}</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-slate-400">{{ step.description }}</p>
+                  </div>
+                }
+              </div>
+
+            </div>
+
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ===================== ROADMAP ===================== -->
   <section id="roadmap" class="relative z-10 py-20">
     <div class="mx-auto max-w-4xl px-4">
@@ -316,6 +416,7 @@
       <span>© Auction Arena · Live fantasy draft platform</span>
       <div class="flex gap-5">
         <a href="#features" class="transition hover:text-slate-400">Features</a>
+        <a href="#how-to-play" class="transition hover:text-slate-400">How to Play</a>
         <a href="#roadmap" class="transition hover:text-slate-400">Roadmap</a>
       </div>
     </div>

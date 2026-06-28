@@ -72,9 +72,11 @@ export function getSetLabel(setCode: string): string {
   return `${base} ${p.num}`;
 }
 
+import { RulesBoardComponent } from '../../shared/components/rules-board';
+
 @Component({
   selector: 'app-space-detail',
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule, DatePipe, RulesBoardComponent],
   templateUrl: './space-detail.html',
 })
 export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
@@ -275,7 +277,9 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   protected readonly accelerateRoles = ['ALL', 'Batsman', 'All-Rounder', 'Wicketkeeper', 'Bowler'] as const;
 
   protected readonly showAccelerateConfirm = signal(false);
+  protected readonly accelerateLimitError = signal<string[]>([]);
   protected readonly requestingAccelerate = signal(false);
+  protected readonly showRules = signal(false);
   protected readonly acceleratePicked = signal<Set<string>>(new Set());
   protected readonly accelerateSearch = signal('');
   protected readonly accelerateRoleFilter = signal<string>('ALL');
@@ -283,7 +287,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   protected readonly submittingPicks = signal(false);
   protected readonly finishingAccelerate = signal(false);
   protected readonly cancellingAccelerate = signal(false);
-  protected readonly showAccelerateStarting = signal(false);
+  protected readonly accelerateRevealStage = signal<'summary' | 'starting' | 'none'>('none');
   private acceleratePicksHydrated = false;
   private accelerateRevealShown = false;
 
@@ -459,7 +463,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
             });
             await new Promise(resolve => setTimeout(resolve, 2000));
             this.rejoining.set(false);
-            this.toast.success('Auction rejoined! Roster and budget restored.');
+            this.toast.success('Auction rejoined! Franchise squad and budget restored.');
           } else {
             // First-time entrant: just register, never show the rejoin loader.
             await this.auctionService.joinAuctionAsParticipant(this.spaceId, {
@@ -706,15 +710,23 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
       }
     });
 
-    // --- Accelerate: show the "N players — Let's go!" reveal when the set starts. ---
+    // --- Accelerate: show the two-stage modal sequence when the set starts. ---
     effect(() => {
       if (this.acceleratePhase() === 'ACTIVE' && !this.accelerateRevealShown) {
         this.accelerateRevealShown = true;
-        this.showAccelerateStarting.set(true);
-        setTimeout(() => this.showAccelerateStarting.set(false), 4500);
+        this.accelerateRevealStage.set('summary');
+        
+        setTimeout(() => {
+          this.accelerateRevealStage.set('starting');
+        }, 3500);
+
+        setTimeout(() => {
+          this.accelerateRevealStage.set('none');
+        }, 7000);
       }
       if (this.acceleratePhase() !== 'ACTIVE') {
         this.accelerateRevealShown = false;
+        this.accelerateRevealStage.set('none');
       }
     });
 
@@ -1190,6 +1202,23 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
 
   /** Host confirms: request accelerate (finishes current player first if any). */
   protected async confirmAccelerate(): Promise<void> {
+    const managers = this.participants() || [];
+    const underLimit: string[] = [];
+
+    for (const m of managers) {
+      const boughtCount = this.getBoughtPlayers(m.uid).length;
+      if (boughtCount < 18) {
+        const cleanName = m.displayName.split(' (')[0];
+        underLimit.push(`${cleanName} (${boughtCount}/18)`);
+      }
+    }
+
+    if (underLimit.length > 0) {
+      this.showAccelerateConfirm.set(false);
+      this.accelerateLimitError.set(underLimit);
+      return;
+    }
+
     this.requestingAccelerate.set(true);
     try {
       const phase = await this.auctionService.requestAccelerate(this.spaceId);
@@ -1251,11 +1280,11 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     try {
       const count = await this.auctionService.finishAccelerate(this.spaceId);
       this.toast.success(`Accelerated Set created with ${count} players!`);
-      // The ACTIVE reveal modal shows for everyone; the host auto-starts the first
-      // player right after it so the accelerated set begins on its own.
+      // The ACTIVE reveal modal sequence shows for everyone; the host auto-starts the first
+      // player right after both stages of the modal sequence complete (7.0 seconds).
       setTimeout(() => {
         this.startNextPlayer().catch(err => console.error('Auto-start accelerated set failed:', err));
-      }, 4500);
+      }, 7000);
     } catch (err: any) {
       this.toast.error(err.message || 'Failed to start the accelerated set.');
     } finally {
@@ -1404,7 +1433,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     return `${lakhs} Lakhs`;
   }
 
-  // --- Participant roster details ---
+  // --- Participant franchise details ---
   protected getBoughtPlayers(userId: string): AuctionPlayer[] {
     return (this.players() || []).filter(p => p.soldTo === userId && p.status === 'SOLD');
   }

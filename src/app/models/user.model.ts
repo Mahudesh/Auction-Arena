@@ -18,4 +18,7 @@ export interface AppUser {
 
   /** Refreshed on every sign-in. */
   lastLoginAt: Timestamp | null;
+
+  /** Tracks if the user has dismissed or read the onboarding rules guide. */
+  hasSeenGuide?: boolean;
 }

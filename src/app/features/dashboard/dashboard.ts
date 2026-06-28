@@ -18,11 +18,13 @@ import { SpaceService } from '../../core/services/space.service';
 import { AuctionService } from '../../core/services/auction.service';
 import { ToastService } from '../../core/services/toast.service';
 import { Space, SpaceVisibility } from '../../models/space.model';
+import { UserService } from '../../core/services/user.service';
 import { AutoAnimateDirective } from '../../shared/directives/auto-animate.directive';
+import { RulesBoardComponent } from '../../shared/components/rules-board';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [FormsModule, AutoAnimateDirective],
+  imports: [FormsModule, AutoAnimateDirective, RulesBoardComponent],
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements OnDestroy {
@@ -32,7 +34,20 @@ export class Dashboard implements OnDestroy {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
 
+  private readonly userService = inject(UserService);
+
   protected readonly user = this.auth.currentUser;
+  protected readonly showRules = signal(false);
+  protected readonly showGuideHint = signal(false);
+  protected readonly profileLoaded = signal(false);
+  protected readonly profile = toSignal(
+    this.auth.user$.pipe(
+      switchMap((u) => u ? this.userService.getProfile(u.uid).pipe(
+        tap(() => this.profileLoaded.set(true))
+      ) : of(undefined))
+    ),
+    { initialValue: undefined }
+  );
 
   /**
    * A 1Hz clock signal driving every card's live countdown. One shared timer
@@ -162,6 +177,12 @@ export class Dashboard implements OnDestroy {
   protected readonly joiningId = signal<string | null>(null);
 
   constructor() {
+    effect(() => {
+      if (this.profileLoaded()) {
+        const p = this.profile();
+        this.showGuideHint.set(!p || !p.hasSeenGuide);
+      }
+    });
     effect(() => {
       if (this.showCreate()) {
         setTimeout(() => this.nameInput()?.nativeElement.focus());
@@ -358,5 +379,20 @@ export class Dashboard implements OnDestroy {
     await this.auth.logout();
     await this.router.navigate(['/']);
     this.toast.info('Signed out');
+  }
+
+  protected dismissGuideHint(): void {
+    this.showGuideHint.set(false);
+    const u = this.user();
+    if (u) {
+      this.userService.updateProfileFields(u.uid, { hasSeenGuide: true }).catch((err) => {
+        console.error('Error updating guide state in Firestore:', err);
+      });
+    }
+  }
+
+  protected openRules(): void {
+    this.showRules.set(true);
+    this.dismissGuideHint();
   }
 }

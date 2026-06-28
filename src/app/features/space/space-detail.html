@@ -155,9 +155,9 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
           </svg>
         </button>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 logo-interactive cursor-pointer">
           <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-sky-400 text-white shadow-lg shadow-indigo-500/20 text-xs" aria-hidden="true">
-            🏏
+            <span class="logo-emoji">🏏</span>
           </span>
           <span class="text-sm font-semibold text-white hidden sm:inline">Auction Arena</span>
         </div>
@@ -176,6 +176,11 @@
           Private Room
         </span>
         }
+        <button type="button" (click)="showRules.set(true)"
+          class="inline-flex items-center gap-1 rounded bg-red-950/40 hover:bg-red-900/40 px-2 py-0.5 text-[10px] font-bold text-red-400 border border-red-500/30 transition active:scale-95 shrink-0 focus:outline-none">
+          <span>How to Play</span>
+          <i class="pi pi-question-circle text-[10px] text-red-400"></i>
+        </button>
         <span class="text-[10px] text-slate-400 font-medium hidden sm:inline">· {{ space()!.members.length }}
           participants</span>
         }
@@ -965,7 +970,7 @@
               </button>
               <button type="button" (click)="mobileTab.set('franchises')"
                 [class]="'flex-1 h-7 flex items-center justify-center text-[10px] font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'franchises' ? 'bg-indigo-600 text-white shadow shadow-indigo-600/25' : 'text-slate-400 hover:text-slate-200')">
-                Rosters ({{ participants().length }})
+                Franchises ({{ participants().length }})
               </button>
             </div>
 
@@ -1557,7 +1562,7 @@
 
         <h2 class="text-xl font-black text-white tracking-tight mb-2">Rejoining Auction</h2>
         <p class="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
-          Reconnecting to the bidding arena... Restoring your squad roster and franchise budget.
+          Reconnecting to the bidding arena... Restoring your squad franchise and budget.
         </p>
       </div>
     </div>
@@ -1581,7 +1586,7 @@
         <div>
           <h2 id="acc-confirm-title" class="text-lg font-bold">Accelerate the auction?</h2>
           <p class="mt-1.5 text-sm text-slate-400 leading-relaxed">
-            The current player will finish first. Then the auction pauses and <strong class="text-slate-200">every manager picks the players they still want</strong>. The rest of the pool is skipped, and only the combined selection is auctioned to the finish.
+            Are you sure you want to start the accelerated auction? This will allow managers to select from the remaining unsold and unbidden players to put them up for auction. Unselected players will be skipped.
           </p>
         </div>
       </div>
@@ -1603,6 +1608,49 @@
           }
         </button>
       </div>
+    </div>
+  </div>
+  }
+
+  <!-- ===== Accelerate: limit validation error modal (host) ===== -->
+  @if (accelerateLimitError().length > 0) {
+  <div class="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true"
+    aria-labelledby="acc-error-title" (keydown.escape)="accelerateLimitError.set([])">
+    <div class="animate-fade-in absolute inset-0 bg-slate-950/80 backdrop-blur-sm"
+      (click)="accelerateLimitError.set([])" aria-hidden="true"></div>
+    <div class="animate-pop-in relative w-full max-w-sm rounded-2xl bg-slate-900 p-6 border border-slate-850 shadow-2xl text-white text-center flex flex-col items-center">
+      <!-- Icon -->
+      <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-950/45 border border-red-500/30 text-red-400 shadow-[0_0_15px_rgba(239,68,68,0.1)] mb-4" aria-hidden="true">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+        </svg>
+      </span>
+      
+      <!-- Title -->
+      <h2 id="acc-error-title" class="text-base sm:text-lg font-black text-slate-100 tracking-tight leading-tight">Cannot Accelerate Auction</h2>
+      
+      <!-- Description -->
+      <p class="mt-2 text-xs sm:text-sm text-slate-400 max-w-xs leading-relaxed">
+        Every manager in the room must have bought <strong class="text-slate-200">at least 18 players</strong> to proceed. The following managers are under the limit:
+      </p>
+      
+      <!-- List Box -->
+      <div class="w-full mt-4 max-h-36 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/50 p-3.5 space-y-2">
+        @for (m of accelerateLimitError(); track m) {
+          <div class="flex items-center justify-between text-xs py-1">
+            <span class="font-extrabold text-slate-200 truncate pr-3">{{ m.split(' (')[0] }}</span>
+            <span class="font-mono font-black text-red-400 bg-red-950/40 border border-red-500/15 px-2.5 py-1 rounded-lg shrink-0">
+              {{ m.split(' (')[1].replace(')', '') }} bought
+            </span>
+          </div>
+        }
+      </div>
+      
+      <!-- Button -->
+      <button type="button" (click)="accelerateLimitError.set([])"
+        class="w-full mt-6 rounded-xl bg-slate-800 hover:bg-slate-750 border border-slate-700/80 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-200 transition active:scale-95">
+        Ok, Understood
+      </button>
     </div>
   </div>
   }
@@ -1768,18 +1816,36 @@
   </div>
   }
 
-  <!-- ===== Accelerate: "set is starting" reveal (everyone) ===== -->
-  @if (showAccelerateStarting()) {
+  <!-- ===== Stage 1: Accelerated Set Summary Reveal ===== -->
+  @if (accelerateRevealStage() === 'summary') {
   <div class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/92 backdrop-blur-md p-4 animate-fade-in">
-    <div class="animate-pop-in relative w-full max-w-md p-6 sm:p-8 rounded-3xl bg-slate-900 border border-fuchsia-500/30 shadow-[0_0_60px_rgba(217,70,239,0.2)] text-center overflow-hidden">
-      <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500"></div>
-      <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-64 h-64 bg-fuchsia-500/10 rounded-full blur-3xl"></div>
+    <div class="animate-pop-in relative w-full max-w-sm p-5 sm:p-6 rounded-2xl bg-slate-900 border border-fuchsia-500/30 shadow-[0_0_40px_rgba(217,70,239,0.15)] text-center overflow-hidden">
+      <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500"></div>
+      <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-fuchsia-500/10 rounded-full blur-3xl"></div>
       <div class="relative z-10 flex flex-col items-center">
-        <span class="flex h-16 w-16 items-center justify-center rounded-full bg-fuchsia-950/40 border border-fuchsia-500/30 text-fuchsia-300 text-3xl mb-4 animate-pulse" aria-hidden="true">⚡</span>
-        <p class="text-[11px] font-black uppercase tracking-[0.2em] text-fuchsia-400">Accelerated Set</p>
-        <h2 class="mt-1 text-2xl sm:text-3xl font-black text-white tracking-tight">{{ acceleratedSetSize() }} players selected</h2>
-        <p class="mt-2 text-sm text-slate-400 max-w-xs leading-relaxed">
-          The combined picks from your room are locked in. Fast-tracking to the finish — let's go! 🏏
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-fuchsia-950/40 border border-fuchsia-500/30 text-fuchsia-300 text-xl mb-3 animate-pulse" aria-hidden="true">📋</span>
+        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-fuchsia-400">Accelerated Set</p>
+        <h2 class="mt-1.5 text-xl sm:text-2xl font-black text-white tracking-tight">{{ acceleratedSetSize() }} Players Selected</h2>
+        <p class="mt-2 text-xs sm:text-sm text-slate-400 max-w-xs leading-relaxed">
+          The combined picks from all managers are locked in. Only the selected players will be auctioned. 🏏
+        </p>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- ===== Stage 2: Accelerated Auction Starting Reveal ===== -->
+  @if (accelerateRevealStage() === 'starting') {
+  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/92 backdrop-blur-md p-4 animate-fade-in">
+    <div class="animate-pop-in relative w-full max-w-sm p-5 sm:p-6 rounded-2xl bg-slate-900 border border-indigo-500/30 shadow-[0_0_40px_rgba(99,102,241,0.15)] text-center overflow-hidden">
+      <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500"></div>
+      <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl"></div>
+      <div class="relative z-10 flex flex-col items-center">
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-950/40 border border-indigo-500/30 text-indigo-300 text-xl mb-3 animate-bounce" aria-hidden="true">⚡</span>
+        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-400">Get Ready</p>
+        <h2 class="mt-1.5 text-xl sm:text-2xl font-black text-white tracking-tight">Auction Starting!</h2>
+        <p class="mt-2 text-xs sm:text-sm text-slate-400 max-w-xs leading-relaxed">
+          Fast-paced bidding begins now. Keep your franchise budget and team strategy ready! 🔨
         </p>
       </div>
     </div>
@@ -2207,7 +2273,7 @@
         <div>
           <h2 id="end-auc-title" class="text-lg font-semibold">End the Auction?</h2>
           <p class="mt-1 text-sm text-slate-400">
-            This will immediately close the live bidding session and direct all participants to the post-auction roster and analysis board.
+            This will immediately close the live bidding session and direct all participants to the post-auction franchise analysis board.
           </p>
         </div>
       </div>
@@ -2251,7 +2317,7 @@
         
         <h2 class="text-xl font-black text-white tracking-tight">Concluding Live Auction</h2>
         <p class="mt-3 text-xs text-slate-400 max-w-xs leading-relaxed">
-          The auction has concluded. Compiling final rosters, calculating franchise stats, and preparing the post-auction board...
+          The auction has concluded. Compiling final squads, calculating franchise stats, and preparing the post-auction board...
         </p>
       </div>
     </div>
@@ -2374,4 +2440,7 @@
     </div>
   </div>
   }
+
+  <!-- ===== Rules Board Modal (Full-Screen Layout) ===== -->
+  <app-rules-board [(isOpen)]="showRules" />
 </div>

@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { ToastContainer } from './shared/components/toast-container';
+import { BreakpointService } from './core/services/breakpoint.service';
 
 @Component({
   selector: 'app-root',
@@ -9,4 +10,7 @@ import { ToastContainer } from './shared/components/toast-container';
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
-export class App {}
+export class App {
+  private readonly breakpoint = inject(BreakpointService);
+  protected readonly isMobile = this.breakpoint.isMobile;
+}

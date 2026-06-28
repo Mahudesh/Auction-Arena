@@ -106,7 +106,7 @@ export class PostAuctionAnalysis {
         .replace(/[^a-z0-9]/gi, '_')
         .replace(/_{2,}/g, '_');
 
-      pdf.save(`${safeName}_Roster.pdf`);
+      pdf.save(`${safeName}_Franchise.pdf`);
     } catch (err) {
       console.error('Failed to export PDF:', err);
     } finally {
