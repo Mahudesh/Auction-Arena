@@ -20,4 +20,10 @@ export const environment = {
     messagingSenderId: '380572784494',
     appId: '1:380572784494:web:8411f813739a7968a7d37f',
   },
+
+  /**
+   * AI Draft Analysis Worker endpoint (deployed via `wrangler deploy`).
+   * VERIFY this matches the URL the deploy command prints.
+   */
+  aiWorkerUrl: 'https://auction-arena-ai.arenahub.workers.dev',
 };

@@ -7,11 +7,16 @@ import html2canvas from 'html2canvas-pro';
 import { AuthService } from '../../core/services/auth.service';
 import { SpaceService } from '../../core/services/space.service';
 import { AuctionService } from '../../core/services/auction.service';
+import { AnalysisService } from '../../core/services/analysis.service';
+import { ToastService } from '../../core/services/toast.service';
 import { AuctionPlayer, AuctionParticipant, IPL_TEAMS } from '../../models/auction.model';
+import { AnalysisResult, AnalysisTeamInput, TeamReport } from '../../models/analysis.model';
+import { AiScoutReport } from './ai-scout-report';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-post-auction-analysis',
-  imports: [],
+  imports: [AiScoutReport],
   templateUrl: './post-auction-analysis.html',
 })
 export class PostAuctionAnalysis {
@@ -20,10 +25,12 @@ export class PostAuctionAnalysis {
   private readonly auth = inject(AuthService);
   private readonly spaces = inject(SpaceService);
   private readonly auctionService = inject(AuctionService);
+  private readonly analysisService = inject(AnalysisService);
+  private readonly toast = inject(ToastService);
 
   protected readonly spaceId = this.route.snapshot.paramMap.get('id') ?? '';
   protected readonly user = this.auth.currentUser;
-  
+
   protected readonly space = toSignal(this.spaces.getSpace(this.spaceId));
   protected readonly players = toSignal(this.auctionService.watchPlayers(this.spaceId), { initialValue: [] as AuctionPlayer[] });
   protected readonly participants = toSignal(this.auctionService.watchParticipants(this.spaceId), { initialValue: [] as AuctionParticipant[] });
@@ -33,6 +40,121 @@ export class PostAuctionAnalysis {
 
   // Track which team card is currently exporting to PDF
   protected readonly exportingTeamUid = signal<string | null>(null);
+
+  // --- AI Draft Analysis ---------------------------------------------------
+
+  /** Live analysis doc for this space (doubles as the cache). */
+  private readonly analysisDoc = toSignal(this.analysisService.watchAnalysis(this.spaceId));
+
+  /**
+   * Whether the Generate button stays available after a report is "done".
+   * Tied to the build: dev (ng serve) → true (regenerate freely while testing);
+   * production build → false (button locks once a report succeeds). Mirrors the
+   * Worker's ALLOW_REGENERATE env var, which is the real server-side enforcement.
+   */
+  protected readonly allowRegenerate = !environment.production;
+
+  /** True while a generate request is in flight from THIS client. */
+  protected readonly generating = signal(false);
+
+  /** 'idle' | 'pending' | 'done' | 'error' — drives the UI state. */
+  protected readonly analysisStatus = computed(() => this.analysisDoc()?.status ?? 'idle');
+
+  /** Error message when the last run failed. */
+  protected readonly analysisError = computed(() => this.analysisDoc()?.error ?? '');
+
+  /** The parsed report, or null until one is successfully generated. */
+  protected readonly report = computed<AnalysisResult | null>(() => {
+    const d = this.analysisDoc();
+    if (d?.status === 'done' && d.resultJson) {
+      try {
+        return JSON.parse(d.resultJson) as AnalysisResult;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  });
+
+  /** Only the space's creator (host) may trigger generation. */
+  protected readonly isHost = computed(() => {
+    const s = this.space();
+    const u = this.user();
+    return !!s && !!u && s.createdBy === u.uid;
+  });
+
+  /** The per-team scout report for a given IPL team id (for nesting in accordions). */
+  protected reportForTeam(teamId?: string | null): TeamReport | null {
+    if (!teamId) return null;
+    return this.report()?.teams.find((t) => t.teamId === teamId) ?? null;
+  }
+
+  // --- AI Analysis preview modal (not part of PDF export) ---
+  protected readonly selectedTeamReport = signal<TeamReport | null>(null);
+
+  protected openReport(teamId?: string | null): void {
+    const r = this.reportForTeam(teamId);
+    if (r) this.selectedTeamReport.set(r);
+  }
+
+  protected closeReport(): void {
+    this.selectedTeamReport.set(null);
+  }
+
+  /** Build the Worker payload from the current squads. */
+  private buildTeamsPayload(): AnalysisTeamInput[] {
+    const maxBudget = this.space()?.maxBudget ?? 12000;
+    const pList = this.players() || [];
+    return (this.participants() || [])
+      .filter((p) => !!p.teamId)
+      .map((p) => {
+        const squad = pList
+          .filter((pl) => pl.status === 'SOLD' && pl.soldTo === p.uid)
+          .map((pl) => ({
+            name: pl.name,
+            role: pl.role,
+            nationality: pl.nationality,
+            price: pl.soldPrice || 0,
+            basePrice: pl.basePrice || 0,
+          }));
+        return {
+          teamId: p.teamId!,
+          teamName: p.teamName || 'Unclaimed Team',
+          managerName: p.displayName.split(' (')[0],
+          purseSpent: maxBudget - p.budget,
+          purseLeft: p.budget,
+          squad,
+        };
+      });
+  }
+
+  protected async generateAnalysis(): Promise<void> {
+    if (this.generating() || this.analysisStatus() === 'pending') return;
+    const s = this.space();
+    if (!s) return;
+
+    const teams = this.buildTeamsPayload();
+    if (!teams.length) {
+      this.toast.error('No teams with squads to analyse yet.');
+      return;
+    }
+
+    this.generating.set(true);
+    try {
+      await this.analysisService.generate({
+        spaceId: this.spaceId,
+        spaceName: s.name,
+        maxBudget: s.maxBudget ?? 12000,
+        teams,
+      });
+      this.toast.success('AI Draft Analysis is ready!');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Analysis failed. Please try again.';
+      this.toast.error(msg);
+    } finally {
+      this.generating.set(false);
+    }
+  }
 
   protected toggleAccordion(uid: string): void {
     if (this.expandedTeamUid() === uid) {

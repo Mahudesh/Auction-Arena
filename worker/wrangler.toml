@@ -1,0 +1,20 @@
+name = "auction-arena-ai"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+# The site allowed to call this Worker (CORS). Set to your Pages URL in prod.
+# During local dev the Angular app runs on http://localhost:4200.
+[vars]
+# Comma-separated allowlist of sites permitted to call this Worker from a browser.
+# Add your custom domain here later, e.g. "https://auction-arena-ex0.pages.dev,https://auction-arena.space"
+ALLOWED_ORIGIN = "https://auction-arena-ex0.pages.dev"
+# TESTING: lets you click Regenerate freely. Set to "false" before shipping —
+# once a report is "done", the Worker then refuses to regenerate it (409).
+ALLOW_REGENERATE = "false"
+
+# Secrets — set once via CLI, encrypted in Cloudflare, never in git/browser:
+#
+#   npx wrangler secret put GEMINI_API_KEY             # free key from aistudio.google.com/apikey
+#   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT   # paste the whole keys.json
+#
+# For local `wrangler dev`, put both in worker/.dev.vars instead (git-ignored).

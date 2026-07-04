@@ -63,6 +63,15 @@ export class AuthService {
   }
 
   /**
+   * Returns a fresh Firebase ID token for the signed-in use
+   */
+  getIdToken(): Promise<string> {
+    const u = this.auth.currentUser;
+    if (!u) throw new Error('Not signed in');
+    return u.getIdToken();
+  }
+
+  /**
    * Updates the user's display name in both Firebase Auth and Firestore.
    * Marks the Firestore doc with `hasCustomName: true` so subsequent logins
    * don't overwrite it with the original Google name.

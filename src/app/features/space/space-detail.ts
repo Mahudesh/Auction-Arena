@@ -1428,7 +1428,9 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   private formatPriceText(lakhs: number): string {
     if (lakhs >= 100) {
       const cr = lakhs / 100;
-      return `${cr.toFixed(2)} Crore`;
+      // Drop trailing zeros so 4.00 -> "4", but 2.45 -> "2.45"
+      const crText = parseFloat(cr.toFixed(2)).toString();
+      return `${crText} Crore`;
     }
     return `${lakhs} Lakhs`;
   }

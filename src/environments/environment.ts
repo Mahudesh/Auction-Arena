@@ -21,4 +21,11 @@ export const environment = {
     messagingSenderId: '380572784494',
     appId: '1:380572784494:web:8411f813739a7968a7d37f',
   },
+
+  /**
+   * AI Draft Analysis Worker endpoint. During local dev this is the address
+   * `wrangler dev` prints (http://localhost:8787). Swap for your deployed
+   * Worker URL in environment.prod.ts.
+   */
+  aiWorkerUrl: 'http://localhost:8787',
 };
