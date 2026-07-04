@@ -6,8 +6,8 @@ compatibility_date = "2024-11-01"
 # During local dev the Angular app runs on http://localhost:4200.
 [vars]
 # Comma-separated allowlist of sites permitted to call this Worker from a browser.
-# Add your custom domain here later, e.g. "https://auction-arena-ex0.pages.dev,https://auction-arena.space"
-ALLOWED_ORIGIN = "https://auction-arena-ex0.pages.dev"
+# Includes the Pages URL + the custom domain (apex + www).
+ALLOWED_ORIGIN = "https://auction-arena.space,https://www.auction-arena.space,https://auction-arena-ex0.pages.dev"
 # TESTING: lets you click Regenerate freely. Set to "false" before shipping —
 # once a report is "done", the Worker then refuses to regenerate it (409).
 ALLOW_REGENERATE = "false"
