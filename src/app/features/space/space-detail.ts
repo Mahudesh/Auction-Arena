@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, effect, OnDestroy, HostListener } from '@angular/core';
+import { Component, computed, inject, signal, effect, untracked, OnDestroy, HostListener } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, NavigationStart } from '@angular/router';
@@ -599,6 +599,23 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
             this.playGavelStrike();
           }
         }
+      }
+    });
+
+    // Clear the "Bringing Next Player…" (FETCHING) overlay for EVERY client once
+    // the next player is actually live. The host clears it in queueNextPlayer,
+    // but participants have no such path — without this they hang on the loading
+    // screen forever (looks like a "mobile bug" when the host is on another device).
+    effect(() => {
+      const cp = this.currentPlayer();
+      if (cp?.status === 'IN_PROGRESS') {
+        // untracked: depend only on currentPlayer() as the trigger, not on
+        // soldOverlay (which we also write here) — avoids an effect loop.
+        untracked(() => {
+          if (this.soldOverlay()?.status === 'FETCHING') {
+            this.soldOverlay.set(null);
+          }
+        });
       }
     });
 
