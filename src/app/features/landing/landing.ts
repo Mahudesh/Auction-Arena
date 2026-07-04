@@ -73,17 +73,17 @@ export class Landing {
       description: 'When every manager hits the 18-player minimum, the host can start Accelerated Mode. Bidding pauses while managers select target players from the remaining pool. A shortlist is compiled to finish the draft fast.',
       icon: 'M3.75 13.5l10.5-11.25L12 9.75h8.25L9.75 21l2.25-8.25H3.75Z',
       badge: '04 / Acceleration'
+    },
+    {
+      title: 'AI Post-Auction Scout Report',
+      description: 'The moment the auction closes, the host generates a full AI scouting report — a grade for every squad, budget efficiency, best & worst buys, batting/bowling depth, home-ground fit, and a predicted best XI for each franchise.',
+      icon: 'M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z',
+      badge: '05 / AI Analysis'
     }
   ];
 
   /** On the roadmap — listed so visitors see where the Arena is heading. */
   protected readonly roadmap: readonly FeatureCard[] = [
-    {
-      title: 'AI Squad Intelligence',
-      description:
-        'After the auction closes, get an AI-generated breakdown of your squad — role balance, budget efficiency, overseas spread, and a rivalry summary vs. every other franchise in the room.',
-      icon: 'M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z',
-    },
     {
       title: 'Custom Player Pool',
       description:
