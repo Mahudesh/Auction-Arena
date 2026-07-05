@@ -13,7 +13,7 @@
         <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-sky-400 text-white shadow-lg shadow-indigo-500/20" aria-hidden="true">
           <span class="logo-emoji">🏏</span>
         </span>
-        <span class="text-base font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent hidden sm:inline">Auction Arena</span>
+        <span class="text-sm sm:text-base font-bold tracking-tight text-white">Auction Arena</span>
       </div>
 
       @if (user(); as u) {
@@ -346,7 +346,7 @@
                     <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500">Top bid</span>
                     @if (space.currentBidderName) {
                       <span class="flex items-center gap-1.5 min-w-0">
-                        @for (bid of [space.currentBid]; track bid) {
+                        @for (bid of [space.currentBid]; track 'bid-' + bid) {
                           <span class="bid-bump font-mono text-sm font-black text-amber-400">{{ formatBid(space.currentBid) }}</span>
                         }
                         <span class="text-[11px] font-semibold text-slate-400 truncate">· {{ space.currentBidderName }}</span>

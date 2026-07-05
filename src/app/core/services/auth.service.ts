@@ -9,7 +9,8 @@ import {
   updateProfile,
   user,
 } from '@angular/fire/auth';
-import { Firestore, doc, getDoc, serverTimestamp, setDoc } from '@angular/fire/firestore';
+import { Firestore, serverTimestamp } from '@angular/fire/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { Subject, merge } from 'rxjs';
 
 /**

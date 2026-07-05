@@ -512,7 +512,7 @@
               <div class="bg-slate-950/45 p-3 rounded-xl border border-slate-800/40 text-center">
                 <span class="text-[8.5px] font-black text-slate-500 uppercase tracking-widest block">Current Bid</span>
                 @if (space()?.currentBidderId) {
-                  @for (amt of [space()!.currentBid]; track amt) {
+                  @for (amt of [space()!.currentBid]; track 'amt-' + amt) {
                     <span class="bid-bump text-lg font-black text-white font-mono mt-0.5 block">{{ formatPrice(space()!.currentBid || 0) }}</span>
                   }
                 } @else {
