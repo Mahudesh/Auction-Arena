@@ -346,6 +346,9 @@ export class Dashboard implements OnDestroy {
         case 'banned':
           this.joinError.set('You have been banned from this auction room.');
           return;
+        case 'completed':
+          this.joinError.set(`“${result.name}” has already concluded. You cannot join.`);
+          return;
         case 'joined':
           this.toast.success(`Joined “${result.name}”`);
           this.showJoin.set(false);
@@ -359,7 +362,6 @@ export class Dashboard implements OnDestroy {
     }
   }
 
-  /** Join a public space straight from the Discover list. */
   protected async joinPublic(space: Space): Promise<void> {
     this.joiningId.set(space.id);
     try {
@@ -373,6 +375,10 @@ export class Dashboard implements OnDestroy {
     } finally {
       this.joiningId.set(null);
     }
+  }
+
+  protected viewAnalysis(space: Space): void {
+    this.router.navigate(['/spaces', space.id, 'post-auction-analysis']);
   }
 
   protected async logout(): Promise<void> {

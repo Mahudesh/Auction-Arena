@@ -35,7 +35,7 @@
   </header>
 
   <!-- ===================== HERO ===================== -->
-  <section id="top" class="relative z-10 pt-32 pb-20 lg:pt-40 lg:pb-28">
+  <section id="top" class="relative z-10 pt-20 sm:pt-24 md:pt-32 lg:pt-40 pb-20 lg:pb-28">
     <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 lg:grid-cols-12">
       <!-- Copy + CTA -->
       <div class="lg:col-span-7 flex flex-col items-start">
@@ -118,7 +118,7 @@
         }
 
         <!-- AI Post-Auction Scout Report — compact poster badge, same glow treatment as the live-feed card -->
-        <div class="mt-8 relative group max-w-md">
+        <div class="mt-8 relative group max-w-md lg:hidden">
           <div class="absolute -inset-1 rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 opacity-20 blur transition group-hover:opacity-30 duration-700"></div>
           <div class="relative overflow-hidden rounded-xl border border-indigo-500/25 bg-gradient-to-br from-slate-900/90 via-indigo-950/40 to-fuchsia-950/20 px-4 py-3 shadow-md shadow-indigo-500/10">
             <div class="pointer-events-none absolute -top-6 -right-6 h-16 w-16 rounded-full bg-fuchsia-500/10 blur-xl"></div>
@@ -128,7 +128,7 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <h3 class="font-bold text-white text-xs">AI Post-Auction Scout Report</h3>
                   <span class="inline-flex items-center gap-1 rounded-full bg-emerald-950/40 border border-emerald-500/30 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-emerald-300">
-                    <span class="h-1 w-1 rounded-full bg-emerald-400 animate-pulse"></span> Live
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
                   </span>
                 </div>
                 <p class="mt-0.5 text-[11px] leading-snug text-slate-400">
@@ -141,43 +141,67 @@
       </div>
 
       <!-- Live-feed demo card -->
-      <div class="lg:col-span-5 relative group">
-        <div class="absolute -inset-1 rounded-2xl bg-gradient-to-r from-indigo-500 to-sky-400 opacity-20 blur transition group-hover:opacity-30 duration-700"></div>
-        <div class="relative rounded-2xl border border-slate-800 bg-slate-900/90 shadow-2xl backdrop-blur-sm overflow-hidden">
-          <div class="flex items-center justify-between border-b border-slate-800/80 px-4 py-3">
-            <div class="flex items-center gap-1.5">
-              <span class="h-2.5 w-2.5 rounded-full bg-slate-800"></span>
-              <span class="h-2.5 w-2.5 rounded-full bg-slate-800"></span>
-              <span class="h-2.5 w-2.5 rounded-full bg-slate-800"></span>
-            </div>
-            <span class="flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-indigo-400 uppercase">
-              <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-500"></span>
-              Live Bid Stream
-            </span>
-          </div>
-          <div class="h-60 overflow-hidden px-3 py-3 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]">
-            <div class="feed-track hover:[animation-play-state:paused]">
-              @for (item of demoFeedLoop; track $index) {
-                <div class="mb-2.5 flex items-center gap-2.5 rounded-xl border border-slate-800 bg-slate-950/40 p-2.5 transition hover:border-indigo-500/30 hover:bg-slate-900/60">
-                  <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-950 text-[10px] font-bold text-indigo-300 border border-indigo-500/20">
-                    {{ item.initial }}
+      <div class="lg:col-span-5 flex flex-col justify-center">
+        <!-- AI Post-Auction Scout Report — desktop only, placed above the live bid stream card -->
+        <div class="hidden lg:block relative group mb-6 max-w-md w-full">
+          <div class="absolute -inset-1 rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 opacity-20 blur transition group-hover:opacity-30 duration-700"></div>
+          <div class="relative overflow-hidden rounded-xl border border-indigo-500/25 bg-gradient-to-br from-slate-900/90 via-indigo-950/40 to-fuchsia-950/20 px-4 py-3 shadow-md shadow-indigo-500/10">
+            <div class="pointer-events-none absolute -top-6 -right-6 h-16 w-16 rounded-full bg-fuchsia-500/10 blur-xl"></div>
+            <div class="relative flex items-center gap-2.5">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-sm shadow shadow-fuchsia-600/25" aria-hidden="true">🤖</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h3 class="font-bold text-white text-xs">AI Post-Auction Scout Report</h3>
+                  <span class="inline-flex items-center gap-1 rounded-full bg-emerald-950/40 border border-emerald-500/30 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-emerald-300">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
                   </span>
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-baseline gap-1.5">
-                      <span class="text-xs font-semibold text-slate-200 truncate">{{ item.author }}</span>
-                      <span class="text-[10px] text-slate-500 shrink-0">{{ item.time }}</span>
-                    </div>
-                    <p class="truncate text-[11px] text-slate-400 mt-0.5">{{ item.text }}</p>
-                  </div>
-                  <span class="shrink-0 rounded bg-emerald-950/50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-400 border border-emerald-500/20">▲ bid</span>
                 </div>
-              }
+                <p class="mt-0.5 text-[11px] leading-snug text-slate-400">
+                  Instant AI-graded squad reports the moment the auction closes.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative group w-full">
+          <div class="absolute -inset-1 rounded-2xl bg-gradient-to-r from-indigo-500 to-sky-400 opacity-20 blur transition group-hover:opacity-30 duration-700"></div>
+          <div class="relative rounded-2xl border border-slate-800 bg-slate-900/90 shadow-2xl backdrop-blur-sm overflow-hidden">
+            <div class="flex items-center justify-between border-b border-slate-800/80 px-4 py-3">
+              <div class="flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full bg-slate-800"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-slate-800"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-slate-800"></span>
+              </div>
+              <span class="flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-indigo-400 uppercase">
+                <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-500"></span>
+                Live Bid Stream
+              </span>
+            </div>
+            <div class="h-60 overflow-hidden px-3 py-3 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]">
+              <div class="feed-track hover:[animation-play-state:paused]">
+                @for (item of demoFeedLoop; track $index) {
+                  <div class="mb-2.5 flex items-center gap-2.5 rounded-xl border border-slate-800 bg-slate-950/40 p-2.5 transition hover:border-indigo-500/30 hover:bg-slate-900/60">
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-950 text-[10px] font-bold text-indigo-300 border border-indigo-500/20">
+                      {{ item.initial }}
+                    </span>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-baseline gap-1.5">
+                        <span class="text-xs font-semibold text-slate-200 truncate">{{ item.author }}</span>
+                        <span class="text-[10px] text-slate-500 shrink-0">{{ item.time }}</span>
+                      </div>
+                      <p class="truncate text-[11px] text-slate-400 mt-0.5">{{ item.text }}</p>
+                    </div>
+                    <span class="shrink-0 rounded bg-emerald-950/50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-400 border border-emerald-500/20">▲ bid</span>
+                  </div>
+                }
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+      </div>
+    </section>
 
   <!-- ===================== FEATURES ===================== -->
   <section id="features" class="relative z-10 border-t border-slate-900 bg-slate-950/60 py-20">

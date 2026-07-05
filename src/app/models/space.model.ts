@@ -6,7 +6,7 @@ export type SpaceVisibility = 'public' | 'private';
 
 /** Outcome of attempting to join a space by its code. */
 export interface JoinResult {
-  status: 'joined' | 'already' | 'not-found' | 'full' | 'banned';
+  status: 'joined' | 'already' | 'not-found' | 'full' | 'banned' | 'completed';
   spaceId?: string;
   name?: string;
 }

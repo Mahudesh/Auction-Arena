@@ -423,7 +423,8 @@ input[type="range"]::-moz-range-thumb:hover {
 }
 
 
-.has-mobile-banner header.sticky {
+.has-mobile-banner header.sticky,
+.has-mobile-banner header.fixed {
   top: 36px !important;
 }
 

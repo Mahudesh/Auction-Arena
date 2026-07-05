@@ -171,6 +171,9 @@ export class SpaceService {
       if (spaceData.banned && spaceData.banned.includes(user.uid)) {
         throw new Error('You have been banned from this auction room.');
       }
+      if (spaceData.auctionStatus === 'CONCLUDED') {
+        throw new Error('This auction has already concluded.');
+      }
       if (spaceData.members && spaceData.members.length >= 7) {
         throw new Error('This auction room has reached its maximum capacity of 7 members.');
       }
@@ -212,6 +215,10 @@ export class SpaceService {
 
     if (space.members.includes(user.uid)) {
       return { status: 'already', spaceId: match.id, name: space.name };
+    }
+
+    if (space.auctionStatus === 'CONCLUDED') {
+      return { status: 'completed', name: space.name, spaceId: match.id };
     }
 
     if (space.members && space.members.length >= 7) {
