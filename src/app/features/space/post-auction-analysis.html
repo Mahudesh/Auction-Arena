@@ -245,8 +245,8 @@
                     </h4>
 
                     @if (cat.players.length > 0) {
-                      <div class="overflow-x-auto pb-2 scrollbar-thin">
-                        <div class="flex gap-4 min-w-max py-1">
+                      <div class="overflow-x-auto md:overflow-x-visible pb-2 md:pb-0 scrollbar-thin">
+                        <div class="flex md:grid md:grid-cols-5 gap-4 min-w-max md:min-w-0 py-1">
                           @for (player of cat.players; track player.id) {
                             <div class="w-36 flex flex-col items-center justify-center p-3.5 rounded-2xl bg-slate-950/60 border transition duration-150 relative shrink-0"
                               [class]="cat.color">
@@ -264,7 +264,7 @@
                               </span>
 
                               <!-- Profile Photo -->
-                              <div class="relative w-12 h-12 rounded-full overflow-hidden border-2 mb-2 bg-slate-950 shrink-0 border-slate-800">
+                              <div class="relative w-16 h-16 rounded-full overflow-hidden border-2 mb-2 bg-slate-950 shrink-0 border-slate-800">
                                 <img [src]="getProxiedPhotoUrl(player.photoUrl)" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
                               </div>
 

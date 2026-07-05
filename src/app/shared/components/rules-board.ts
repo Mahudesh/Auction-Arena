@@ -49,6 +49,11 @@ import { Component, model, signal } from '@angular/core';
                 class="flex-1 md:flex-initial text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-2">
                 ⚡ Accelerate Mode
               </button>
+              <button type="button" (click)="rulesTab.set('analysis')"
+                [class]="rulesTab() === 'analysis' ? 'bg-indigo-600 text-white font-black' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'"
+                class="flex-1 md:flex-initial text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-2">
+                🤖 AI Analysis
+              </button>
             </div>
 
             <!-- Scrollable content panel (right) -->
@@ -190,6 +195,43 @@ import { Component, model, signal } from '@angular/core';
                   </div>
                 </div>
               }
+
+              @if (rulesTab() === 'analysis') {
+                <div class="space-y-5 animate-fade-in">
+                  <h3 class="text-lg font-black text-white flex items-center gap-2 border-b border-slate-800 pb-2">🤖 AI Draft Analysis</h3>
+                  <p>Once the auction has concluded, managers can review their squad configurations with AI-powered draft analysis:</p>
+
+                  <div class="bg-slate-950/40 border border-slate-850 p-5 rounded-2xl space-y-4">
+                    <h4 class="font-extrabold text-white text-xs uppercase tracking-wider text-indigo-400">How AI Analysis Works</h4>
+                    
+                    <div class="space-y-3.5 text-xs">
+                      <div class="flex items-start gap-3">
+                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-300 font-mono font-bold text-[10px]">1</span>
+                        <div>
+                          <strong class="text-slate-200">Host Triggers Generation</strong>
+                          <p class="text-slate-400 mt-0.5">Only the Space Host can initiate the analysis. Once the draft is concluded, the host clicks the <strong>AI Analysis</strong> button in the team results section.</p>
+                        </div>
+                      </div>
+                      
+                      <div class="flex items-start gap-3">
+                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-300 font-mono font-bold text-[10px]">2</span>
+                        <div>
+                          <strong class="text-slate-200">Shared with All Participants</strong>
+                          <p class="text-slate-400 mt-0.5">The analysis is fully synchronized in real-time. Once the host generates it, the team insights, strength grades, and player recommendations are instantly displayed to <strong>all participants</strong> in the room.</p>
+                        </div>
+                      </div>
+
+                      <div class="flex items-start gap-3">
+                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-300 font-mono font-bold text-[10px]">3</span>
+                        <div>
+                          <strong class="text-slate-200">Export as PDF</strong>
+                          <p class="text-slate-400 mt-0.5">Every manager can view their own customized squad breakdown sheet and click <strong>Export PDF</strong> to download a beautifully formatted, shareable squad card of their squad.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
             </div>
           </div>
           
@@ -206,5 +248,5 @@ import { Component, model, signal } from '@angular/core';
 })
 export class RulesBoardComponent {
   isOpen = model<boolean>(false);
-  protected readonly rulesTab = signal<'setup' | 'bidding' | 'limits' | 'accelerate'>('setup');
+  protected readonly rulesTab = signal<'setup' | 'bidding' | 'limits' | 'accelerate' | 'analysis'>('setup');
 }

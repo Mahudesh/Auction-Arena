@@ -195,7 +195,7 @@ export class PostAuctionAnalysis {
             scrollContainers.forEach((container) => {
               container.classList.remove('overflow-x-auto', 'pb-2', 'scrollbar-thin');
               container.classList.add('overflow-visible');
-              
+
               const innerFlex = container.querySelector('.flex');
               if (innerFlex) {
                 innerFlex.classList.remove('min-w-max');
@@ -277,7 +277,7 @@ export class PostAuctionAnalysis {
   protected getFranchiseData(participant: AuctionParticipant) {
     const pList = this.players() || [];
     const bought = pList.filter(p => p.status === 'SOLD' && p.soldTo === participant.uid);
-    
+
     const batsmen = bought.filter(p => p.role === 'Batsman');
     const bowlers = bought.filter(p => p.role === 'Bowler');
     const allrounders = bought.filter(p => p.role === 'All-Rounder');
