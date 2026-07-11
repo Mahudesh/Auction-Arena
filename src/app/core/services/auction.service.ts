@@ -426,7 +426,15 @@ export class AuctionService {
     if (!user) throw new Error('Not signed in');
 
     const spaceRef = doc(this.firestore, 'spaces', spaceId);
-    const spaceSnap = await getDoc(spaceRef);
+    const playerRef = doc(this.firestore, `spaces/${spaceId}/players`, playerId);
+    const db = getDatabase();
+    const biddingRef = rtdRef(db, `spaces/${spaceId}/biddingState`);
+
+    const [spaceSnap, biddingSnap] = await Promise.all([
+      getDoc(spaceRef),
+      rtdGet(biddingRef)
+    ]);
+
     if (!spaceSnap.exists()) throw new Error('Space does not exist');
     const spaceData = spaceSnap.data();
 
@@ -435,12 +443,6 @@ export class AuctionService {
       throw new Error('Only the Space Host can adjust the bidding status.');
     }
 
-    const playerRef = doc(this.firestore, `spaces/${spaceId}/players`, playerId);
-
-    // Get active bidding state from Realtime Database
-    const db = getDatabase();
-    const biddingRef = rtdRef(db, `spaces/${spaceId}/biddingState`);
-    const biddingSnap = await rtdGet(biddingRef);
     const biddingState = biddingSnap.exists() ? biddingSnap.val() : null;
 
     if (action === 'UNSOLD') {
