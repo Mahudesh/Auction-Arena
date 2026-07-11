@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, effect, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { jsPDF } from 'jspdf';
@@ -19,7 +19,7 @@ import { environment } from '../../../environments/environment';
   imports: [AiScoutReport],
   templateUrl: './post-auction-analysis.html',
 })
-export class PostAuctionAnalysis {
+export class PostAuctionAnalysis implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
@@ -53,6 +53,109 @@ export class PostAuctionAnalysis {
    * Worker's ALLOW_REGENERATE env var, which is the real server-side enforcement.
    */
   protected readonly allowRegenerate = !environment.production;
+
+  // --- Dynamic Loader Enhancements ---
+  protected readonly loadingSteps = [
+    'Preparing your analysis  report...',
+    'Gathering franchise squad rosters and budgets...',
+    'Comparing purse spending across teams...',
+    'Identifying value-for-money steals...',
+    'Highlighting overspent player purchases...',
+    'Simulating team playing XIs on home venues...',
+    'Assessing squad balance...',
+    'Scouting pace vs spin dynamics...',
+    'Predicting team risk factors and winning chances...',
+    'Formulating overall grades and report cards...',
+    'Finalizing comprehensive scouting write-ups...'
+  ];
+  protected readonly currentStepIndex = signal(0);
+  protected readonly loadingProgress = signal(0);
+  protected readonly displayProgress = computed(() => Math.round(this.loadingProgress()));
+  protected readonly animatingCompletion = signal(false);
+  protected readonly showOverviewModal = signal(false);
+  protected readonly particles = Array.from({ length: 35 }, () => ({
+    left:  Math.random() * 100,
+    size:  2 + Math.random() * 3,
+    dur:   (5 + Math.random() * 5).toFixed(1) + 's',
+    delay: (Math.random() * 8).toFixed(1) + 's',
+  }));
+  protected readonly activeLoadingStep = computed(() => 
+    this.animatingCompletion() 
+      ? 'Scouting report finalized and ready!' 
+      : this.loadingSteps[this.currentStepIndex()]
+  );
+  private stepInterval: any;
+  private progressInterval: any;
+
+  constructor() {
+    effect(() => {
+      const status = this.analysisStatus();
+      const isGenerating = this.generating();
+      
+      if (status === 'done' && (isGenerating || this.loadingProgress() > 0) && !this.animatingCompletion()) {
+        this.triggerCompletionTransition();
+      } else if (status === 'pending' || isGenerating) {
+        if (this.loadingProgress() === 0 && !this.animatingCompletion()) {
+          this.startLoadingSimulation();
+        }
+      } else if (!isGenerating && !this.animatingCompletion()) {
+        this.stopLoadingSimulation();
+      }
+    });
+  }
+
+  private triggerCompletionTransition() {
+    clearInterval(this.stepInterval);
+    clearInterval(this.progressInterval);
+    
+    this.animatingCompletion.set(true);
+    this.loadingProgress.set(100);
+    
+    setTimeout(() => {
+      this.animatingCompletion.set(false);
+      this.generating.set(false);
+      this.loadingProgress.set(0);
+      this.showOverviewModal.set(true);
+    }, 1000);
+  }
+
+  private startLoadingSimulation() {
+    this.currentStepIndex.set(0);
+    this.loadingProgress.set(0);
+    
+    clearInterval(this.stepInterval);
+    clearInterval(this.progressInterval);
+
+    // Rotate step text every 4 seconds, holding on the last step
+    this.stepInterval = setInterval(() => {
+      this.currentStepIndex.update(idx => {
+        if (idx < this.loadingSteps.length - 1) {
+          return idx + 1;
+        }
+        return idx;
+      });
+    }, 4000);
+
+    // Simulate progress: count up to 99% over ~60-80 seconds
+    this.progressInterval = setInterval(() => {
+      this.loadingProgress.update(p => {
+        if (p < 30) return p + 2;        // Fast start
+        if (p < 70) return p + 1.2;      // Steady analysis
+        if (p < 95) return p + 0.6;      // Deep thinking
+        if (p < 99) return p + 0.1;      // Finalizing
+        return p;
+      });
+    }, 1000);
+  }
+
+  private stopLoadingSimulation() {
+    clearInterval(this.stepInterval);
+    clearInterval(this.progressInterval);
+  }
+
+  ngOnDestroy(): void {
+    this.stopLoadingSimulation();
+  }
 
   /** True while a generate request is in flight from THIS client. */
   protected readonly generating = signal(false);

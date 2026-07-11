@@ -1,9 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
+import { WordmarkComponent } from '../../shared/components/wordmark';
 
 interface FeatureCard {
   readonly title: string;
@@ -14,13 +15,20 @@ interface FeatureCard {
 
 @Component({
   selector: 'app-landing',
-  imports: [RevealDirective],
+  imports: [RevealDirective, WordmarkComponent],
   templateUrl: './landing.html',
+  host: {
+    '(window:scroll)': 'onWindowScroll()'
+  }
 })
 export class Landing {
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly elementRef = inject(ElementRef);
+
+  protected readonly timelineProgress = signal(0);
+  protected readonly roadmapProgress = signal(0);
 
   /** Drives the nav/hero CTA: signed-in users get "Go to Dashboard" instead. */
   protected readonly user = this.auth.currentUser;
@@ -28,6 +36,12 @@ export class Landing {
 
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly particles = Array.from({ length: 35 }, () => ({
+    left:  Math.random() * 100,
+    size:  2 + Math.random() * 3,
+    dur:   (5 + Math.random() * 5).toFixed(1) + 's',
+    delay: (Math.random() * 8).toFixed(1) + 's',
+  }));
 
   /** Shipped in V1 — what the app does today. */
   protected readonly v1Features: readonly FeatureCard[] = [
@@ -59,25 +73,25 @@ export class Landing {
     {
       title: 'Real-Time Gavel Bidding',
       description: 'Players enter the block at base price. Place bids in real-time. Any bid in the final seconds resets the clock (anti-sniping). Increments rise dynamically based on the current bid value.',
-      icon: 'M14.25 9.75 16.5 12l-6.75 6.75-2.25-2.25L14.25 9.75Zm0 0L16.5 7.5l3 3-2.25 2.25m-3-3 2.25 2.25M6 21h3v-3H6v3Z',
+      icon: 'M16.862 4.487l1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487zm0 0L19.5 7.125',
       badge: '02 / Auction'
     },
     {
       title: 'Franchise & Wallet Constraints',
       description: 'Franchises are locked into strict squad rules: build a squad of 18-25 players, manage a maximum of 8 overseas players, and stay within your budget limit. Bidding buttons disable if rules are violated.',
-      icon: 'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z',
+      icon: 'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z',
       badge: '03 / Constraints'
     },
     {
       title: 'Accelerated Shortlist Phase',
       description: 'When every manager hits the 18-player minimum, the host can start Accelerated Mode. Bidding pauses while managers select target players from the remaining pool. A shortlist is compiled to finish the draft fast.',
-      icon: 'M3.75 13.5l10.5-11.25L12 9.75h8.25L9.75 21l2.25-8.25H3.75Z',
+      icon: 'M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z',
       badge: '04 / Acceleration'
     },
     {
-      title: 'AI Post-Auction Scout Report',
-      description: 'The moment the auction closes, the host generates a full AI scouting report — a grade for every squad, budget efficiency, best & worst buys, batting/bowling depth, home-ground fit, and a predicted best XI for each franchise.',
-      icon: 'M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z',
+      title: 'Marquee Post-Auction AI Report',
+      description: 'Instantly generate an AI-commentated post-auction report card. Get a full review of value-for-money steals, predicted starting XIs adjusted for home ground conditions, and franchise grades.',
+      icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z',
       badge: '05 / AI Analysis'
     }
   ];
@@ -148,5 +162,53 @@ export class Landing {
       'code' in err &&
       (err as { code: string }).code === 'auth/popup-closed-by-user'
     );
+  }
+
+  protected onWindowScroll() {
+    // --- Guide Timeline ---
+    const guideContainer = this.elementRef.nativeElement.querySelector('#how-to-play .relative');
+    if (guideContainer) {
+      const rect = guideContainer.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+      
+      const triggerPoint = windowHeight * 0.65;
+      const relativeScroll = triggerPoint - rect.top;
+      const containerHeight = rect.height;
+      
+      let pct = Math.round((relativeScroll / (containerHeight - 120)) * 100);
+      if (pct < 0) pct = 0;
+      if (pct > 100) pct = 100;
+      
+      this.timelineProgress.set(pct);
+    }
+
+    // --- Roadmap Timeline ---
+    const roadmapContainer = this.elementRef.nativeElement.querySelector('#roadmap .relative');
+    if (roadmapContainer) {
+      const rect = roadmapContainer.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+      
+      const triggerPoint = windowHeight * 0.65;
+      const relativeScroll = triggerPoint - rect.top;
+      const containerHeight = rect.height;
+      
+      let pct = Math.round((relativeScroll / (containerHeight - 120)) * 100);
+      if (pct < 0) pct = 0;
+      if (pct > 100) pct = 100;
+      
+      this.roadmapProgress.set(pct);
+    }
+  }
+
+  protected isNodeActive(idx: number): boolean {
+    const totalSteps = 5;
+    const threshold = (idx / (totalSteps - 1)) * 100;
+    return this.timelineProgress() >= Math.max(0, threshold - 5);
+  }
+
+  protected isRoadmapNodeActive(idx: number): boolean {
+    const totalSteps = 3;
+    const threshold = (idx / (totalSteps - 1)) * 100;
+    return this.roadmapProgress() >= Math.max(0, threshold - 5);
   }
 }

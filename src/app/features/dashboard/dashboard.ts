@@ -21,10 +21,11 @@ import { Space, SpaceVisibility } from '../../models/space.model';
 import { UserService } from '../../core/services/user.service';
 import { AutoAnimateDirective } from '../../shared/directives/auto-animate.directive';
 import { RulesBoardComponent } from '../../shared/components/rules-board';
+import { WordmarkComponent } from '../../shared/components/wordmark';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [FormsModule, AutoAnimateDirective, RulesBoardComponent],
+  imports: [FormsModule, AutoAnimateDirective, RulesBoardComponent, WordmarkComponent],
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements OnDestroy {
@@ -39,6 +40,12 @@ export class Dashboard implements OnDestroy {
   protected readonly user = this.auth.currentUser;
   protected readonly showRules = signal(false);
   protected readonly showGuideHint = signal(false);
+  protected readonly particles = Array.from({ length: 35 }, () => ({
+    left:  Math.random() * 100,
+    size:  2 + Math.random() * 3,
+    dur:   (5 + Math.random() * 5).toFixed(1) + 's',
+    delay: (Math.random() * 8).toFixed(1) + 's',
+  }));
   protected readonly profileLoaded = signal(false);
   protected readonly profile = toSignal(
     this.auth.user$.pipe(

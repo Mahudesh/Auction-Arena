@@ -73,10 +73,12 @@ export function getSetLabel(setCode: string): string {
 }
 
 import { RulesBoardComponent } from '../../shared/components/rules-board';
+import { FeatureTourComponent } from '../../shared/components/feature-tour';
+import { WordmarkComponent } from '../../shared/components/wordmark';
 
 @Component({
   selector: 'app-space-detail',
-  imports: [FormsModule, DatePipe, RulesBoardComponent],
+  imports: [FormsModule, DatePipe, RulesBoardComponent, FeatureTourComponent, WordmarkComponent],
   templateUrl: './space-detail.html',
 })
 export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
@@ -95,6 +97,11 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   protected readonly isLaptop = this.breakpoint.isLaptop;
   protected readonly spaceId = this.route.snapshot.paramMap.get('id') ?? '';
   protected readonly emojis = REACTION_EMOJIS;
+  protected readonly bars = Array.from({ length: 80 }, () => ({
+    height: 8 + Math.random() * 52,
+    dur:    (1.2 + Math.random() * 1.8).toFixed(2) + 's',
+    delay:  (Math.random() * 2).toFixed(2) + 's',
+  }));
 
   protected readonly user = this.auth.currentUser;
   protected readonly space = toSignal(this.spaces.getSpace(this.spaceId));

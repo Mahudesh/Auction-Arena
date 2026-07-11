@@ -1,19 +1,31 @@
 <div class="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-hidden">
-  <!-- Decorative Grid & Ambient Blobs -->
-  <div class="absolute inset-0 pointer-events-none z-0">
-    <div class="animate-float absolute -top-40 right-0 w-[500px] h-[500px] rounded-full bg-indigo-600/5 blur-3xl"></div>
-    <div class="animate-float absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-indigo-500/5 blur-3xl" style="animation-delay: -4.5s"></div>
-    <div class="absolute inset-0 bg-[linear-gradient(to_right,#0f172a_1px,transparent_1px),linear-gradient(to_bottom,#0f172a_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-25"></div>
+  <!-- Decorative Gold + Indigo Organic Blobs -->
+  <div class="blob blob-tl"></div>
+  <div class="blob blob-tr"></div>
+  <div class="blob blob-bl"></div>
+  <div class="blob blob-br"></div>
+  <div class="bg-dots"></div>
+
+  <!-- Gold Dust Particles -->
+  <div class="particle-wrap">
+    @for (p of particles; track $index) {
+      <div class="particle"
+        [style.left.%]="p.left"
+        [style.width.px]="p.size"
+        [style.height.px]="p.size"
+        [style.--dur]="p.dur"
+        [style.--delay]="p.delay">
+      </div>
+    }
   </div>
 
   <!-- Top bar -->
   <header class="fixed inset-x-0 top-0 z-30 border-b border-slate-900/60 bg-slate-950/70 backdrop-blur-md">
     <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-      <div class="flex items-center gap-2.5 logo-interactive cursor-pointer">
-        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-sky-400 text-white shadow-lg shadow-indigo-500/20" aria-hidden="true">
-          <span class="logo-emoji">🏏</span>
-        </span>
-        <span class="text-sm sm:text-base font-bold tracking-tight text-white">Auction Arena</span>
+      <div class="flex items-center gap-3 cursor-pointer">
+        <img src="assets/images/logos/auction-arena-logo.svg" width="44" height="44" alt="" class="logo-icon h-11 w-11" aria-hidden="true" />
+        <app-wordmark svgClass="h-8 sm:h-9 w-auto" />
+        <span class="sr-only">Auction Arena</span>
       </div>
 
       @if (user(); as u) {
@@ -125,9 +137,10 @@
           <button
             type="button"
             (click)="logout()"
-            class="rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800 px-4 py-2 text-xs font-bold text-slate-300 transition duration-200 active:scale-[.97]"
+            class="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800 px-4 py-2 text-xs font-bold text-slate-300 transition duration-200 active:scale-[.97]"
           >
             Sign out
+            <i class="pi pi-sign-out text-[11px]"></i>
           </button>
         </div>
       }
@@ -139,7 +152,7 @@
     <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between border-b border-slate-900 pb-8">
       <div>
         <div class="flex items-center gap-3">
-          <h1 class="text-3xl font-black tracking-tight text-white">Auction Rooms</h1>
+          <h1 class="text-3xl font-black tracking-tight text-white">Auction Spaces</h1>
           @if (liveCount() > 0) {
             <span class="inline-flex items-center gap-1.5 rounded-full bg-red-950/60 border border-red-500/30 px-2.5 py-1 text-[11px] font-bold text-red-400">
               <span class="relative flex h-2 w-2">

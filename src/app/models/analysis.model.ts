@@ -80,6 +80,7 @@ export interface AnalysisResult {
     verdict: string;
     stealOfAuction: Highlight;
     mostOverpaid: Highlight;
+    funRoast?: string;
   };
   teams: TeamReport[];
 }

@@ -1,6 +1,26 @@
 <div class="h-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
+  <!-- Decorative Gold + Indigo Organic Blobs -->
+  <div class="blob blob-tl"></div>
+  <div class="blob blob-tr"></div>
+  <div class="blob blob-bl"></div>
+  <div class="blob blob-br"></div>
+  <div class="bg-dots"></div>
+
+  <!-- Gold Dust Particles -->
+  <div class="particle-wrap">
+    @for (p of particles; track $index) {
+      <div class="particle"
+        [style.left.%]="p.left"
+        [style.width.px]="p.size"
+        [style.height.px]="p.size"
+        [style.--dur]="p.dur"
+        [style.--delay]="p.delay">
+      </div>
+    }
+  </div>
+
   <!-- Top bar -->
-  <header class="h-16 shrink-0 border-b bg-slate-900/80 backdrop-blur border-slate-800 flex items-center">
+  <header class="relative z-10 h-16 shrink-0 border-b bg-slate-900/80 backdrop-blur border-slate-800 flex items-center">
     <div class="w-full flex items-center justify-between px-6">
       <div class="flex items-center gap-3">
         <button type="button" (click)="goBack()"
@@ -36,12 +56,21 @@
   </header>
 
   <!-- Main Accordion Content -->
-  <main class="flex-1 overflow-y-auto w-full max-w-4xl mx-auto px-6 py-5 sm:py-8">
+  <main class="relative z-10 flex-1 overflow-y-auto w-full max-w-4xl mx-auto px-6 py-5 sm:py-8">
     <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div class="text-center sm:text-left">
-        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight bg-gradient-to-r from-yellow-400 via-orange-500 to-indigo-400 bg-clip-text text-transparent">
-          Post-Auction Analysis
-        </h1>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-center sm:justify-start">
+          <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight bg-gradient-to-r from-yellow-400 via-orange-500 to-indigo-400 bg-clip-text text-transparent">
+            Post-Auction Analysis
+          </h1>
+          <span class="inline-flex items-center gap-1.5 self-center sm:self-auto px-2.5 py-1 text-xs font-black rounded-lg bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 shadow-sm uppercase tracking-wider shrink-0">
+            <span class="relative flex h-1.5 w-1.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-indigo-500"></span>
+            </span>
+            AI Analysis
+          </span>
+        </div>
         <p class="text-slate-450 mt-1 text-sm font-medium">
           Final squad lists, wallet summaries, and marquee purchase reviews for all participating franchises.
         </p>
@@ -50,7 +79,7 @@
       <!-- AI Draft Analysis trigger (host only), top-right of the heading.
            Hidden once a report exists UNLESS regeneration is allowed (test mode). -->
       @if (isHost() && (allowRegenerate || analysisStatus() !== 'done')) {
-        @let busy = generating() || analysisStatus() === 'pending';
+        @let busy = generating() || analysisStatus() === 'pending' || animatingCompletion();
         <button type="button" (click)="generateAnalysis()" [disabled]="busy"
           class="group relative shrink-0 inline-flex items-center gap-2 self-center sm:self-auto rounded-xl px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition
                  bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-orange-500 hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed
@@ -73,15 +102,54 @@
     </div>
 
     <!-- AI status / verdict banner -->
-    @if (analysisStatus() === 'pending' || generating()) {
-      <div class="mb-8 flex items-center gap-3 rounded-2xl border border-indigo-500/30 bg-indigo-950/30 px-5 py-4">
-        <svg class="h-5 w-5 animate-spin text-indigo-300 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
-          <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-        </svg>
-        <p class="text-sm font-medium text-indigo-200">
-          The AI Auctioneer is studying every squad in depth — building a full scouting report for each team. Sit tight, this can take a minute or two…
-        </p>
+    @if (analysisStatus() === 'pending' || generating() || animatingCompletion()) {
+      <div class="mb-8 rounded-2xl border border-indigo-500/20 bg-slate-900/50 backdrop-blur-md p-6 sm:p-8 shadow-2xl shadow-indigo-950/40 relative overflow-hidden transition-all">
+        <!-- Background decorative glows -->
+        <div class="absolute -right-24 -top-24 w-48 h-48 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-24 -bottom-24 w-48 h-48 rounded-full bg-fuchsia-500/10 blur-3xl pointer-events-none"></div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-6 relative z-10">
+          <!-- Gemini Pulsing Aura / Orb -->
+          <div class="relative flex items-center justify-center w-16 h-16 shrink-0">
+            <!-- Glowing aura behind the orb -->
+            <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-indigo-500 via-fuchsia-500 to-orange-500 opacity-20 blur-md animate-pulse"></div>
+            
+            <!-- Outer rotating gradient ring -->
+            <div class="absolute inset-0 rounded-full border-2 border-transparent bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-orange-500 [background-clip:border-box] [mask:linear-gradient(#fff_0_0)_padding-box,_linear-gradient(#fff_0_0)] [mask-composite:exclude] animate-spin [animation-duration:8s]"></div>
+            
+            <!-- Middle pulsing ring -->
+            <div class="absolute w-12 h-12 rounded-full bg-indigo-500/5 border border-indigo-400/20 animate-ping [animation-duration:3s]"></div>
+            
+            <!-- Inner dark metallic-feeling orb -->
+            <div class="relative w-9 h-9 rounded-full bg-slate-950 border border-slate-800 flex items-center justify-center shadow-inner">
+              <span class="text-lg animate-pulse" aria-hidden="true">🤖</span>
+            </div>
+          </div>
+
+          <!-- Loader text and progress bar -->
+          <div class="flex-1 w-full text-center sm:text-left">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-3">
+              <h3 class="text-base font-bold text-white tracking-wide transition-all duration-500">
+                {{ activeLoadingStep() }}
+              </h3>
+              <span class="text-xs font-mono font-bold text-indigo-400 shrink-0 bg-indigo-950/40 border border-indigo-800/30 px-2 py-0.5 rounded-lg shadow-sm">
+                {{ displayProgress() }}%
+              </span>
+            </div>
+
+            <!-- Simulated horizontal progress bar -->
+            <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden mb-3.5 shadow-inner">
+              <div class="h-full bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-orange-500 transition-all duration-1000 ease-out rounded-full shadow-[0_0_10px_rgba(139,92,246,0.5)]"
+                   [style.width.%]="loadingProgress()"></div>
+            </div>
+
+            <!-- Notice Banner -->
+            <div class="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-slate-400 font-medium">
+              <span class="text-amber-500 animate-pulse" aria-hidden="true">⚡</span>
+              <span>This can take up to few minutes. Please keep this tab open while the AI drafts squad reviews.</span>
+            </div>
+          </div>
+        </div>
       </div>
     } @else if (analysisStatus() === 'error') {
       <div class="mb-8 rounded-2xl border border-red-500/30 bg-red-950/30 px-5 py-4">
@@ -92,35 +160,23 @@
       </div>
     }
 
-    <!-- Auction-wide verdict (the headline). Per-team detail nests in each accordion below. -->
+    <!-- Auction-wide verdict trigger block -->
     @if (report(); as r) {
-      <div class="mb-8 rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-slate-900/80 to-indigo-950/40 p-6 backdrop-blur">
-        <div class="flex items-center gap-2 mb-3">
-          <span class="text-lg" aria-hidden="true">🤖</span>
-          <h2 class="text-sm font-black uppercase tracking-widest text-indigo-300">The Auctioneer's Verdict</h2>
-        </div>
-        <p class="text-slate-200 text-sm leading-relaxed">{{ r.auctionOverview.verdict }}</p>
-
-        <div class="grid gap-3 sm:grid-cols-2 mt-5">
-          <div class="rounded-xl border border-emerald-500/25 bg-emerald-950/20 p-4">
-            <div class="flex items-center gap-1.5 text-emerald-300 text-[11px] font-black uppercase tracking-widest mb-1.5">
-              <span aria-hidden="true">🔥</span> Steal of the Auction
-            </div>
-            <p class="text-white font-bold text-sm">{{ r.auctionOverview.stealOfAuction.player }}
-              <span class="text-emerald-400/80 font-mono text-[10px] ml-1">{{ r.auctionOverview.stealOfAuction.teamId }}</span>
-            </p>
-            <p class="text-slate-400 text-xs mt-1 leading-snug">{{ r.auctionOverview.stealOfAuction.reason }}</p>
-          </div>
-          <div class="rounded-xl border border-rose-500/25 bg-rose-950/20 p-4">
-            <div class="flex items-center gap-1.5 text-rose-300 text-[11px] font-black uppercase tracking-widest mb-1.5">
-              <span aria-hidden="true">💸</span> Most Overpaid
-            </div>
-            <p class="text-white font-bold text-sm">{{ r.auctionOverview.mostOverpaid.player }}
-              <span class="text-rose-400/80 font-mono text-[10px] ml-1">{{ r.auctionOverview.mostOverpaid.teamId }}</span>
-            </p>
-            <p class="text-slate-400 text-xs mt-1 leading-snug">{{ r.auctionOverview.mostOverpaid.reason }}</p>
+      <div class="mb-8 rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-slate-900/80 to-indigo-950/40 p-5 backdrop-blur flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl" aria-hidden="true">🤖</span>
+          <div class="text-center sm:text-left">
+            <h2 class="text-sm font-bold text-white">The Auctioneer's Verdict is Ready</h2>
+            <p class="text-xs text-slate-450 mt-0.5">Explore the overall auction verdict, roasts, steals, and overpaid picks.</p>
           </div>
         </div>
+        <button type="button" (click)="showOverviewModal.set(true)"
+          class="shrink-0 group relative inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-black tracking-wide text-white
+                 bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-orange-500 shadow-md shadow-fuchsia-600/25
+                 hover:brightness-110 hover:shadow-fuchsia-600/40 transition duration-150">
+          <span>Read Verdict</span>
+          <span aria-hidden="true">✨</span>
+        </button>
       </div>
     }
 
@@ -305,7 +361,7 @@
   @if (selectedTeamReport(); as sr) {
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur"
       role="dialog" aria-modal="true" (click)="closeReport()">
-      <div class="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl"
+      <div class="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl animate-fade-in-up"
         (click)="$event.stopPropagation()">
         <div class="sticky top-0 z-10 flex items-center justify-between px-5 py-3 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
           <div class="flex items-center gap-2 min-w-0">
@@ -322,6 +378,88 @@
         <div class="p-5">
           <app-ai-scout-report [report]="sr" />
         </div>
+      </div>
+    </div>
+  }
+
+  <!-- Overall AI Auction Overview Modal -->
+  @if (showOverviewModal() && report(); as r) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur"
+      role="dialog" aria-modal="true" (click)="showOverviewModal.set(false)">
+      <div class="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl transition-all duration-300 animate-fade-in-up"
+        (click)="$event.stopPropagation()">
+        
+        <!-- Sticky Modal Header -->
+        <div class="sticky top-0 z-10 flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
+          <div class="flex items-center gap-2 min-w-0">
+            <span aria-hidden="true">🤖</span>
+            <h3 class="text-sm font-black text-white truncate">Overall Auction Summary</h3>
+          </div>
+          <button type="button" (click)="showOverviewModal.set(false)" aria-label="Close"
+            class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition shrink-0">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Body (Animated slide up and fade in) -->
+        <div class="p-6 space-y-6">
+          <!-- The Verdict Paragraph -->
+          <div class="animate-fade-in-up">
+            <h4 class="text-xs font-black uppercase tracking-wider text-indigo-300 mb-2">The AI Auctioneer's Verdict</h4>
+            <p class="text-slate-200 text-sm leading-relaxed font-medium">{{ r.auctionOverview.verdict }}</p>
+          </div>
+
+          <!-- Roast Paragraph (Delayed) -->
+          @if (r.auctionOverview.funRoast) {
+            <div class="animate-fade-in-up animation-delay-150">
+              <p class="text-slate-400 text-xs italic border-l-2 border-amber-500/30 pl-3.5 py-1.5 leading-relaxed bg-amber-950/5 rounded-r-xl pr-3">
+                <span class="text-amber-400 font-bold not-italic mr-1.5">Roast:</span>{{ r.auctionOverview.funRoast }}
+              </p>
+            </div>
+          }
+
+          <!-- Highlights (Steals & Overpaid) (Delayed) -->
+          <div class="grid gap-4 sm:grid-cols-2 mt-2 animate-fade-in-up animation-delay-300">
+            <!-- Steal of the Auction -->
+            <div class="rounded-xl border border-emerald-500/20 bg-emerald-950/15 p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-1.5 text-emerald-300 text-[10px] font-black uppercase tracking-widest mb-2">
+                  <span aria-hidden="true">🔥</span> Steal of the Auction
+                </div>
+                <p class="text-white font-bold text-sm">{{ r.auctionOverview.stealOfAuction.player }}
+                  <span class="text-emerald-400/80 font-mono text-[10px] ml-1 bg-emerald-950/40 border border-emerald-900/35 px-1.5 py-0.5 rounded">{{ r.auctionOverview.stealOfAuction.teamId }}</span>
+                </p>
+              </div>
+              <p class="text-slate-400 text-xs mt-2.5 leading-snug">{{ r.auctionOverview.stealOfAuction.reason }}</p>
+            </div>
+
+            <!-- Most Overpaid -->
+            <div class="rounded-xl border border-rose-500/20 bg-rose-950/15 p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-1.5 text-rose-300 text-[10px] font-black uppercase tracking-widest mb-2">
+                  <span aria-hidden="true">💸</span> Most Overpaid
+                </div>
+                <p class="text-white font-bold text-sm">{{ r.auctionOverview.mostOverpaid.player }}
+                  <span class="text-rose-400/80 font-mono text-[10px] ml-1 bg-rose-950/40 border border-rose-900/35 px-1.5 py-0.5 rounded">{{ r.auctionOverview.mostOverpaid.teamId }}</span>
+                </p>
+              </div>
+              <p class="text-slate-400 text-xs mt-2.5 leading-snug">{{ r.auctionOverview.mostOverpaid.reason }}</p>
+            </div>
+          </div>
+
+          <!-- Helpful navigation tip (Delayed) -->
+          <div class="pt-4 border-t border-slate-800/80 animate-fade-in-up animation-delay-450">
+            <div class="rounded-xl border border-indigo-500/20 bg-indigo-950/15 p-3.5 flex items-start gap-2.5">
+              <span class="text-base shrink-0 mt-0.5" aria-hidden="true">💡</span>
+              <p class="text-xs text-slate-350 leading-relaxed font-medium">
+                <span class="text-indigo-400 font-bold">Pro-Tip:</span> You can find each franchise's detailed squad analysis, condition suitability, and grade in their corresponding squad cards below. Click <span class="text-indigo-300 font-bold">"View AI Insights →"</span> next to any team.
+              </p>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   }

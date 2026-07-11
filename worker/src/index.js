@@ -139,8 +139,9 @@ const RESPONSE_SCHEMA = {
         verdict: { type: 'STRING' },
         stealOfAuction: HIGHLIGHT,
         mostOverpaid: HIGHLIGHT,
+        funRoast: { type: 'STRING' },
       },
-      required: ['verdict', 'stealOfAuction', 'mostOverpaid'],
+      required: ['verdict', 'stealOfAuction', 'mostOverpaid', 'funRoast'],
     },
     teams: {
       type: 'ARRAY',
@@ -253,7 +254,9 @@ RULES:
 - If a team has NO recognised wicketkeeper, flag it explicitly in riskFactors — it's a real, costly auction mistake.
 - In budgetAnalysis.moneyLeftUnused, call out an unusually large leftover purse as a missed-opportunity signal.
 - If a team has too few players for a full XI, list what they have and note the gap in riskFactors.
-- worstBuys: land a MEDIUM roast — cheeky, funny, playful ribbing about the overpay/pick (make the group laugh), but keep it good-natured and never mean-spirited or personal about the manager. If there are genuinely no bad buys, dont say anything
+- worstBuys: land an extremely GENTLE, soft roast (1-2% level) — a light, playful ribbing about the pick or price that makes the group smile, but keep it completely positive, friendly, and never critical, harsh, or mean-spirited about the manager's ability.
+- auctionOverview.funRoast: provide an extremely gentle, soft, light-hearted (1% level) joke about the overall draft patterns (e.g. everyone indexing heavily on spinners, a friendly bidding war, or everyone acting like a financial guru by hoarding budget). Keep it strictly playful, good-natured, and warm, avoiding any harsh or negative words.
+- CRITICAL TONE RULE: DO NOT use harsh words like "disaster", "complete failure", "dereliction of duty", "awful", or "baffling" anywhere in the verdicts, grades, or comments, even if a team has zero players drafted or a completely empty squad. Instead, constructively and playfully frame it (e.g., "saving their energy and purse for a grand entrance later", "the ultimate masterclass in budget preservation"). Keep all text positive, encouraging, and supportive.
 
 SQUAD COMPLETENESS (be constructive, not dismissive, about unfinished squads):
 - A competitive squad needs roughly 18-25 players with balance across batting, bowling, all-rounders, and at least one wicketkeeper, plus a legal XI (max 4 overseas).

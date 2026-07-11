@@ -117,7 +117,7 @@ import { TeamReport } from '../../models/analysis.model';
 
       <!-- Home ground fit -->
       <div class="rounded-lg bg-slate-950/40 border border-slate-800/50 p-4">
-        <h5 class="text-[10px] font-black uppercase tracking-widest text-teal-400 mb-1.5">🏟️ Home Ground Fit</h5>
+        <h5 class="text-[10px] font-black uppercase tracking-widest text-teal-400 mb-1.5 flex items-center gap-1"><img src="assets/images/logos/upcoming-pool-icon.svg" alt="" class="h-3.5 w-3.5" aria-hidden="true" /> Home Ground Fit</h5>
         <p class="text-xs font-bold text-white">{{ r.groundFit.homeGround }}</p>
         <p class="text-[11px] text-slate-400 mt-1 leading-snug">{{ r.groundFit.characteristics }}</p>
         <p class="text-[11px] text-slate-300 mt-1.5 leading-snug">{{ r.groundFit.suitability }}</p>

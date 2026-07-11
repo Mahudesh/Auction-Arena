@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="56" height="56" style="overflow:visible;">
+  <defs>
+    
+    <linearGradient id="trophyG" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFD966"></stop>
+      <stop offset="45%" stop-color="#C9902A"></stop>
+      <stop offset="100%" stop-color="#7A5010"></stop>
+    </linearGradient>
+    <linearGradient id="trophyShine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.3)"></stop>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"></stop>
+    </linearGradient>
+  </defs>
+
+  <g class="franchise-icon">
+    
+    <path d="M14,4 L42,4 L40,28 Q40,38 28,40 Q16,38 16,28 Z" fill="url(#trophyG)"></path>
+    
+    <path d="M18,6 L28,6 L27,22 Q23,26 20,24 L18,6 Z" fill="url(#trophyShine)"></path>
+
+    
+    <path d="M14,8 Q4,8 4,18 Q4,26 14,26" fill="none" stroke="url(#trophyG)" stroke-width="3.5" stroke-linecap="round"></path>
+    <path d="M42,8 Q52,8 52,18 Q52,26 42,26" fill="none" stroke="url(#trophyG)" stroke-width="3.5" stroke-linecap="round"></path>
+
+    
+    <rect x="24" y="40" width="8" height="8" rx="1" fill="url(#trophyG)"></rect>
+    <rect x="16" y="48" width="24" height="5" rx="2.5" fill="url(#trophyG)"></rect>
+    <rect x="17" y="49" width="22" height="2" rx="1" fill="rgba(255,255,255,0.22)"></rect>
+
+    
+    <circle cx="19" cy="4" r="3" fill="#FFD966" opacity="0.9"></circle>
+    <circle cx="28" cy="2" r="3.5" fill="#FFD966"></circle>
+    <circle cx="37" cy="4" r="3" fill="#FFD966" opacity="0.9"></circle>
+
+    
+    <text x="22" y="20" font-size="7" fill="rgba(255,255,255,0.7)" text-anchor="middle">★</text>
+    <text x="28" y="16" font-size="9" fill="rgba(255,255,255,0.9)" text-anchor="middle">★</text>
+    <text x="34" y="20" font-size="7" fill="rgba(255,255,255,0.7)" text-anchor="middle">★</text>
+  </g>
+</svg>

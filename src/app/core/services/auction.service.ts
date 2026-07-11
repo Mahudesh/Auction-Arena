@@ -148,14 +148,16 @@ export class AuctionService {
   async joinAuctionAsParticipant(spaceId: string, user: { uid: string, displayName: string, photoURL: string | null }): Promise<void> {
     const spaceRef = doc(this.firestore, 'spaces', spaceId);
     const pRef = doc(this.firestore, `spaces/${spaceId}/participants`, user.uid);
-    await runInInjectionContext(this.injector, () => runTransaction(this.firestore, async (transaction) => {
-      const spaceSnap = await transaction.get(spaceRef);
-      if (!spaceSnap.exists()) {
-        throw new Error('Space does not exist');
-      }
-      const spaceData = spaceSnap.data();
-      const maxBudget = spaceData?.['maxBudget'] || 12000;
 
+    // Fetch the space config (maxBudget) outside the transaction to avoid lock contention on the space doc
+    const spaceSnap = await runInInjectionContext(this.injector, () => getDoc(spaceRef));
+    if (!spaceSnap.exists()) {
+      throw new Error('Space does not exist');
+    }
+    const spaceData = spaceSnap.data();
+    const maxBudget = spaceData?.['maxBudget'] || 12000;
+
+    await runInInjectionContext(this.injector, () => runTransaction(this.firestore, async (transaction) => {
       const pSnap = await transaction.get(pRef);
       if (!pSnap.exists()) {
         transaction.set(pRef, {

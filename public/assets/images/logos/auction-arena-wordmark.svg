@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" width="200" height="60">
+  <defs>
+    
+    <linearGradient id="auctionGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFE566"></stop>
+      <stop offset="25%" stop-color="#FFFFFF"></stop>
+      <stop offset="50%" stop-color="#FFE566"></stop>
+      <stop offset="75%" stop-color="#C9902A"></stop>
+      <stop offset="100%" stop-color="#FFE566">
+        
+      </stop>
+    </linearGradient>
+    <filter id="goldGlow">
+      <feGaussianBlur stdDeviation="2.5" result="blur"></feGaussianBlur>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"></feComposite>
+    </filter>
+    <filter id="textGlow">
+      <feGaussianBlur stdDeviation="3" result="blur"></feGaussianBlur>
+      <feMerge>
+        <feMergeNode in="blur"></feMergeNode>
+        <feMergeNode in="SourceGraphic"></feMergeNode>
+      </feMerge>
+    </filter>
+  </defs>
+
+  
+  <text x="0" y="36" font-family="&#39;Bebas Neue&#39;, &#39;Barlow Condensed&#39;, sans-serif" font-size="38" letter-spacing="3" fill="url(#auctionGrad)" filter="url(#textGlow)">
+    AUCTION
+    
+  </text>
+
+  
+  <text x="38" y="50" font-family="&#39;Barlow Condensed&#39;, sans-serif" font-size="12" font-style="italic" font-weight="500" letter-spacing="5" fill="rgba(255,255,255,0.5)">— ARENA
+  </text>
+
+  
+  <line x1="0" y1="55" x2="160" y2="55" stroke="#C9902A" stroke-width="1.5" stroke-linecap="round">
+    
+  </line>
+  
+  <line x1="0" y1="58" x2="90" y2="58" stroke="#C9902A" stroke-width="0.5" stroke-linecap="round" opacity="0.4">
+    
+  </line>
+</svg>

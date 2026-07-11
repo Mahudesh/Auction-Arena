@@ -14,7 +14,7 @@ import { Component, model, signal } from '@angular/core';
           <div class="shrink-0 flex items-center justify-between border-b border-slate-800 px-6 py-5">
             <div>
               <h2 id="rules-board-title" class="text-xl font-black text-white tracking-tight flex items-center gap-2">
-                🏟️ Auction Arena Guide
+                <img src="assets/images/logos/upcoming-pool-icon.svg" alt="" class="h-6 w-6" aria-hidden="true" /> Auction Arena Guide
               </h2>
               <p class="text-xs text-slate-400 mt-0.5">Master the mega draft rules and accelerate your path to the trophy</p>
             </div>
