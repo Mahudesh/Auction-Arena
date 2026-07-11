@@ -2489,6 +2489,7 @@
   <app-rules-board [(isOpen)]="showRules" />
 
   <!-- Waveform Background overlay -->
+  @if (hasSelectedTeam()) {
   <div class="waveform-wrap" data-html2canvas-ignore>
     @for (b of bars; track $index) {
       <div class="waveform-bar"
@@ -2498,4 +2499,5 @@
       </div>
     }
   </div>
+  }
 </div>

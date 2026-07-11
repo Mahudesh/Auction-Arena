@@ -59,7 +59,6 @@ export class AuthService {
     const credential = await signInWithPopup(this.auth, new GoogleAuthProvider());
     await this.saveUserProfile(credential.user);
     this.logger.logEvent('user_login', {
-      email: credential.user.email,
       provider: 'google',
     });
   }
@@ -68,7 +67,7 @@ export class AuthService {
   async logout(): Promise<void> {
     const user = this.auth.currentUser;
     if (user) {
-      this.logger.logEvent('user_logout', { email: user.email });
+      this.logger.logEvent('user_logout');
     }
     await signOut(this.auth);
   }

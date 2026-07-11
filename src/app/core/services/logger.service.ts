@@ -51,7 +51,6 @@ export class LoggerService {
     if (this.isPostHogInitialized) {
       try {
         posthog.identify(uid, {
-          email: email || '',
           name: displayName || '',
         });
       } catch (err) {
@@ -91,7 +90,6 @@ export class LoggerService {
       const mergedProperties = {
         ...properties,
         timestampWithSeconds: timestamp,
-        userEmail: user?.email || 'Anonymous',
         userId: user?.uid || null,
         userDisplayName: user?.displayName || 'Anonymous',
       };
@@ -103,8 +101,8 @@ export class LoggerService {
 
       // 2. Dev mode logging helper (only prints in console when posthog is NOT enabled during local development)
       if (!environment.production && !this.isPostHogInitialized) {
-        const email = user?.email || 'anonymous';
-        console.log(`[${timestamp}] [${email}] Event: "${event}"`, JSON.stringify(properties));
+        const uid = user?.uid || 'anonymous';
+        console.log(`[${timestamp}] [${uid}] Event: "${event}"`, JSON.stringify(properties));
       }
     } catch {
       // Suppress all errors to guarantee analytics calls never crash the client UI
