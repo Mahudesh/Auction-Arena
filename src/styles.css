@@ -13,6 +13,13 @@ body {
   /* Prevent overscroll bounce revealing the white system background */
   overscroll-behavior: none;
   background-color: #020617; /* slate-950 — matches the app's darkest bg */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
 }
 
 /* ---------------------------------------------------------------------------

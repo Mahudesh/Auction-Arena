@@ -9,6 +9,7 @@ import { getApp, initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { getAuth, provideAuth } from '@angular/fire/auth';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, provideFirestore } from '@angular/fire/firestore';
 import { getDatabase, provideDatabase } from '@angular/fire/database';
+import { getAnalytics, provideAnalytics, ScreenTrackingService, UserTrackingService } from '@angular/fire/analytics';
 
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
@@ -27,6 +28,9 @@ export const appConfig: ApplicationConfig = {
     // register the Auth and Firestore services so they can be injected anywhere.
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => getAuth()),
+    provideAnalytics(() => getAnalytics()),
+    ScreenTrackingService,
+    UserTrackingService,
     provideFirestore(() =>
       initializeFirestore(getApp(), {
         localCache: persistentLocalCache({
