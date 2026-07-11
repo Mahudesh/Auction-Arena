@@ -16,11 +16,24 @@ import { AnalysisDoc, AnalysisRequest } from '../../models/analysis.model';
  * - `generate` sends the auction payload to the Worker, authenticated with the
  *   host's Firebase ID token. The Worker writes the result; we only read it.
  */
+import { LoggerService } from './logger.service';
+
+/**
+ * Drives the AI Draft Analysis feature.
+ *
+ * - `watchAnalysis` reads the `analyses/{spaceId}` doc (same live docData read the
+ *   rest of the app uses). It doubles as the cache: an already-generated report
+ *   loads instantly with no Worker call, updates live as the Worker flips status
+ *   pending → done, and is visible to every viewer, not just the host.
+ * - `generate` sends the auction payload to the Worker, authenticated with the
+ *   host's Firebase ID token. The Worker writes the result; we only read it.
+ */
 @Injectable({ providedIn: 'root' })
 export class AnalysisService {
   private readonly firestore = inject(Firestore);
   private readonly auth = inject(AuthService);
   private readonly injector = inject(Injector);
+  private readonly logger = inject(LoggerService);
 
   /** LIVE read of the analysis doc for a space (undefined until first generated). */
   watchAnalysis(spaceId: string): Observable<AnalysisDoc | undefined> {
@@ -45,6 +58,9 @@ export class AnalysisService {
    */
   async generate(request: AnalysisRequest): Promise<void> {
     const token = await this.auth.getIdToken();
+    const startTime = Date.now();
+
+    this.logger.logEvent('ai_analysis_requested', { spaceId: request.spaceId });
 
     const res = await fetch(`${environment.aiWorkerUrl}/analyze`, {
       method: 'POST',
@@ -63,7 +79,17 @@ export class AnalysisService {
       } catch {
         /* non-JSON error body — keep the status message */
       }
+      this.logger.logEvent('error_ai_analysis', {
+        spaceId: request.spaceId,
+        error: message,
+        logLevel: 'ERROR',
+      });
       throw new Error(message);
     }
+
+    this.logger.logEvent('ai_analysis_completed', {
+      spaceId: request.spaceId,
+      durationMs: Date.now() - startTime,
+    });
   }
 }

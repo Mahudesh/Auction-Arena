@@ -28,4 +28,6 @@ export const environment = {
    * Worker URL in environment.prod.ts.
    */
   aiWorkerUrl: 'http://localhost:8787',
+  posthogApiKey: 'phc_AQ2xSx9eJ4ZdboyK3HR35FrJnd83CSKrd8rdWtGpueGL', // Add your PostHog Project API Key here to enable tracking
+  posthogHost: 'https://us.i.posthog.com'
 };

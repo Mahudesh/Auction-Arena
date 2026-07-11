@@ -19,6 +19,7 @@ import {
 import { Observable, from, switchMap, map } from 'rxjs';
 import { getDatabase, ref as rtdRef, set as rtdSet, get as rtdGet, remove as rtdRemove, onValue, runTransaction as runRtdTransaction } from 'firebase/database';
 import { AuthService } from './auth.service';
+import { LoggerService } from './logger.service';
 import { AuctionPlayer, AuctionParticipant, AcceleratePick } from '../../models/auction.model';
 
 @Injectable({ providedIn: 'root' })
@@ -26,6 +27,7 @@ export class AuctionService {
   private readonly firestore = inject(Firestore);
   private readonly auth = inject(AuthService);
   private readonly injector = inject(Injector);
+  private readonly logger = inject(LoggerService);
 
   // --- Static player data cache (loaded once from CDN) ---
   private staticPlayersCache: AuctionPlayer[] | null = null;
@@ -87,6 +89,8 @@ export class AuctionService {
       biddingEndTime: null,
       recentBids: []
     });
+
+    this.logger.logEvent('auction_started', { spaceId });
   }
 
   /** Reset all auction state — only deletes the sparse player docs that exist */
@@ -419,6 +423,13 @@ export class AuctionService {
       currentBidTimer: timerSec,
       recentBids: [] // reset recent bids for this player
     });
+
+    this.logger.logEvent('player_on_block', {
+      spaceId,
+      playerId: player.id,
+      playerName: player.name,
+      basePrice: player.basePrice,
+    });
   }
 
   async closeAuctionStatus(spaceId: string, playerId: string, action: 'SOLD' | 'UNSOLD'): Promise<void> {
@@ -485,6 +496,12 @@ export class AuctionService {
         currentBidderTeamId: null,
         biddingEndTime: null,
         recentBids: updatedBids
+      });
+
+      this.logger.logEvent('player_unsold', {
+        spaceId,
+        playerId,
+        playerName: biddingState?.currentPlayerName || spaceData['currentPlayerName'] || 'Player'
       });
 
       return;
@@ -564,6 +581,16 @@ export class AuctionService {
         currentBidderTeamId: null,
         biddingEndTime: null,
         recentBids: updatedBids
+      });
+
+      this.logger.logEvent('player_sold', {
+        spaceId,
+        playerId,
+        playerName: biddingState?.currentPlayerName || spaceData['currentPlayerName'] || 'Player',
+        price: finalPrice,
+        buyerId: bidderId,
+        buyerName: participantData.displayName,
+        buyerTeamId: participantData.teamId || null
       });
     });
   }
@@ -718,6 +745,7 @@ export class AuctionService {
     });
     // Clean up any leftover accelerate picks
     await rtdRemove(rtdRef(db, `spaces/${spaceId}/acceleratePicks`));
+    this.logger.logEvent('auction_concluded', { spaceId });
   }
 
   // ============================================================

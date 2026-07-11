@@ -1,5 +1,6 @@
 import {
   ApplicationConfig,
+  ErrorHandler,
   provideBrowserGlobalErrorListeners,
   provideZoneChangeDetection,
 } from '@angular/core';
@@ -11,12 +12,16 @@ import { getDatabase, provideDatabase } from '@angular/fire/database';
 
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
+import { GlobalErrorHandler } from './core/errors/global-error-handler';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
+
+    // Register our global unhandled error interceptor
+    { provide: ErrorHandler, useClass: GlobalErrorHandler },
 
     // Firebase: initialize the app once from our environment config, then
     // register the Auth and Firestore services so they can be injected anywhere.

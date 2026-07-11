@@ -37,9 +37,9 @@ export class Landing {
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly particles = Array.from({ length: 35 }, () => ({
-    left:  Math.random() * 100,
-    size:  2 + Math.random() * 3,
-    dur:   (5 + Math.random() * 5).toFixed(1) + 's',
+    left: Math.random() * 100,
+    size: 2 + Math.random() * 3,
+    dur: (5 + Math.random() * 5).toFixed(1) + 's',
     delay: (Math.random() * 8).toFixed(1) + 's',
   }));
 
@@ -170,15 +170,15 @@ export class Landing {
     if (guideContainer) {
       const rect = guideContainer.getBoundingClientRect();
       const windowHeight = window.innerHeight;
-      
+
       const triggerPoint = windowHeight * 0.65;
       const relativeScroll = triggerPoint - rect.top;
       const containerHeight = rect.height;
-      
+
       let pct = Math.round((relativeScroll / (containerHeight - 120)) * 100);
       if (pct < 0) pct = 0;
       if (pct > 100) pct = 100;
-      
+
       this.timelineProgress.set(pct);
     }
 
@@ -187,15 +187,15 @@ export class Landing {
     if (roadmapContainer) {
       const rect = roadmapContainer.getBoundingClientRect();
       const windowHeight = window.innerHeight;
-      
+
       const triggerPoint = windowHeight * 0.65;
       const relativeScroll = triggerPoint - rect.top;
       const containerHeight = rect.height;
-      
+
       let pct = Math.round((relativeScroll / (containerHeight - 120)) * 100);
       if (pct < 0) pct = 0;
       if (pct > 100) pct = 100;
-      
+
       this.roadmapProgress.set(pct);
     }
   }

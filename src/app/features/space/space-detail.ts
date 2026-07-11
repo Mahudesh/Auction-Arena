@@ -12,6 +12,7 @@ import { UserService } from '../../core/services/user.service';
 import { ToastService } from '../../core/services/toast.service';
 import { AuctionService } from '../../core/services/auction.service';
 import { BreakpointService } from '../../core/services/breakpoint.service';
+import { LoggerService } from '../../core/services/logger.service';
 import { Announcement, REACTION_EMOJIS } from '../../models/announcement.model';
 import { AppUser } from '../../models/user.model';
 import { AuctionPlayer, AuctionParticipant, AcceleratePick, IPL_TEAMS, IPLTeam } from '../../models/auction.model';
@@ -91,6 +92,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   private readonly toast = inject(ToastService);
   private readonly auctionService = inject(AuctionService);
   private readonly breakpoint = inject(BreakpointService);
+  private readonly logger = inject(LoggerService);
 
   protected readonly isMobile = this.breakpoint.isMobile;
   protected readonly isTablet = this.breakpoint.isTablet;
@@ -1635,6 +1637,10 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     }
     this.tabWarningCountdown.set(3);
     this.showHostTabWarning.set(true);
+
+    this.logger.logEvent('host_tab_warning_shown', {
+      spaceId: this.spaceId,
+    });
 
     this.tabWarningTimer = setInterval(() => {
       const count = this.tabWarningCountdown();

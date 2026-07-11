@@ -12,6 +12,7 @@ import {
 import { Firestore, serverTimestamp } from '@angular/fire/firestore';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { Subject, merge } from 'rxjs';
+import { LoggerService } from './logger.service';
 
 /**
  * Wraps Firebase Authentication.
@@ -24,6 +25,7 @@ import { Subject, merge } from 'rxjs';
 export class AuthService {
   private readonly auth = inject(Auth);
   private readonly firestore = inject(Firestore);
+  private readonly logger = inject(LoggerService);
 
   // Emits the current Firebase Auth user whenever we need to force the signal
   // to refresh (e.g. after updateProfile, which doesn't trigger onAuthStateChanged).
@@ -56,11 +58,19 @@ export class AuthService {
   async loginWithGoogle(): Promise<void> {
     const credential = await signInWithPopup(this.auth, new GoogleAuthProvider());
     await this.saveUserProfile(credential.user);
+    this.logger.logEvent('user_login', {
+      email: credential.user.email,
+      provider: 'google',
+    });
   }
 
   /** Signs the current user out. */
-  logout(): Promise<void> {
-    return signOut(this.auth);
+  async logout(): Promise<void> {
+    const user = this.auth.currentUser;
+    if (user) {
+      this.logger.logEvent('user_logout', { email: user.email });
+    }
+    await signOut(this.auth);
   }
 
   /**
@@ -82,6 +92,7 @@ export class AuthService {
   async updateDisplayName(newName: string): Promise<void> {
     const u = this.auth.currentUser;
     if (!u) throw new Error('Not signed in');
+    const oldName = u.displayName;
     // Update Firebase Auth so all existing u.displayName reads pick up the new name
     await updateProfile(u, { displayName: newName });
     // Persist in Firestore and flag as user-customised
@@ -89,6 +100,10 @@ export class AuthService {
     await setDoc(ref, { displayName: newName, hasCustomName: true }, { merge: true });
     // Force the currentUser signal to re-emit with the updated profile
     this.refresh$.next(this.auth.currentUser);
+    this.logger.logEvent('user_display_name_updated', {
+      oldName,
+      newName,
+    });
   }
 
   /**
@@ -99,31 +114,49 @@ export class AuthService {
    * user has previously set a custom name (`hasCustomName: true`), we skip
    * writing `displayName` so the Google login doesn't overwrite their choice.
    */
-  private async saveUserProfile(user: User): Promise<void> {
-    const ref = doc(this.firestore, 'users', user.uid);
-    const snapshot = await getDoc(ref);
+  private async saveUserProfile(user: User, attempt = 1): Promise<void> {
+    try {
+      const ref = doc(this.firestore, 'users', user.uid);
+      const snapshot = await getDoc(ref);
 
-    if (snapshot.exists()) {
-      const base: Record<string, unknown> = {
-        uid: user.uid,
-        email: user.email,
-        photoURL: user.photoURL,
-        lastLoginAt: serverTimestamp(),
-      };
-      // Preserve the user's custom name — don't overwrite with the Google name
-      if (!snapshot.data()['hasCustomName']) {
-        base['displayName'] = user.displayName;
+      if (snapshot.exists()) {
+        const base: Record<string, unknown> = {
+          uid: user.uid,
+          email: user.email,
+          photoURL: user.photoURL,
+          lastLoginAt: serverTimestamp(),
+        };
+        // Preserve the user's custom name — don't overwrite with the Google name
+        if (!snapshot.data()['hasCustomName']) {
+          base['displayName'] = user.displayName;
+        }
+        await setDoc(ref, base, { merge: true });
+      } else {
+        await setDoc(ref, {
+          uid: user.uid,
+          displayName: user.displayName,
+          email: user.email,
+          photoURL: user.photoURL,
+          lastLoginAt: serverTimestamp(),
+          createdAt: serverTimestamp(),
+        });
       }
-      await setDoc(ref, base, { merge: true });
-    } else {
-      await setDoc(ref, {
-        uid: user.uid,
-        displayName: user.displayName,
-        email: user.email,
-        photoURL: user.photoURL,
-        lastLoginAt: serverTimestamp(),
-        createdAt: serverTimestamp(),
-      });
+    } catch (err: any) {
+      // If it's a permission error, we might be hitting a race condition where Firestore
+      // has not registered the authentication token yet. Retry after a short delay.
+      const isPermissionError =
+        err &&
+        (err.code === 'permission-denied' ||
+          (err.message && err.message.toLowerCase().includes('permission')));
+
+      if (isPermissionError && attempt < 3) {
+        console.warn(
+          `saveUserProfile: Permission denied. Retrying in 250ms (attempt ${attempt}/3)...`
+        );
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        return this.saveUserProfile(user, attempt + 1);
+      }
+      throw err;
     }
   }
 }

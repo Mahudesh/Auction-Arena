@@ -26,4 +26,6 @@ export const environment = {
    * VERIFY this matches the URL the deploy command prints.
    */
   aiWorkerUrl: 'https://auction-arena-ai.arenahub.workers.dev',
+  posthogApiKey: 'phc_AQ2xSx9eJ4ZdboyK3HR35FrJnd83CSKrd8rdWtGpueGL', // Add your PostHog Project API Key here to enable tracking in production
+  posthogHost: 'https://us.i.posthog.com'
 };

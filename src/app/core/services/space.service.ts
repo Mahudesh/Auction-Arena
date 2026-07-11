@@ -23,6 +23,7 @@ import { Observable, combineLatest, map } from 'rxjs';
 import { getDatabase, ref as rtdRef, update as rtdUpdate, onValue, set as rtdSet } from 'firebase/database';
 
 import { AuthService } from './auth.service';
+import { LoggerService } from './logger.service';
 import { JoinResult, Space, SpaceVisibility } from '../../models/space.model';
 
 @Injectable({ providedIn: 'root' })
@@ -31,6 +32,7 @@ export class SpaceService {
   private readonly auth = inject(AuthService);
   private readonly injector = inject(Injector);
   private readonly ngZone = inject(NgZone);
+  private readonly logger = inject(LoggerService);
 
   /** Reference to the top-level `spaces` collection. */
   private readonly spacesRef = collection(this.firestore, 'spaces');
@@ -122,9 +124,7 @@ export class SpaceService {
         })
       );
     });
-  }
-
-  /** Creates a space owned by the current user; returns its join code. */
+  }  /** Creates a space owned by the current user; returns its join code. */
   async createSpace(
     name: string,
     visibility: SpaceVisibility,
@@ -149,6 +149,12 @@ export class SpaceService {
       bidTimer,
       maxBudget,
       banned: [], // initialize empty banned list
+    });
+
+    this.logger.logEvent('space_created', {
+      name: name.trim(),
+      visibility,
+      maxBudget,
     });
 
     return joinCode;
@@ -179,8 +185,11 @@ export class SpaceService {
       }
     }
     await updateDoc(ref, { members: arrayUnion(user.uid) });
+    this.logger.logEvent('space_joined', {
+      spaceId,
+      method: 'discover',
+    });
   }
-
   /**
    * Finds a space by its join code and joins it.
    * Uses a ONE-OFF read (`getDocs`) — we just need the doc once, not a live
@@ -226,6 +235,11 @@ export class SpaceService {
     }
 
     await updateDoc(match.ref, { members: arrayUnion(user.uid) });
+    this.logger.logEvent('space_joined', {
+      spaceId: match.id,
+      method: 'code',
+      code: normalized,
+    });
     return { status: 'joined', spaceId: match.id, name: space.name };
   }
 
@@ -237,6 +251,7 @@ export class SpaceService {
     }
     const ref = doc(this.firestore, 'spaces', spaceId);
     await updateDoc(ref, { members: arrayRemove(user.uid) });
+    this.logger.logEvent('space_left', { spaceId });
   }
 
   /**
@@ -258,8 +273,8 @@ export class SpaceService {
     } catch (err) {
       console.warn('Failed to delete space in Realtime Database:', err);
     }
+    this.logger.logEvent('space_deleted', { spaceId });
   }
-
   /** Bans a user, evicts their participant document, and releases their purchased players. */
   async banUser(spaceId: string, uid: string): Promise<void> {
     const spaceRef = doc(this.firestore, 'spaces', spaceId);

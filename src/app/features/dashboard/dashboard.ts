@@ -17,6 +17,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { SpaceService } from '../../core/services/space.service';
 import { AuctionService } from '../../core/services/auction.service';
 import { ToastService } from '../../core/services/toast.service';
+import { LoggerService } from '../../core/services/logger.service';
 import { Space, SpaceVisibility } from '../../models/space.model';
 import { UserService } from '../../core/services/user.service';
 import { AutoAnimateDirective } from '../../shared/directives/auto-animate.directive';
@@ -34,8 +35,8 @@ export class Dashboard implements OnDestroy {
   private readonly auction = inject(AuctionService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
-
   private readonly userService = inject(UserService);
+  private readonly logger = inject(LoggerService);
 
   protected readonly user = this.auth.currentUser;
   protected readonly showRules = signal(false);
@@ -309,9 +310,14 @@ export class Dashboard implements OnDestroy {
       await this.spaces.createSpace(name, this.newVisibility(), this.newBidTimer(), budgetLakhs);
       this.showCreate.set(false);
       this.toast.success(`“${name}” created`);
-    } catch (err) {
+    } catch (err: any) {
       this.createError.set('Could not create the auction room. Please try again.');
       console.error('Create auction room failed', err);
+      this.logger.logEvent('error_space_creation', {
+        name,
+        error: err?.message || String(err),
+        logLevel: 'ERROR'
+      });
     } finally {
       this.creating.set(false);
     }
@@ -342,6 +348,7 @@ export class Dashboard implements OnDestroy {
       switch (result.status) {
         case 'not-found':
           this.joinError.set('No auction room found with that code.');
+          this.logger.logEvent('error_space_join_code', { code, reason: 'not-found', logLevel: 'ERROR' });
           return;
         case 'already':
           this.toast.info(`You're already in “${result.name}”`);
@@ -349,21 +356,29 @@ export class Dashboard implements OnDestroy {
           return;
         case 'full':
           this.joinError.set(`“${result.name}” is full. Max 7 members allowed.`);
+          this.logger.logEvent('error_space_join_code', { code, reason: 'full', logLevel: 'ERROR' });
           return;
         case 'banned':
           this.joinError.set('You have been banned from this auction room.');
+          this.logger.logEvent('error_space_join_code', { code, reason: 'banned', logLevel: 'ERROR' });
           return;
         case 'completed':
           this.joinError.set(`“${result.name}” has already concluded. You cannot join.`);
+          this.logger.logEvent('error_space_join_code', { code, reason: 'completed', logLevel: 'ERROR' });
           return;
         case 'joined':
           this.toast.success(`Joined “${result.name}”`);
           this.showJoin.set(false);
           return;
       }
-    } catch (err) {
+    } catch (err: any) {
       this.joinError.set('Could not join. Please try again.');
       console.error('Join by code failed', err);
+      this.logger.logEvent('error_space_join_code', {
+        code,
+        error: err?.message || String(err),
+        logLevel: 'ERROR'
+      });
     } finally {
       this.joining.set(false);
     }
@@ -379,11 +394,15 @@ export class Dashboard implements OnDestroy {
       const msg = err?.message || 'Could not join. Please try again.';
       this.toast.error(msg);
       console.error('Join public room failed', err);
+      this.logger.logEvent('error_space_join_public', {
+        spaceId: space.id,
+        error: msg,
+        logLevel: 'ERROR'
+      });
     } finally {
       this.joiningId.set(null);
     }
   }
-
   protected viewAnalysis(space: Space): void {
     this.router.navigate(['/spaces', space.id, 'post-auction-analysis']);
   }
