@@ -428,17 +428,30 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   protected readonly showHostLeaveWarning = signal(false);
   protected readonly terminatingAuction = signal(false);
 
+  // --- Host Tab Switch Warning State ---
+  protected readonly showHostTabWarning = signal(false);
+  protected readonly tabWarningCountdown = signal(3);
+  private tabWarningTimer: any = null;
+  private wasHidden = false;
+
   // --- Timer Adjustment Signals ---
   protected readonly showTimerSelector = signal(false);
   protected readonly updatingTimer = signal(false);
   private pendingNavigationUrl: string | null = null;
 
   private readonly onVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') {
+      this.wasHidden = true;
+    }
     if (document.visibilityState === 'visible') {
       const s = this.space();
       if (s && s.biddingEndTime) {
         this.startLocalTimer(s.biddingEndTime);
       }
+      if (this.wasHidden && this.isOwner() && this.isAuctionLive() && this.isLaptop()) {
+        this.showHostTabWarningDialog();
+      }
+      this.wasHidden = false;
     }
   };
 
@@ -759,6 +772,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
 
   ngOnDestroy(): void {
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    this.closeHostTabWarning();
     this.routerSub.unsubscribe();
     this.clearSpaceDeletedTimers();
     this.stopLocalTimer();
@@ -1613,6 +1627,31 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   protected cancelHostLeave(): void {
     this.showHostLeaveWarning.set(false);
     this.pendingNavigationUrl = null;
+  }
+
+  protected showHostTabWarningDialog(): void {
+    if (this.tabWarningTimer) {
+      clearInterval(this.tabWarningTimer);
+    }
+    this.tabWarningCountdown.set(3);
+    this.showHostTabWarning.set(true);
+
+    this.tabWarningTimer = setInterval(() => {
+      const count = this.tabWarningCountdown();
+      if (count > 1) {
+        this.tabWarningCountdown.set(count - 1);
+      } else {
+        this.closeHostTabWarning();
+      }
+    }, 1000);
+  }
+
+  protected closeHostTabWarning(): void {
+    if (this.tabWarningTimer) {
+      clearInterval(this.tabWarningTimer);
+      this.tabWarningTimer = null;
+    }
+    this.showHostTabWarning.set(false);
   }
 
   protected openTimerSelector(): void {
