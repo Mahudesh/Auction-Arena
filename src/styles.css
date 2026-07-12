@@ -587,8 +587,8 @@ input[type="range"]::-moz-range-thumb:hover {
 
 /* Waveform Ambient Background */
 @keyframes barPulse {
-  0%, 100% { transform: scaleY(0.3); opacity: 0.15; }
-  50%      { transform: scaleY(1);   opacity: 0.45; }
+  0%, 100% { transform: scaleY(0.3); opacity: 0.05; }
+  50%      { transform: scaleY(1);   opacity: 0.15; }
 }
 .waveform-wrap {
   position: fixed; bottom: 0; left: 0; right: 0;
@@ -599,7 +599,7 @@ input[type="range"]::-moz-range-thumb:hover {
 .waveform-bar {
   flex: 1; border-radius: 1.5px 1.5px 0 0;
   transform-origin: bottom;
-  background: linear-gradient(180deg, rgba(99, 102, 241, 0.45) 0%, rgba(59, 130, 246, 0.08) 100%);
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.15) 0%, rgba(59, 130, 246, 0.02) 100%);
   animation: barPulse var(--dur) ease-in-out var(--delay) infinite;
 }
 

@@ -23,6 +23,7 @@ import { UserService } from '../../core/services/user.service';
 import { AutoAnimateDirective } from '../../shared/directives/auto-animate.directive';
 import { RulesBoardComponent } from '../../shared/components/rules-board';
 import { WordmarkComponent } from '../../shared/components/wordmark';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-dashboard',
@@ -40,6 +41,7 @@ export class Dashboard implements OnDestroy {
 
   protected readonly user = this.auth.currentUser;
   protected readonly showRules = signal(false);
+  protected readonly showCoffeeModal = signal(false);
   protected readonly showGuideHint = signal(false);
   protected readonly particles = Array.from({ length: 35 }, () => ({
     left:  Math.random() * 100,
@@ -426,5 +428,24 @@ export class Dashboard implements OnDestroy {
   protected openRules(): void {
     this.showRules.set(true);
     this.dismissGuideHint();
+  }
+
+  protected readonly copied = signal(false);
+
+  protected copyUpiId(): void {
+    navigator.clipboard.writeText('mahudesh23@okhdfcbank');
+    this.copied.set(true);
+    this.toast.success('UPI ID copied to clipboard!');
+    setTimeout(() => this.copied.set(false), 2000);
+  }
+
+  protected payViaUpiApp(): void {
+    window.location.href = 'upi://pay?pa=mahudesh23@okhdfcbank&pn=Mahudesh%20M&cu=INR';
+  }
+
+  protected proceedToCoffee(): void {
+    const url = environment.buyMeACoffeeUrl || 'https://buymeacoffee.com/';
+    window.open(url, '_blank', 'noopener,noreferrer');
+    this.showCoffeeModal.set(false);
   }
 }

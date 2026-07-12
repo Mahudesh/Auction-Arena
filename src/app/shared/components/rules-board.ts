@@ -11,15 +11,15 @@ import { Component, model, signal } from '@angular/core';
           <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500"></div>
 
           <!-- Modal Header -->
-          <div class="shrink-0 flex items-center justify-between border-b border-slate-800 px-6 py-5">
+          <div class="shrink-0 flex items-center justify-between border-b border-slate-800 px-4 sm:px-6 py-3.5 sm:py-5">
             <div>
-              <h2 id="rules-board-title" class="text-xl font-black text-white tracking-tight flex items-center gap-2">
-                <img src="assets/images/logos/upcoming-pool-icon.svg" alt="" class="h-6 w-6" aria-hidden="true" /> Auction Arena Guide
+              <h2 id="rules-board-title" class="text-base sm:text-xl font-black text-white tracking-tight flex items-center gap-2">
+                <img src="assets/images/logos/upcoming-pool-icon.svg" alt="" class="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" /> Auction Arena Guide
               </h2>
-              <p class="text-xs text-slate-400 mt-0.5">Master the mega draft rules and accelerate your path to the trophy</p>
+              <p class="text-[10px] sm:text-xs text-slate-400 mt-0.5 hidden sm:block">Master the mega draft rules and accelerate your path to the trophy</p>
             </div>
-            <button type="button" (click)="isOpen.set(false)" class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-400 hover:text-white transition active:scale-95" aria-label="Close rules">
-              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <button type="button" (click)="isOpen.set(false)" class="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-400 hover:text-white transition active:scale-95" aria-label="Close rules">
+              <svg class="h-4.5 w-4.5 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
               </svg>
             </button>
@@ -28,30 +28,30 @@ import { Component, model, signal } from '@angular/core';
           <!-- Main Content Area -->
           <div class="flex-1 min-h-0 flex flex-col md:flex-row">
             <!-- Tabs Sidebar (left on md+, top on mobile) -->
-            <div class="w-full md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-slate-800 bg-slate-900/60 p-3 flex md:flex-col gap-1 overflow-x-auto md:overflow-x-visible md:overflow-y-auto scrollbar-thin">
+            <div class="w-full md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-slate-800 bg-slate-900/60 p-2 sm:p-3 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-x-visible md:overflow-y-auto scrollbar-thin">
               <button type="button" (click)="rulesTab.set('setup')"
                 [class]="rulesTab() === 'setup' ? 'bg-indigo-600 text-white font-black' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'"
-                class="flex-1 md:flex-initial text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-2">
+                class="shrink-0 md:flex-initial text-left px-3 md:px-4 py-2 md:py-3 rounded-xl text-[10px] md:text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-1.5 md:gap-2">
                 🏠 Setup Guide
               </button>
               <button type="button" (click)="rulesTab.set('bidding')"
                 [class]="rulesTab() === 'bidding' ? 'bg-indigo-600 text-white font-black' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'"
-                class="flex-1 md:flex-initial text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-2">
+                class="shrink-0 md:flex-initial text-left px-3 md:px-4 py-2 md:py-3 rounded-xl text-[10px] md:text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-1.5 md:gap-2">
                 🔨 Bidding Rules
               </button>
               <button type="button" (click)="rulesTab.set('limits')"
                 [class]="rulesTab() === 'limits' ? 'bg-indigo-600 text-white font-black' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'"
-                class="flex-1 md:flex-initial text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-2">
+                class="shrink-0 md:flex-initial text-left px-3 md:px-4 py-2 md:py-3 rounded-xl text-[10px] md:text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-1.5 md:gap-2">
                 🚫 Franchise Limits
               </button>
               <button type="button" (click)="rulesTab.set('accelerate')"
                 [class]="rulesTab() === 'accelerate' ? 'bg-fuchsia-600 text-white font-black' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'"
-                class="flex-1 md:flex-initial text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-2">
+                class="shrink-0 md:flex-initial text-left px-3 md:px-4 py-2 md:py-3 rounded-xl text-[10px] md:text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-1.5 md:gap-2">
                 ⚡ Accelerate Mode
               </button>
               <button type="button" (click)="rulesTab.set('analysis')"
                 [class]="rulesTab() === 'analysis' ? 'bg-indigo-600 text-white font-black' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'"
-                class="flex-1 md:flex-initial text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-2">
+                class="shrink-0 md:flex-initial text-left px-3 md:px-4 py-2 md:py-3 rounded-xl text-[10px] md:text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-1.5 md:gap-2">
                 <i class="pi pi-microchip-ai"></i> AI Analysis
               </button>
             </div>
