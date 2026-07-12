@@ -93,7 +93,7 @@
             </svg>
             <span>Analysing…</span>
           } @else {
-            <span class="text-base leading-none" aria-hidden="true">🤖</span>
+            <i class="pi pi-microchip-ai text-base leading-none" aria-hidden="true"></i>
             <span>{{ report() ? 'Regenerate' : 'Generate AI Analysis' }}</span>
             <span class="text-base leading-none" aria-hidden="true">✨</span>
           }
@@ -122,7 +122,7 @@
             
             <!-- Inner dark metallic-feeling orb -->
             <div class="relative w-9 h-9 rounded-full bg-slate-950 border border-slate-800 flex items-center justify-center shadow-inner">
-              <span class="text-lg animate-pulse" aria-hidden="true">🤖</span>
+              <i class="pi pi-microchip-ai text-lg animate-pulse" aria-hidden="true"></i>
             </div>
           </div>
 
@@ -164,10 +164,10 @@
     @if (report(); as r) {
       <div class="mb-8 rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-slate-900/80 to-indigo-950/40 p-5 backdrop-blur flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <span class="text-2xl" aria-hidden="true">🤖</span>
+          <i class="pi pi-microchip-ai text-2xl" aria-hidden="true"></i>
           <div class="text-center sm:text-left">
             <h2 class="text-sm font-bold text-white">The Auctioneer's Verdict is Ready</h2>
-            <p class="text-xs text-slate-450 mt-0.5">Explore the overall auction verdict, roasts, steals, and overpaid picks.</p>
+            <p class="text-xs text-slate-455 mt-0.5">Explore the overall auction verdict, tactical critiques, steals, and value picks.</p>
           </div>
         </div>
         <button type="button" (click)="showOverviewModal.set(true)"
@@ -215,7 +215,7 @@
                          bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-orange-500 shadow-lg shadow-fuchsia-600/25
                          hover:brightness-110 hover:shadow-fuchsia-600/40 transition duration-200
                          ring-1 ring-white/15">
-                  <span class="text-sm leading-none" aria-hidden="true">🤖</span>
+                  <i class="pi pi-microchip-ai text-sm leading-none" aria-hidden="true"></i>
                   <span>AI Analysis</span>
                   <span class="text-sm leading-none" aria-hidden="true">✨</span>
                 </button>
@@ -365,7 +365,7 @@
         (click)="$event.stopPropagation()">
         <div class="sticky top-0 z-10 flex items-center justify-between px-5 py-3 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
           <div class="flex items-center gap-2 min-w-0">
-            <span aria-hidden="true">🤖</span>
+            <i class="pi pi-microchip-ai" aria-hidden="true"></i>
             <h3 class="text-sm font-black text-white truncate">{{ sr.teamName }} — AI Analysis</h3>
           </div>
           <button type="button" (click)="closeReport()" aria-label="Close"
@@ -392,7 +392,7 @@
         <!-- Sticky Modal Header -->
         <div class="sticky top-0 z-10 flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
           <div class="flex items-center gap-2 min-w-0">
-            <span aria-hidden="true">🤖</span>
+            <i class="pi pi-microchip-ai" aria-hidden="true"></i>
             <h3 class="text-sm font-black text-white truncate">Overall Auction Summary</h3>
           </div>
           <button type="button" (click)="showOverviewModal.set(false)" aria-label="Close"
@@ -411,11 +411,11 @@
             <p class="text-slate-200 text-sm leading-relaxed font-medium">{{ r.auctionOverview.verdict }}</p>
           </div>
 
-          <!-- Roast Paragraph (Delayed) -->
+          <!-- Critique Paragraph (Delayed) -->
           @if (r.auctionOverview.funRoast) {
             <div class="animate-fade-in-up animation-delay-150">
-              <p class="text-slate-400 text-xs italic border-l-2 border-amber-500/30 pl-3.5 py-1.5 leading-relaxed bg-amber-950/5 rounded-r-xl pr-3">
-                <span class="text-amber-400 font-bold not-italic mr-1.5">Roast:</span>{{ r.auctionOverview.funRoast }}
+               <p class="text-slate-400 text-xs italic border-l-2 border-amber-500/30 pl-3.5 py-1.5 leading-relaxed bg-amber-950/5 rounded-r-xl pr-3">
+                <span class="text-amber-400 font-bold not-italic mr-1.5">Tactical Critique:</span>{{ r.auctionOverview.funRoast }}
               </p>
             </div>
           }
@@ -429,7 +429,9 @@
                   <span aria-hidden="true">🔥</span> Steal of the Auction
                 </div>
                 <p class="text-white font-bold text-sm">{{ r.auctionOverview.stealOfAuction.player }}
-                  <span class="text-emerald-400/80 font-mono text-[10px] ml-1 bg-emerald-950/40 border border-emerald-900/35 px-1.5 py-0.5 rounded">{{ r.auctionOverview.stealOfAuction.teamId }}</span>
+                  @if (r.auctionOverview.stealOfAuction.teamId) {
+                    <span class="text-emerald-400/80 font-mono text-[10px] ml-1 bg-emerald-950/40 border border-emerald-900/35 px-1.5 py-0.5 rounded">{{ r.auctionOverview.stealOfAuction.teamId }}</span>
+                  }
                 </p>
               </div>
               <p class="text-slate-400 text-xs mt-2.5 leading-snug">{{ r.auctionOverview.stealOfAuction.reason }}</p>
@@ -442,7 +444,9 @@
                   <span aria-hidden="true">💸</span> Most Overpaid
                 </div>
                 <p class="text-white font-bold text-sm">{{ r.auctionOverview.mostOverpaid.player }}
-                  <span class="text-rose-400/80 font-mono text-[10px] ml-1 bg-rose-950/40 border border-rose-900/35 px-1.5 py-0.5 rounded">{{ r.auctionOverview.mostOverpaid.teamId }}</span>
+                  @if (r.auctionOverview.mostOverpaid.teamId) {
+                    <span class="text-rose-400/80 font-mono text-[10px] ml-1 bg-rose-950/40 border border-rose-900/35 px-1.5 py-0.5 rounded">{{ r.auctionOverview.mostOverpaid.teamId }}</span>
+                  }
                 </p>
               </div>
               <p class="text-slate-400 text-xs mt-2.5 leading-snug">{{ r.auctionOverview.mostOverpaid.reason }}</p>

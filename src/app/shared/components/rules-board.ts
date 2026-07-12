@@ -52,7 +52,7 @@ import { Component, model, signal } from '@angular/core';
               <button type="button" (click)="rulesTab.set('analysis')"
                 [class]="rulesTab() === 'analysis' ? 'bg-indigo-600 text-white font-black' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'"
                 class="flex-1 md:flex-initial text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-2">
-                🤖 AI Analysis
+                <i class="pi pi-microchip-ai"></i> AI Analysis
               </button>
             </div>
 
@@ -198,7 +198,7 @@ import { Component, model, signal } from '@angular/core';
 
               @if (rulesTab() === 'analysis') {
                 <div class="space-y-5 animate-fade-in">
-                  <h3 class="text-lg font-black text-white flex items-center gap-2 border-b border-slate-800 pb-2">🤖 AI Draft Analysis</h3>
+                  <h3 class="text-lg font-black text-white flex items-center gap-2 border-b border-slate-800 pb-2"><i class="pi pi-microchip-ai"></i> AI Draft Analysis</h3>
                   <p>Once the auction has concluded, managers can review their squad configurations with AI-powered draft analysis:</p>
 
                   <div class="bg-slate-950/40 border border-slate-850 p-5 rounded-2xl space-y-4">

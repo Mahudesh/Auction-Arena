@@ -13,7 +13,7 @@ import { TeamReport } from '../../models/analysis.model';
     <div class="rounded-xl border border-indigo-500/25 bg-indigo-950/15 p-5 space-y-5">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <span class="text-base" aria-hidden="true">🤖</span>
+          <i class="pi pi-microchip-ai text-base" aria-hidden="true"></i>
           <h4 class="text-xs font-black uppercase tracking-widest text-indigo-300">AI Scout Report</h4>
         </div>
         <span class="text-lg font-black px-3 py-1 rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-white shadow">{{ r.overallGrade }}</span>

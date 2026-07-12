@@ -120,92 +120,103 @@ const NAMED_REASON = {
   required: ['player', 'reason'],
 };
 
-const HIGHLIGHT = {
-  type: 'OBJECT',
-  properties: {
-    player: { type: 'STRING' },
-    teamId: { type: 'STRING' },
-    reason: { type: 'STRING' },
-  },
-  required: ['player', 'teamId', 'reason'],
-};
-
-const RESPONSE_SCHEMA = {
-  type: 'OBJECT',
-  properties: {
-    auctionOverview: {
-      type: 'OBJECT',
-      properties: {
-        verdict: { type: 'STRING' },
-        stealOfAuction: HIGHLIGHT,
-        mostOverpaid: HIGHLIGHT,
-        funRoast: { type: 'STRING' },
-      },
-      required: ['verdict', 'stealOfAuction', 'mostOverpaid', 'funRoast'],
+function highlight(validTeamIds) {
+  return {
+    type: 'OBJECT',
+    properties: {
+      player: { type: 'STRING' },
+      // Constrain to only valid team IDs (+ "None" highlights)
+      teamId: { type: 'STRING', enum: [...validTeamIds, 'None'] },
+      reason: { type: 'STRING' },
     },
-    teams: {
-      type: 'ARRAY',
-      items: {
+    required: ['player', 'teamId', 'reason'],
+  };
+}
+
+/**
+ * Build the response schema dynamically so that teamId fields are constrained
+ * to ONLY the exact team codes from the payload (e.g. ['CSK', 'MI', 'RCB']).
+ * This makes it physically impossible for Gemini to output a wrong teamId.
+ */
+function buildResponseSchema(teamIds) {
+  const HL = highlight(teamIds);
+  return {
+    type: 'OBJECT',
+    properties: {
+      auctionOverview: {
         type: 'OBJECT',
         properties: {
-          teamId: { type: 'STRING' },
-          teamName: { type: 'STRING' },
-          managerName: { type: 'STRING' },
-          overallGrade: { type: 'STRING' },
-          gradeReason: { type: 'STRING' },
-          budgetAnalysis: {
-            type: 'OBJECT',
-            properties: {
-              rating: { type: 'INTEGER' },
-              verdict: { type: 'STRING' },
-              moneyLeftUnused: { type: 'STRING' },
-            },
-            required: ['rating', 'verdict', 'moneyLeftUnused'],
-          },
-          bestBuys: { type: 'ARRAY', items: NAMED_REASON },
-          worstBuys: { type: 'ARRAY', items: NAMED_REASON },
-          batting: {
-            type: 'OBJECT',
-            properties: {
-              topOrder: ratedUnit(),
-              middleOrder: ratedUnit(),
-              lowerOrder: ratedUnit(),
-            },
-            required: ['topOrder', 'middleOrder', 'lowerOrder'],
-          },
-          bowling: {
-            type: 'OBJECT',
-            properties: {
-              pace: ratedUnit(),
-              spin: ratedUnit(),
-              death: ratedUnit(false),
-            },
-            required: ['pace', 'spin', 'death'],
-          },
-          groundFit: {
-            type: 'OBJECT',
-            properties: {
-              homeGround: { type: 'STRING' },
-              characteristics: { type: 'STRING' },
-              suitability: { type: 'STRING' },
-            },
-            required: ['homeGround', 'characteristics', 'suitability'],
-          },
-          xFactor: { type: 'STRING' },
-          winningFactors: { type: 'ARRAY', items: { type: 'STRING' } },
-          riskFactors: { type: 'ARRAY', items: { type: 'STRING' } },
-          predictedXI: { type: 'ARRAY', items: { type: 'STRING' } },
+          verdict: { type: 'STRING' },
+          stealOfAuction: HL,
+          mostOverpaid: HL,
+          funRoast: { type: 'STRING' },
         },
-        required: [
-          'teamId', 'teamName', 'managerName', 'overallGrade', 'gradeReason',
-          'budgetAnalysis', 'bestBuys', 'worstBuys', 'batting', 'bowling',
-          'groundFit', 'xFactor', 'winningFactors', 'riskFactors', 'predictedXI',
-        ],
+        required: ['verdict', 'stealOfAuction', 'mostOverpaid', 'funRoast'],
+      },
+      teams: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            teamId: { type: 'STRING', enum: teamIds },
+            teamName: { type: 'STRING' },
+            managerName: { type: 'STRING' },
+            overallGrade: { type: 'STRING' },
+            gradeReason: { type: 'STRING' },
+            budgetAnalysis: {
+              type: 'OBJECT',
+              properties: {
+                rating: { type: 'INTEGER' },
+                verdict: { type: 'STRING' },
+                moneyLeftUnused: { type: 'STRING' },
+              },
+              required: ['rating', 'verdict', 'moneyLeftUnused'],
+            },
+            bestBuys: { type: 'ARRAY', items: NAMED_REASON },
+            worstBuys: { type: 'ARRAY', items: NAMED_REASON },
+            batting: {
+              type: 'OBJECT',
+              properties: {
+                topOrder: ratedUnit(),
+                middleOrder: ratedUnit(),
+                lowerOrder: ratedUnit(),
+              },
+              required: ['topOrder', 'middleOrder', 'lowerOrder'],
+            },
+            bowling: {
+              type: 'OBJECT',
+              properties: {
+                pace: ratedUnit(),
+                spin: ratedUnit(),
+                death: ratedUnit(false),
+              },
+              required: ['pace', 'spin', 'death'],
+            },
+            groundFit: {
+              type: 'OBJECT',
+              properties: {
+                homeGround: { type: 'STRING' },
+                characteristics: { type: 'STRING' },
+                suitability: { type: 'STRING' },
+              },
+              required: ['homeGround', 'characteristics', 'suitability'],
+            },
+            xFactor: { type: 'STRING' },
+            winningFactors: { type: 'ARRAY', items: { type: 'STRING' } },
+            riskFactors: { type: 'ARRAY', items: { type: 'STRING' } },
+            predictedXI: { type: 'ARRAY', items: { type: 'STRING' } },
+          },
+          required: [
+            'teamId', 'teamName', 'managerName', 'overallGrade', 'gradeReason',
+            'budgetAnalysis', 'bestBuys', 'worstBuys', 'batting', 'bowling',
+            'groundFit', 'xFactor', 'winningFactors', 'riskFactors', 'predictedXI',
+          ],
+        },
       },
     },
-  },
-  required: ['auctionOverview', 'teams'],
-};
+    required: ['auctionOverview', 'teams'],
+  };
+}
 
 function buildPrompt(payload) {
   const { spaceName, maxBudget, teams } = payload;
@@ -248,38 +259,47 @@ Use the full range honestly; don't inflate grades. gradeReason must justify the 
 
 RULES:
 - Every "rating" is an integer 1-10.
+- CRITICAL RATING RULE: When rating a squad's unit (e.g., pace, spin, death, topOrder, middleOrder, lowerOrder), you MUST evaluate the entire unit's depth, starting partnerships, and backup options for a full, long tournament. Do NOT give a high rating (like 8/10, 9/10, or 10/10) just because the team bought one legendary player (e.g. Jasprit Bumrah or MS Dhoni). If a category has only 1 player total and zero supporting partners or backups, the maximum rating you can give is 2/10 due to the high injury risk and lack of partners. A 9/10 or 10/10 rating requires both an elite star AND high-quality support/bench options.
 - Return one entry in "teams" for EVERY team listed above, using its EXACT teamId.
 - Only reference players actually bought by that team.
 - predictedXI must contain at most 4 overseas (non-Indian) players, matching real IPL playing-XI rules. If the squad can't field a legal XI, say so in riskFactors instead of breaking the rule.
 - If a team has NO recognised wicketkeeper, flag it explicitly in riskFactors — it's a real, costly auction mistake.
-- In budgetAnalysis.moneyLeftUnused, call out an unusually large leftover purse as a missed-opportunity signal.
+- CRITICAL BUDGET RULE: The auction is 100% COMPLETED and CONCLUDED. There are no more rounds, draft phases, or opportunities to acquire players. Any money left unused is permanently lost capital that was never spent to build a competitive playing XI. Therefore, budgetAnalysis.rating must evaluate efficiency based on the final squad built relative to budget spent:
+  * If a manager leaves an extremely large leftover budget (e.g., Rs 50 Cr to 110 Cr left unused) and fails to draft a full, competitive squad of 11+ players, this is terrible budget management. Rate it VERY LOW (e.g., 1/10 to 3/10) and call it out as a massive missed opportunity to spend capital.
+  * If a manager spent all their money but overpaid heavily on 2-3 players and has a very weak, unbalanced squad with 0 Cr left, rate it low (e.g., 2/10 to 4/10).
+  * If a manager balanced their spending, bought a full competitive squad, and left only a small, sensible margin of unused purse, rate this highly (8/10 to 10/10).
+  * Do NOT refer to unused budget as "reserve/advantage for upcoming rounds/next phases"—there are no more rounds.
 - If a team has too few players for a full XI, list what they have and note the gap in riskFactors.
-- worstBuys: land an extremely GENTLE, soft roast (1-2% level) — a light, playful ribbing about the pick or price that makes the group smile, but keep it completely positive, friendly, and never critical, harsh, or mean-spirited about the manager's ability.
-- auctionOverview.funRoast: provide an extremely gentle, soft, light-hearted (1% level) joke about the overall draft patterns (e.g. everyone indexing heavily on spinners, a friendly bidding war, or everyone acting like a financial guru by hoarding budget). Keep it strictly playful, good-natured, and warm, avoiding any harsh or negative words.
+- worstBuys: land an extremely GENTLE, soft playful critique (1-2% level) — a light, friendly ribbing about the pick or price that makes the group smile, but keep it completely positive, warm, and never critical, harsh, or mean-spirited about the manager's ability.
+- MUTUAL EXCLUSIVITY RULE: A single player CANNOT be listed under both "bestBuys" and "worstBuys" in the same team report. The lists must be completely distinct.
+- SMART BUY RULE: If all players in the squad are bought at their cheap base price (with no bidding wars or overpaying), do not force a player into "worstBuys" just to populate the array. Return an empty array '[]' for "worstBuys".
+- OVERPAY RULE: If a player is bought for a price that is disproportionately high for their actual cricketing stats, tier, or capabilities (e.g., paying Rs 20.00 Cr to 30.00 Cr for an average or mediocre player when better or equal players are available cheaper, or paying a massive markup relative to their base price), that player MUST be flagged under "worstBuys" and never under "bestBuys".
+- auctionOverview.funRoast: provide an extremely gentle, soft, light-hearted (1% level) joke or commentary about the overall draft patterns (e.g. everyone indexing heavily on spinners, a friendly bidding war, or everyone acting like a financial guru by hoarding budget). Keep it strictly playful, good-natured, and warm, avoiding any harsh or negative words.
 - CRITICAL TONE RULE: DO NOT use harsh words like "disaster", "complete failure", "dereliction of duty", "awful", or "baffling" anywhere in the verdicts, grades, or comments, even if a team has zero players drafted or a completely empty squad. Instead, constructively and playfully frame it (e.g., "saving their energy and purse for a grand entrance later", "the ultimate masterclass in budget preservation"). Keep all text positive, encouraging, and supportive.
 
-SQUAD COMPLETENESS (be constructive, not dismissive, about unfinished squads):
-- A competitive squad needs roughly 18-25 players with balance across batting, bowling, all-rounders, and at least one wicketkeeper, plus a legal XI (max 4 overseas).
-- If a team is well short (very few players, missing a role like wicketkeeper, or a large unused purse), make the report ACTIONABLE: in gradeReason and riskFactors, clearly state what's missing and advise buying specific role types (e.g. "needs a wicketkeeper and 3-4 more top-order batters"), and lower overallGrade accordingly.
+SQUAD COMPLETENESS (be constructive, not dismissive, about finished squads):
+- A competitive squad needs roughly 18-25 players with balance across batting, bowling, all-rounders, and at least one wicketkeeper, plus a legal XI (max 4 overseas). The auction has completely ended, so the squad they have now is their final squad.
+- If a team is well short (very few players, missing a role like wicketkeeper, or a large unused purse), make the report ACTIONABLE: in gradeReason and riskFactors, clearly state what's missing and advise buying specific role types (e.g. "needs a wicketkeeper and 3-4 more top-order batters"), and lower overallGrade accordingly. Note that these are gaps they *should* have addressed during the draft.
 - Do NOT force a "steal" or "overpaid" narrative when there was minimal bidding. If almost no money was spent, say so plainly in the verdict and focus on the squad-building gaps instead.
+- CRITICAL VALUE RULE: A player bought at their base price (buyPrice === basePrice) is NEVER overpaid or overpriced. Do NOT list a base-price purchase as "mostOverpaid". If no player was bid on beyond their base price (or all were bought at base price), set mostOverpaid.player to "None", mostOverpaid.teamId to "", and write in mostOverpaid.reason: "No overpaying occurred—all players were secured strictly at their base price."
 
 DEPTH & RICHNESS (this is a detailed scouting report — explain, don't just label):
-- xFactor: 2-3 sentences. Name the ONE player or matchup that could swing games AND explain WHY (their role, the situations they win, the tactical edge). Never a bare name.
-- strength: 2-3 specific sentences naming the actual players and what they bring.
+- xFactor: 3-4 detailed sentences. Name the ONE player or matchup that could swing games AND explain WHY (their role, the situations they win, the tactical edge). Never a bare name.
+- strength: 3-4 specific sentences naming the actual players and what they bring.
 - weakness: ALWAYS give a genuine one — never "None". Even an elite unit has a real caveat: over-reliance on one star, overseas-slot crunch, injury/form risk, thin backup, conditions it struggles in, or ego/rotation management. Be honest and specific.
-- gradeReason, groundFit.suitability, budgetAnalysis.verdict: make them analytical and specific to this squad's actual players.
+- gradeReason, groundFit.suitability, budgetAnalysis.verdict: make them analytical, detailed, and specific to this squad's actual players.
 
-LENGTH LIMITS (be thorough but readable — do NOT exceed these):
-- Every prose string: 3-4 substantive sentences — specific, analytical, no filler.
+LENGTH LIMITS (be thorough, detailed, and professional — do NOT exceed these):
+- Every prose string (verdict, strength, weakness, suitability, gradeReason, etc.): write 4-5 rich, detailed sentences containing deep, analytical, cricket-expert reasoning (approx. 20% more elaborate than before).
 - bestBuys, worstBuys: at most 3 each.
-- winningFactors, riskFactors: at most 3 each.
+- winningFactors, riskFactors: at most 3 each. Each item MUST be a detailed, descriptive sentence explaining the underlying cricketing reasoning (do not use short bullet points like "Bumrah's skills", write a full sentence like "Jasprit Bumrah's elite death-bowling capabilities give the team a massive advantage in close finishes").
 - keyPlayers: at most 3 names each.
 - predictedXI: exactly 11 names (or fewer only if the squad is smaller).
 - Use "Rs" for all currency in your text (e.g. "Rs 2.00 Cr"). Never use the ₹ symbol or unicode escapes.
 - No filler, no repetition.`;
 }
 
-async function callAI(env, prompt) {
+async function callAI(env, prompt, responseSchema) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${env.GEMINI_API_KEY}`;
   let res;
   try {
@@ -290,14 +310,14 @@ async function callAI(env, prompt) {
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          responseSchema: RESPONSE_SCHEMA,
+          responseSchema,
           temperature: 0.6,
           // Covers thinking + visible output COMBINED (Gemini counts both here).
           // A full 7-team room at thinkingLevel:high needs ~35-45K, so 16K would
           // truncate it (MAX_TOKENS). 65536 gives ample headroom; Gemini bills
           // ACTUAL tokens used, not this ceiling, so a high cap costs nothing.
           maxOutputTokens: 65536,
-          thinkingConfig: { thinkingLevel: 'high' },
+          thinkingConfig: { thinkingLevel: 'medium' },
         },
       }),
     });
@@ -591,7 +611,8 @@ export default {
 
     // --- One-shot lock: once a report is "done", block regenerate in prod.
     // Set ALLOW_REGENERATE = "true" in wrangler.toml [vars] while testing.
-    if (env.ALLOW_REGENERATE !== 'true') {
+    const isLocalDev = new URL(request.url).hostname === 'localhost' || new URL(request.url).hostname === '127.0.0.1';
+    if (env.ALLOW_REGENERATE !== 'true' && !isLocalDev) {
       let existingStatus;
       try {
         existingStatus = await getAnalysisStatus(sa, accessToken, spaceId);
@@ -609,7 +630,9 @@ export default {
 
       // 2) Generate (structure requested via json_schema).
       const prompt = buildPrompt(payload);
-      const { resultJson, usage } = await callAI(env, prompt);
+      const teamIds = payload.teams.map((t) => t.teamId);
+      const schema = buildResponseSchema(teamIds);
+      const { resultJson, usage } = await callAI(env, prompt, schema);
 
       // 3) Validate: must parse, and must include every team we sent.
       let parsed;
@@ -618,10 +641,109 @@ export default {
       } catch (e) {
         throw new Error(`Model output was not valid JSON: ${String(e?.message || e)}`);
       }
+
+      // Convert "None" teamId highlights to empty string for clean UI rendering
+      if (parsed?.auctionOverview) {
+        if (parsed.auctionOverview.stealOfAuction?.teamId === 'None') {
+          parsed.auctionOverview.stealOfAuction.teamId = '';
+        }
+        if (parsed.auctionOverview.mostOverpaid?.teamId === 'None') {
+          parsed.auctionOverview.mostOverpaid.teamId = '';
+        }
+      }
+
+      // Self-correct returned teamIds (fixing casing, spaces, full names, or manager names from the LLM)
+      if (parsed?.teams) {
+        const matchedPayloadIds = new Set();
+        
+        for (const t of parsed.teams) {
+          const tIdNormalized = (t.teamId || '').trim().toUpperCase();
+          const tNameNormalized = (t.teamName || '').trim().toUpperCase();
+          const tManagerNormalized = (t.managerName || '').trim().toUpperCase();
+
+          // Find the corresponding team from the payload
+          const matchedTeam = payload.teams.find((pt) => {
+            if (matchedPayloadIds.has(pt.teamId)) return false;
+            
+            const ptId = pt.teamId.trim().toUpperCase();
+            const ptName = pt.teamName.trim().toUpperCase();
+            const ptManager = pt.managerName.trim().toUpperCase();
+
+            // Match 1: Exact or case-insensitive ID match
+            if (tIdNormalized === ptId) return true;
+
+            // Match 2: ID was set to the full team name, or teamNames match
+            if (tIdNormalized === ptName || tNameNormalized === ptName) return true;
+
+            // Match 3: Match by manager name
+            if (tManagerNormalized && ptManager && (tManagerNormalized.includes(ptManager) || ptManager.includes(tManagerNormalized))) return true;
+
+            return false;
+          });
+
+          if (matchedTeam) {
+            t.teamId = matchedTeam.teamId;
+            matchedPayloadIds.add(matchedTeam.teamId);
+          }
+        }
+
+        // Positional fallback: if the counts match but we still have missing/invalid IDs, map them positionally
+        const returnedSet = new Set(parsed.teams.map((t) => t.teamId));
+        const stillMissing = payload.teams.map((t) => t.teamId).filter((id) => !returnedSet.has(id));
+        if (stillMissing.length > 0 && parsed.teams.length === payload.teams.length) {
+          console.log(`[Self-Correct] Positional fallback: remapping unmatched teams positionally`);
+          parsed.teams.forEach((t, i) => {
+            t.teamId = payload.teams[i].teamId;
+          });
+        }
+      }
+
       const returned = new Set((parsed?.teams || []).map((t) => t.teamId));
-      const missing = payload.teams.map((t) => t.teamId).filter((id) => !returned.has(id));
+      const expected = payload.teams.map((t) => t.teamId);
+      const missing = expected.filter((id) => !returned.has(id));
       if (missing.length) {
         throw new Error(`Model omitted team(s): ${missing.join(', ')}. Not storing partial report.`);
+      }
+
+      // 3b) Content integrity: verify player names in the analysis actually
+      //     belong to that team's squad. Catches swapped reports (e.g. CSK's
+      //     analysis accidentally written under MI's teamId).
+      for (const t of parsed.teams) {
+        const payloadTeam = payload.teams.find((pt) => pt.teamId === t.teamId);
+        if (!payloadTeam || !payloadTeam.squad?.length) continue;
+
+        // Build a set of normalised player last-names from this team's actual squad
+        const squadNames = new Set(
+          payloadTeam.squad.map((p) => p.name.trim().split(' ').pop().toUpperCase())
+        );
+
+        // Collect player names the model mentioned in bestBuys, worstBuys, predictedXI
+        const mentioned = [
+          ...(t.bestBuys || []).map((b) => b.player),
+          ...(t.worstBuys || []).map((b) => b.player),
+          ...(t.predictedXI || []),
+        ];
+
+        if (mentioned.length === 0) continue;
+
+        // Check how many mentioned players match this team's actual squad
+        let matched = 0;
+        for (const name of mentioned) {
+          const parts = name.trim().split(' ');
+          const hit = parts.some((w) => squadNames.has(w.toUpperCase()));
+          if (hit) matched++;
+        }
+
+        const matchRate = matched / mentioned.length;
+        console.log(`[Integrity] ${t.teamId}: ${matched}/${mentioned.length} mentioned players matched squad (${(matchRate * 100).toFixed(0)}%)`);
+
+        // If less than 50% of mentioned players are from this team's squad,
+        // the report is almost certainly swapped with another team's.
+        if (matchRate < 0.5) {
+          throw new Error(
+            `Content integrity failed for ${t.teamId}: only ${(matchRate * 100).toFixed(0)}% of mentioned players belong to this squad.`
+          );
+        }
       }
 
       // 4) Store the finished report.
