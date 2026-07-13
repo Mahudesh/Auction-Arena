@@ -1312,7 +1312,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
 
   protected async confirmAccelerate(): Promise<void> {
     const managers = this.participants() || [];
-    const hasAtLeastOneWith18 = managers.some(m => this.getBoughtPlayers(m.uid).length >= 0);
+    const hasAtLeastOneWith18 = managers.some(m => this.getBoughtPlayers(m.uid).length >= 18);
 
     if (!hasAtLeastOneWith18) {
       const underLimit: string[] = [];
