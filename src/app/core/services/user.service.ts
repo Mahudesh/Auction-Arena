@@ -9,6 +9,9 @@ import {
   where,
   documentId,
   setDoc,
+  addDoc,
+  getDocs,
+  limit,
 } from '@angular/fire/firestore';
 import { Observable, map, of } from 'rxjs';
 
@@ -64,5 +67,28 @@ export class UserService {
   async updateProfileFields(uid: string, fields: Partial<AppUser>): Promise<void> {
     const ref = doc(this.firestore, 'users', uid);
     await setDoc(ref, fields, { merge: true });
+  }
+
+  /** Submits user feedback under users/{uid}/feedback subcollection. */
+  async submitFeedback(
+    uid: string,
+    feedback: {
+      rating: number;
+      comments: string;
+      createdAt: any;
+      email: string | null;
+      displayName: string | null;
+    }
+  ): Promise<void> {
+    const ref = collection(this.firestore, `users/${uid}/feedback`);
+    await addDoc(ref, feedback);
+  }
+
+  /** Checks if a user has already submitted feedback. */
+  async checkFeedbackSubmitted(uid: string): Promise<boolean> {
+    const ref = collection(this.firestore, `users/${uid}/feedback`);
+    const q = query(ref, limit(1));
+    const snap = await getDocs(q);
+    return !snap.empty;
   }
 }

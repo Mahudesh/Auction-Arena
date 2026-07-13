@@ -135,6 +135,62 @@ export class Dashboard implements OnDestroy {
     () => this.mySpaces().filter((s) => s.auctionStatus === 'LIVE').length,
   );
 
+  // --- Feedback modal & storage ---
+  protected readonly showFeedbackModal = signal(false);
+  protected readonly feedbackRating = signal(0);
+  protected readonly feedbackComments = signal('');
+  protected readonly submittingFeedback = signal(false);
+  protected readonly hasSubmittedFeedback = signal(false);
+  protected readonly feedbackCharCount = computed(() => this.feedbackComments().length);
+
+  protected openFeedbackModal(): void {
+    this.feedbackRating.set(0);
+    this.feedbackComments.set('');
+    this.showFeedbackModal.set(true);
+  }
+
+  protected async submitFeedback(): Promise<void> {
+    const u = this.user();
+    if (!u) return;
+
+    const rating = this.feedbackRating();
+    if (rating === 0) {
+      this.toast.error('Please select a rating before submitting.');
+      return;
+    }
+
+    const comments = this.feedbackComments().trim();
+    if (comments.length > 500) {
+      this.toast.error('Feedback comments cannot exceed 500 characters.');
+      return;
+    }
+
+    this.submittingFeedback.set(true);
+    try {
+      await this.userService.submitFeedback(u.uid, {
+        rating,
+        comments,
+        createdAt: new Date(),
+        email: u.email,
+        displayName: u.displayName,
+      });
+
+      this.hasSubmittedFeedback.set(true);
+      localStorage.setItem(`feedback_submitted_${u.uid}`, 'true');
+      this.showFeedbackModal.set(false);
+      this.toast.success('Thank you for your rating & feedback!');
+      
+      // Reset form state
+      this.feedbackRating.set(0);
+      this.feedbackComments.set('');
+    } catch (err) {
+      console.error('Failed to submit feedback:', err);
+      this.toast.error('Failed to submit feedback. Please try again.');
+    } finally {
+      this.submittingFeedback.set(false);
+    }
+  }
+
   // Track first emission so we can show skeletons instead of an empty flash.
   protected readonly mySpacesLoaded = signal(false);
   protected readonly publicLoaded = signal(false);
@@ -206,6 +262,22 @@ export class Dashboard implements OnDestroy {
     effect(() => {
       if (this.editingName()) {
         setTimeout(() => this.nameEditInput()?.nativeElement.focus());
+      }
+    });
+    effect(() => {
+      const u = this.user();
+      if (u) {
+        const cached = localStorage.getItem(`feedback_submitted_${u.uid}`);
+        if (cached === 'true') {
+          this.hasSubmittedFeedback.set(true);
+        } else {
+          this.userService.checkFeedbackSubmitted(u.uid).then(submitted => {
+            if (submitted) {
+              this.hasSubmittedFeedback.set(true);
+              localStorage.setItem(`feedback_submitted_${u.uid}`, 'true');
+            }
+          });
+        }
       }
     });
   }
