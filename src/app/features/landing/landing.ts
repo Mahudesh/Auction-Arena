@@ -36,7 +36,7 @@ export class Landing {
 
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly particles = Array.from({ length: 15 }, () => ({
+  protected readonly particles = Array.from({ length: 30 }, () => ({
     left: Math.random() * 100,
     size: 2 + Math.random() * 3,
     dur: (5 + Math.random() * 5).toFixed(1) + 's',

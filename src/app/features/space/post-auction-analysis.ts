@@ -73,7 +73,7 @@ export class PostAuctionAnalysis implements OnDestroy {
   protected readonly displayProgress = computed(() => Math.round(this.loadingProgress()));
   protected readonly animatingCompletion = signal(false);
   protected readonly showOverviewModal = signal(false);
-  protected readonly particles = Array.from({ length: 15 }, () => ({
+  protected readonly particles = Array.from({ length: 10 }, () => ({
     left:  Math.random() * 100,
     size:  2 + Math.random() * 3,
     dur:   (5 + Math.random() * 5).toFixed(1) + 's',

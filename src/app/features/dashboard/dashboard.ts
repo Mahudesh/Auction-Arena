@@ -43,7 +43,7 @@ export class Dashboard implements OnDestroy {
   protected readonly showRules = signal(false);
   protected readonly showCoffeeModal = signal(false);
   protected readonly showGuideHint = signal(false);
-  protected readonly particles = Array.from({ length: 35 }, () => ({
+  protected readonly particles = Array.from({ length: 23 }, () => ({
     left:  Math.random() * 100,
     size:  2 + Math.random() * 3,
     dur:   (5 + Math.random() * 5).toFixed(1) + 's',

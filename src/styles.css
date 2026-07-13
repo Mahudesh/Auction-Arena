@@ -569,8 +569,8 @@ input[type="range"]::-moz-range-thumb:hover {
 /* Gold Dust Particles */
 @keyframes particleDrift {
   0%   { transform: translateY(0) translateX(0); opacity: 0; }
-  10%  { opacity: 0.85; }
-  85%  { opacity: 0.4; }
+  10%  { opacity: 0.35; }
+  85%  { opacity: 0.15; }
   100% { transform: translateY(-100vh) translateX(30px); opacity: 0; }
 }
 .particle-wrap {
