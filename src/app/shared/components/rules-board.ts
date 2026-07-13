@@ -83,7 +83,7 @@ import { Component, model, signal } from '@angular/core';
                       </li>
                       <li class="flex items-start gap-2">
                         <span class="text-emerald-400">✓</span>
-                        <span><strong>Seed Pool:</strong> Once managers join, the Host clicks <strong>Seed Player Pool</strong> to load the full 630-player pool and start the draft.</span>
+                        <span><strong>Seed Pool:</strong> Once managers join, the Host clicks <strong>Seed Player Pool</strong> to load the full 620+ player pool and start the draft.</span>
                       </li>
                     </ul>
                   </div>
@@ -172,7 +172,7 @@ import { Component, model, signal } from '@angular/core';
                         <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-300 font-mono font-bold text-[10px]">1</span>
                         <div>
                           <strong class="text-slate-200">The 18-Player Minimum Threshold</strong>
-                          <p class="text-slate-400 mt-0.5">The Host can only start accelerated mode once <strong>every manager in the room has bought at least 18 players</strong>. This ensures everyone meets the squad requirements.</p>
+                          <p class="text-slate-400 mt-0.5">The Host can start accelerated mode once <strong>at least one manager in the room has bought at least 18 players</strong>. This allows accelerating the auction early.</p>
                         </div>
                       </div>
                       

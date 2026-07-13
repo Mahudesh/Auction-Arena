@@ -14,7 +14,6 @@
     "setName": "Marquee Set 1",
     "cappedStatus": "Capped"
   },
-
   {
     "id": "9d49460e-7ac5-4bc5-b782-b604ff4807aa",
     "name": "Virat Kohli",
@@ -141,7 +140,7 @@
     "role": "Bowler",
     "nationality": "India",
     "basePrice": 200,
-    "photoUrl": "https://static.cricbuzz.com/a/img/v1/i1/c182026/i.jpg?d=low&p=gthumb",
+    "photoUrl": "https://static.cricbuzz.com/a/img/v1/i1/c846038/i.jpg?d=low&p=gthumb",
     "status": "UNBIDDEN",
     "soldPrice": 0,
     "soldTo": null,
@@ -1146,7 +1145,7 @@
     "role": "Bowler",
     "nationality": "India",
     "basePrice": 200,
-    "photoUrl": "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png",
+    "photoUrl": "https://static.cricbuzz.com/a/img/v1/i1/c198676/i.jpg?d=low&p=gthumb",
     "status": "UNBIDDEN",
     "soldPrice": 0,
     "soldTo": null,
@@ -3097,21 +3096,6 @@
     "nationality": "India",
     "basePrice": 30,
     "photoUrl": "https://static.cricbuzz.com/a/img/v1/i1/c182026/i.jpg?d=low&p=gthumb",
-    "status": "UNBIDDEN",
-    "soldPrice": 0,
-    "soldTo": null,
-    "soldToName": null,
-    "set": "USP2",
-    "setName": "Uncapped Spin Bowler Set 2",
-    "cappedStatus": "Uncapped"
-  },
-  {
-    "id": "9e90377b-943d-4433-be10-4bd0c4bf8054",
-    "name": "Prashant Solanki",
-    "role": "Bowler",
-    "nationality": "India",
-    "basePrice": 30,
-    "photoUrl": "https://static.cricbuzz.com/a/img/v1/i1/c788083/i.jpg?d=low&p=gthumb",
     "status": "UNBIDDEN",
     "soldPrice": 0,
     "soldTo": null,
@@ -5461,21 +5445,6 @@
     "cappedStatus": "Capped"
   },
   {
-    "id": "18b7494f-6b50-438b-8cad-6deb427928f5",
-    "name": "Sarfaraz Khan",
-    "role": "All-Rounder",
-    "nationality": "India",
-    "basePrice": 75,
-    "photoUrl": "https://static.cricbuzz.com/a/img/v1/i1/c591955/i.jpg?d=low&p=gthumb",
-    "status": "UNBIDDEN",
-    "soldPrice": 0,
-    "soldTo": null,
-    "soldToName": null,
-    "set": "AL5",
-    "setName": "All-Rounder Set 5",
-    "cappedStatus": "Capped"
-  },
-  {
     "id": "106e5470-f06c-4d8c-ba1f-f8b59335303e",
     "name": "Kyle Mayers",
     "role": "All-Rounder",
@@ -5941,21 +5910,6 @@
     "cappedStatus": "Uncapped"
   },
   {
-    "id": "8dee9af9-a468-4f07-ae31-4de9687f7eaa",
-    "name": "Akash Singh",
-    "role": "Wicketkeeper",
-    "nationality": "India",
-    "basePrice": 30,
-    "photoUrl": "https://static.cricbuzz.com/a/img/v1/i1/c578387/i.jpg?d=low&p=gthumb",
-    "status": "UNBIDDEN",
-    "soldPrice": 0,
-    "soldTo": null,
-    "soldToName": null,
-    "set": "UWK5",
-    "setName": "Uncapped Wicketkeeper Set 5",
-    "cappedStatus": "Uncapped"
-  },
-  {
     "id": "627c7756-b535-4890-bf04-0e546e2ad300",
     "name": "Tejasvi Singh",
     "role": "Wicketkeeper",
@@ -6153,21 +6107,6 @@
   {
     "id": "c285058e-de67-4d96-9f92-f3009b8d367a",
     "name": "Shivam Shukla",
-    "role": "Bowler",
-    "nationality": "India",
-    "basePrice": 30,
-    "photoUrl": "https://static.cricbuzz.com/a/img/v1/i1/c182026/i.jpg?d=low&p=gthumb",
-    "status": "UNBIDDEN",
-    "soldPrice": 0,
-    "soldTo": null,
-    "soldToName": null,
-    "set": "USP5",
-    "setName": "Uncapped Spin Bowler Set 5",
-    "cappedStatus": "Uncapped"
-  },
-  {
-    "id": "1c7e0de0-fe85-478c-9371-03283674a2bc",
-    "name": "Himanshu Singh",
     "role": "Bowler",
     "nationality": "India",
     "basePrice": 30,

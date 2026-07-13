@@ -252,8 +252,8 @@ export class PostAuctionAnalysis implements OnDestroy {
       });
       this.toast.success('AI Draft Analysis is ready!');
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Analysis failed. Please try again.';
-      this.toast.error(msg);
+      console.error('AI Draft Analysis failed:', e);
+      this.toast.error('Seems some technical issue. Please retry AI analysis again.');
     } finally {
       this.generating.set(false);
     }

@@ -84,7 +84,7 @@ export class Landing {
     },
     {
       title: 'Accelerated Shortlist Phase',
-      description: 'When every manager hits the 18-player minimum, the host can start Accelerated Mode. Bidding pauses while managers select target players from the remaining pool. A shortlist is compiled to finish the draft fast.',
+      description: 'When at least one manager hits the 18-player minimum, the host can start Accelerated Mode. Bidding pauses while managers select target players from the remaining pool. A shortlist is compiled to finish the draft fast.',
       icon: 'M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z',
       badge: '04 / Acceleration'
     },

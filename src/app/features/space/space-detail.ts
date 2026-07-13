@@ -73,6 +73,29 @@ export function getSetLabel(setCode: string): string {
   return `${base} ${p.num}`;
 }
 
+export function getBowlerSubtype(player: AuctionPlayer): 'Spinner' | 'Fast Bowler' {
+  const setCode = player.set || '';
+  if (setCode.startsWith('SP') || setCode.startsWith('USP')) {
+    return 'Spinner';
+  }
+  if (setCode.startsWith('M')) {
+    const spinMarquees = ['Yuzvendra Chahal', 'Kuldeep Yadav', 'Rashid Khan', 'Varun Chakaravarthy'];
+    return spinMarquees.includes(player.name) ? 'Spinner' : 'Fast Bowler';
+  }
+  return 'Fast Bowler';
+}
+
+export function matchesAccelerateRole(p: AuctionPlayer, role: string): boolean {
+  if (role === 'ALL') return true;
+  if (role === 'Spinner') {
+    return p.role === 'Bowler' && getBowlerSubtype(p) === 'Spinner';
+  }
+  if (role === 'Fast Bowler') {
+    return p.role === 'Bowler' && getBowlerSubtype(p) === 'Fast Bowler';
+  }
+  return p.role === role;
+}
+
 import { RulesBoardComponent } from '../../shared/components/rules-board';
 import { FeatureTourComponent } from '../../shared/components/feature-tour';
 import { WordmarkComponent } from '../../shared/components/wordmark';
@@ -181,6 +204,12 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     return plist.find(p => p.uid === u.uid) || null;
   });
 
+  protected readonly myBudget = computed(() => this.myParticipant()?.budget ?? 0);
+  protected readonly myOverseasCount = computed(() => {
+    const myP = this.myParticipant();
+    return myP ? this.getOverseasCount(myP.uid) : 0;
+  });
+
   protected readonly hasSelectedTeam = computed(() => {
     const p = this.myParticipant();
     return !!p && !!p.teamId;
@@ -283,7 +312,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   protected readonly acceleratePhase = computed(() => this.space()?.acceleratePhase ?? null);
 
   /** Roles available as filter chips in the selection modal. */
-  protected readonly accelerateRoles = ['ALL', 'Batsman', 'All-Rounder', 'Wicketkeeper', 'Bowler'] as const;
+  protected readonly accelerateRoles = ['ALL', 'Batsman', 'All-Rounder', 'Wicketkeeper', 'Fast Bowler', 'Spinner'] as const;
 
   protected readonly showAccelerateConfirm = signal(false);
   protected readonly accelerateLimitError = signal<string[]>([]);
@@ -292,6 +321,36 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   protected readonly acceleratePicked = signal<Set<string>>(new Set());
   protected readonly accelerateSearch = signal('');
   protected readonly accelerateRoleFilter = signal<string>('ALL');
+  protected readonly accelerateSelectionFilter = signal<'ALL' | 'SELECTED' | 'UNSELECTED'>('ALL');
+
+  protected readonly accelerateDisabledPlayerIds = computed(() => {
+    const disabledIds = new Set<string>();
+    const myP = this.myParticipant();
+    if (!myP) {
+      const plist = this.players() || [];
+      return new Set(plist.map(p => p.id));
+    }
+
+    const plist = this.players() || [];
+    const myOverseasCount = this.myOverseasCount();
+    const picked = this.acceleratePicked();
+    const budget = this.myBudget();
+
+    for (const p of plist) {
+      if (picked.has(p.id)) continue;
+      if (p.basePrice > budget) {
+        disabledIds.add(p.id);
+        continue;
+      }
+      const isOverseas = p.nationality.toLowerCase() !== 'india';
+      if (isOverseas && myOverseasCount >= 8) {
+        disabledIds.add(p.id);
+      }
+    }
+
+    return disabledIds;
+  });
+
   protected readonly hasSubmittedPicks = signal(false);
   protected readonly submittingPicks = signal(false);
   protected readonly finishingAccelerate = signal(false);
@@ -326,8 +385,18 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
 
     const role = this.accelerateRoleFilter();
     const q = this.accelerateSearch().trim().toLowerCase();
+    const selFilter = this.accelerateSelectionFilter();
+    const picked = this.acceleratePicked();
+
     let filtered = out;
-    if (role !== 'ALL') filtered = filtered.filter(p => p.role === role);
+    if (role !== 'ALL') {
+      filtered = filtered.filter(p => matchesAccelerateRole(p, role));
+    }
+    if (selFilter === 'SELECTED') {
+      filtered = filtered.filter(p => picked.has(p.id));
+    } else if (selFilter === 'UNSELECTED') {
+      filtered = filtered.filter(p => !picked.has(p.id));
+    }
     if (q) {
       filtered = filtered.filter(p =>
         p.name.toLowerCase().includes(q) ||
@@ -745,6 +814,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
           this.hasSubmittedPicks.set(false);
           this.accelerateSearch.set('');
           this.accelerateRoleFilter.set('ALL');
+          this.accelerateSelectionFilter.set('ALL');
         }
       }
     });
@@ -1240,20 +1310,17 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     this.showAccelerateConfirm.set(true);
   }
 
-  /** Host confirms: request accelerate (finishes current player first if any). */
   protected async confirmAccelerate(): Promise<void> {
     const managers = this.participants() || [];
-    const underLimit: string[] = [];
+    const hasAtLeastOneWith18 = managers.some(m => this.getBoughtPlayers(m.uid).length >= 0);
 
-    for (const m of managers) {
-      const boughtCount = this.getBoughtPlayers(m.uid).length;
-      if (boughtCount < 18) {
+    if (!hasAtLeastOneWith18) {
+      const underLimit: string[] = [];
+      for (const m of managers) {
+        const boughtCount = this.getBoughtPlayers(m.uid).length;
         const cleanName = m.displayName.split(' (')[0];
         underLimit.push(`${cleanName} (${boughtCount}/18)`);
       }
-    }
-
-    if (underLimit.length > 0) {
       this.showAccelerateConfirm.set(false);
       this.accelerateLimitError.set(underLimit);
       return;
@@ -1286,13 +1353,20 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     this.accelerateRoleFilter.set(role);
   }
 
+  protected toggleSelectionFilter(type: 'SELECTED' | 'UNSELECTED'): void {
+    if (this.accelerateSelectionFilter() === type) {
+      this.accelerateSelectionFilter.set('ALL');
+    } else {
+      this.accelerateSelectionFilter.set(type);
+    }
+  }
+
   /** Count of selectable players for a given role chip. */
   protected accelerateRoleCount(role: string): number {
     const plist = this.players() || [];
     const currentId = this.space()?.currentPlayerId;
     const base = plist.filter(p => p.id !== currentId && (p.status === 'UNBIDDEN' || p.status === 'UNSOLD'));
-    if (role === 'ALL') return base.length;
-    return base.filter(p => p.role === role).length;
+    return base.filter(p => matchesAccelerateRole(p, role)).length;
   }
 
   /** Participant submits (or re-submits) their picks. One RTD write. */
@@ -1318,8 +1392,29 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   protected async finishAccelerate(): Promise<void> {
     this.finishingAccelerate.set(true);
     try {
+      // 1. Auto-submit host's own local picks first (if any) to ensure they are not lost
+      const hostPicks = [...this.acceleratePicked()];
+      if (hostPicks.length > 0) {
+        await this.auctionService.submitAcceleratePicks(this.spaceId, hostPicks);
+        this.hasSubmittedPicks.set(true);
+      }
+
+      // 2. Delay for 1.5 seconds to let any pending participant DB writes settle
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
       const count = await this.auctionService.finishAccelerate(this.spaceId);
       this.toast.success(`Accelerated Set created with ${count} players!`);
+
+      // Wait for local Firestore state to sync to 'ACTIVE' phase
+      let attempts = 0;
+      while (attempts < 20) {
+        if (this.space()?.acceleratePhase === 'ACTIVE') {
+          break;
+        }
+        await new Promise(resolve => setTimeout(resolve, 300));
+        attempts++;
+      }
+
       // The ACTIVE reveal modal sequence shows for everyone; the host auto-starts the first
       // player right after both stages of the modal sequence complete (7.0 seconds).
       setTimeout(() => {
