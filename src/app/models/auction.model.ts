@@ -75,3 +75,14 @@ export interface BidLog {
   isSold?: boolean;
   isUnsold?: boolean;
 }
+
+export interface ChatMessage {
+  id?: string;
+  senderId: string;
+  senderName: string;
+  photoURL?: string | null;
+  teamId?: string | null;
+  message: string;
+  timestamp?: number;
+  reactions?: Record<string, Record<string, boolean>>; // emoji -> uid -> true
+}

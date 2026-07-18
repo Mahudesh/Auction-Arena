@@ -17,10 +17,10 @@ import {
   updateDoc
 } from '@angular/fire/firestore';
 import { Observable, from, switchMap, map } from 'rxjs';
-import { getDatabase, ref as rtdRef, set as rtdSet, get as rtdGet, remove as rtdRemove, onValue, runTransaction as runRtdTransaction } from 'firebase/database';
+import { getDatabase, ref as rtdRef, set as rtdSet, get as rtdGet, remove as rtdRemove, onValue, runTransaction as runRtdTransaction, push as rtdPush, serverTimestamp } from 'firebase/database';
 import { AuthService } from './auth.service';
 import { LoggerService } from './logger.service';
-import { AuctionPlayer, AuctionParticipant, AcceleratePick } from '../../models/auction.model';
+import { AuctionPlayer, AuctionParticipant, AcceleratePick, ChatMessage } from '../../models/auction.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuctionService {
@@ -704,7 +704,8 @@ export class AuctionService {
     try {
       await Promise.all([
         rtdSet(rtdRef(db, `spaces/${spaceId}/biddingState`), null),
-        rtdRemove(rtdRef(db, `spaces/${spaceId}/acceleratePicks`))
+        rtdRemove(rtdRef(db, `spaces/${spaceId}/acceleratePicks`)),
+        rtdRemove(rtdRef(db, `spaces/${spaceId}/chats`))
       ]);
     } catch (err) {
       console.warn('Failed to clear RTD in closeAndDestroyAuction:', err);
@@ -743,8 +744,11 @@ export class AuctionService {
       biddingEndTime: null,
       recentBids: []
     });
-    // Clean up any leftover accelerate picks
-    await rtdRemove(rtdRef(db, `spaces/${spaceId}/acceleratePicks`));
+    // Clean up any leftover accelerate picks and chats
+    await Promise.all([
+      rtdRemove(rtdRef(db, `spaces/${spaceId}/acceleratePicks`)),
+      rtdRemove(rtdRef(db, `spaces/${spaceId}/chats`))
+    ]);
     this.logger.logEvent('auction_concluded', { spaceId });
   }
 
@@ -901,5 +905,79 @@ export class AuctionService {
       }
       transaction.update(spaceRef, { bidTimer: seconds });
     });
+  }
+
+  /**
+   * Watch live room chat messages from RTDB, sorted by timestamp ascending
+   */
+  watchChatMessages(spaceId: string): Observable<ChatMessage[]> {
+    const db = getDatabase();
+    const chatRef = rtdRef(db, `spaces/${spaceId}/chats`);
+    return new Observable<ChatMessage[]>((subscriber) => {
+      const unsub = onValue(chatRef, (snap) => {
+        if (!snap.exists()) {
+          subscriber.next([]);
+          return;
+        }
+        const val = snap.val();
+        const messages: ChatMessage[] = Object.entries(val).map(([id, data]: [string, any]) => ({
+          id,
+          ...data,
+        }));
+        messages.sort((a, b) => {
+          const tA = a.timestamp || 0;
+          const tB = b.timestamp || 0;
+          if (tA !== tB) return tA - tB;
+          return (a.id || '').localeCompare(b.id || '');
+        });
+        subscriber.next(messages);
+      }, (err) => subscriber.error(err));
+      return () => unsub();
+    });
+  }
+
+  /**
+   * Send a custom chat message into the room's RTDB chats node
+   */
+  async sendChatMessage(
+    spaceId: string,
+    messageText: string,
+    teamId: string | null,
+    photoURL: string | null
+  ): Promise<void> {
+    const user = this.auth.currentUser();
+    if (!user) throw new Error('Not signed in');
+
+    const db = getDatabase();
+    const chatRef = rtdRef(db, `spaces/${spaceId}/chats`);
+    const newMsgRef = rtdPush(chatRef);
+
+    await rtdSet(newMsgRef, {
+      senderId: user.uid,
+      senderName: user.displayName || 'Bidder',
+      photoURL,
+      teamId,
+      message: messageText.trim(),
+      timestamp: serverTimestamp(),
+    });
+  }
+
+  /**
+   * Toggle a reaction to a specific chat message inside RTDB
+   */
+  async toggleMessageReaction(spaceId: string, messageId: string, emoji: string): Promise<void> {
+    const user = this.auth.currentUser();
+    if (!user) throw new Error('Not signed in');
+
+    const db = getDatabase();
+    const reactionRef = rtdRef(db, `spaces/${spaceId}/chats/${messageId}/reactions/${emoji}/${user.uid}`);
+    
+    // Toggle reaction value
+    const snap = await rtdGet(reactionRef);
+    if (snap.exists() && snap.val() === true) {
+      await rtdSet(reactionRef, null);
+    } else {
+      await rtdSet(reactionRef, true);
+    }
   }
 }

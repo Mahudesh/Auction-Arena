@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal, effect, untracked, OnDestroy, HostListener } from '@angular/core';
+import { Component, computed, inject, signal, effect, untracked, OnDestroy, HostListener, ViewChild, ElementRef, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import 'emoji-picker-element';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, NavigationStart } from '@angular/router';
@@ -15,7 +16,7 @@ import { BreakpointService } from '../../core/services/breakpoint.service';
 import { LoggerService } from '../../core/services/logger.service';
 import { Announcement, REACTION_EMOJIS } from '../../models/announcement.model';
 import { AppUser } from '../../models/user.model';
-import { AuctionPlayer, AuctionParticipant, AcceleratePick, IPL_TEAMS, IPLTeam } from '../../models/auction.model';
+import { AuctionPlayer, AuctionParticipant, AcceleratePick, IPL_TEAMS, IPLTeam, ChatMessage } from '../../models/auction.model';
 import { CanDeactivateComponent } from '../../core/guards/auction-leave.guard';
 import confetti from 'canvas-confetti';
 
@@ -104,6 +105,7 @@ import { WordmarkComponent } from '../../shared/components/wordmark';
   selector: 'app-space-detail',
   imports: [FormsModule, DatePipe, RulesBoardComponent, FeatureTourComponent, WordmarkComponent],
   templateUrl: './space-detail.html',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   private readonly route = inject(ActivatedRoute);
@@ -133,7 +135,33 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
 
   // --- Navigation Tabs ---
   protected readonly activeTab = signal<'auction' | 'chat'>('auction');
-  protected readonly mobileTab = signal<'logs' | 'upcoming' | 'franchises'>('logs');
+  protected readonly mobileTab = signal<'chat' | 'logs' | 'upcoming' | 'franchises'>('chat');
+  protected readonly desktopTab = signal<'chat' | 'logs'>('chat');
+
+  @ViewChild('chatScrollContainer') private chatScrollContainer!: ElementRef;
+  protected readonly chatText = signal<string>('');
+  protected readonly chatMessages = toSignal(this.auctionService.watchChatMessages(this.spaceId), { initialValue: [] as ChatMessage[] });
+  protected readonly showEmojiPicker = signal<boolean>(false);
+  protected readonly activeReactionMenuId = signal<string | null>(null);
+  private prevMessagesLength = 0;
+  private lastDesktopTab = 'chat';
+  private lastMobileTab = 'chat';
+  private lastActiveTab = 'auction';
+
+  protected readonly lastReadChatCount = signal<number>(0);
+  protected readonly lastReadBidCount = signal<number>(0);
+
+  protected readonly unreadChatCount = computed(() => {
+    const total = this.chatMessages()?.length || 0;
+    const read = this.lastReadChatCount();
+    return total > read ? (total - read) : 0;
+  });
+
+  protected readonly unreadBidCount = computed(() => {
+    const total = this.bids()?.length || 0;
+    const read = this.lastReadBidCount();
+    return total > read ? (total - read) : 0;
+  });
 
   // --- IPL Team & Overlay Signals ---
   protected readonly iplTeams = IPL_TEAMS;
@@ -526,7 +554,41 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     }
   };
 
-  constructor() {
+   constructor() {
+    // Scroll to bottom when messages update or tabs switch to chat
+    effect(() => {
+      const msgs = this.chatMessages();
+      const dTab = this.desktopTab();
+      const mTab = this.mobileTab();
+      const aTab = this.activeTab();
+      const len = msgs?.length || 0;
+      untracked(() => {
+        const tabChanged = dTab !== this.lastDesktopTab || mTab !== this.lastMobileTab || aTab !== this.lastActiveTab;
+        if (len > this.prevMessagesLength || tabChanged) {
+          this.scrollToBottom();
+        }
+        this.prevMessagesLength = len;
+        this.lastDesktopTab = dTab;
+        this.lastMobileTab = mTab;
+        this.lastActiveTab = aTab;
+      });
+    });
+
+    // Sync read count when tabs are active
+    effect(() => {
+      const dTab = this.desktopTab();
+      const mTab = this.mobileTab();
+      const chatLen = this.chatMessages()?.length || 0;
+      const bidsLen = this.bids()?.length || 0;
+
+      if (dTab === 'chat' || mTab === 'chat') {
+        untracked(() => this.lastReadChatCount.set(chatLen));
+      }
+      if (dTab === 'logs' || mTab === 'logs') {
+        untracked(() => this.lastReadBidCount.set(bidsLen));
+      }
+    });
+
     // Reactive updates for timer, auto-join participant, and text-to-speech triggers
     // Automatically register user as a bidder when in the auction tab
     effect(() => {
@@ -1218,6 +1280,150 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
       console.error('Auto close failed:', err);
       this.closingPlayer.set(false);
     }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (this.showEmojiPicker() && !target.closest('emoji-picker') && !target.closest('.emoji-toggle-btn')) {
+      this.showEmojiPicker.set(false);
+    }
+    if (this.activeReactionMenuId() && !target.closest('.reaction-menu-trigger') && !target.closest('.reaction-popup')) {
+      this.activeReactionMenuId.set(null);
+    }
+  }
+
+  protected scrollToBottom(): void {
+    try {
+      setTimeout(() => {
+        if (this.chatScrollContainer) {
+          const el = this.chatScrollContainer.nativeElement;
+          el.scrollTop = el.scrollHeight;
+        }
+      }, 50);
+    } catch (err) {}
+  }
+
+  protected async sendChat(): Promise<void> {
+    const text = this.chatText().trim();
+    if (!text) return;
+
+    const myP = this.myParticipant();
+    const teamId = myP ? (myP.teamId ?? null) : null;
+    const photoURL = this.user()?.photoURL ?? null;
+
+    try {
+      await this.auctionService.sendChatMessage(this.spaceId, text, teamId, photoURL);
+      this.chatText.set('');
+      this.showEmojiPicker.set(false);
+      this.scrollToBottom();
+    } catch (err: any) {
+      console.error('Failed to send chat message:', err);
+      this.toast.error('Unable to send message. Please try again.');
+    }
+  }
+
+  protected onEmojiSelect(event: any): void {
+    const emoji = event.detail?.unicode;
+    if (emoji) {
+      this.chatText.set(this.chatText() + emoji);
+    }
+  }
+
+  protected toggleEmojiPicker(event: Event): void {
+    event.stopPropagation();
+    this.showEmojiPicker.update(v => !v);
+  }
+
+  protected async reactToMessage(messageId: string, emoji: string): Promise<void> {
+    try {
+      await this.auctionService.toggleMessageReaction(this.spaceId, messageId, emoji);
+      this.activeReactionMenuId.set(null);
+    } catch (err: any) {
+      console.error('Failed to toggle message reaction:', err);
+      this.toast.error('Unable to update reaction. Please try again.');
+    }
+  }
+
+  private lastClickTime = 0;
+  private lastClickMessageId = '';
+  private touchTimeout: any = null;
+  private touchStartX = 0;
+  private touchStartY = 0;
+  private touchPreventClick = false;
+
+  protected onTouchStart(event: TouchEvent, msg: any): void {
+    const touch = event.touches[0];
+    this.touchStartX = touch.clientX;
+    this.touchStartY = touch.clientY;
+    this.touchPreventClick = false;
+
+    if (this.touchTimeout) {
+      clearTimeout(this.touchTimeout);
+    }
+
+    this.touchTimeout = setTimeout(() => {
+      if (msg.id) {
+        this.activeReactionMenuId.set(msg.id);
+        this.touchPreventClick = true;
+        if (navigator.vibrate) {
+          navigator.vibrate(50);
+        }
+      }
+    }, 600); // 600ms long press duration is the sweet spot
+  }
+
+  protected onTouchEnd(event: TouchEvent): void {
+    if (this.touchTimeout) {
+      clearTimeout(this.touchTimeout);
+      this.touchTimeout = null;
+    }
+  }
+
+  protected onTouchMove(event: TouchEvent): void {
+    const touch = event.touches[0];
+    const diffX = Math.abs(touch.clientX - this.touchStartX);
+    const diffY = Math.abs(touch.clientY - this.touchStartY);
+    // Cancel the timer if the user moves their finger significantly (e.g. scrolling)
+    if (diffX > 10 || diffY > 10) {
+      if (this.touchTimeout) {
+        clearTimeout(this.touchTimeout);
+        this.touchTimeout = null;
+      }
+    }
+  }
+
+  protected onMessageClick(msg: any, isMe: boolean): void {
+    if (this.touchPreventClick) {
+      this.touchPreventClick = false;
+      return;
+    }
+    if (isMe || !msg.id) return;
+    const now = Date.now();
+    if (msg.id === this.lastClickMessageId && now - this.lastClickTime < 300) {
+      this.reactToMessage(msg.id, '👍');
+      this.lastClickTime = 0;
+      this.lastClickMessageId = '';
+    } else {
+      this.lastClickTime = now;
+      this.lastClickMessageId = msg.id;
+    }
+  }
+
+  protected getReactionUsersCount(reactions: Record<string, Record<string, boolean>> | undefined, emoji: string): number {
+    if (!reactions || !reactions[emoji]) return 0;
+    return Object.keys(reactions[emoji]).length;
+  }
+
+  protected hasChatReacted(reactions: Record<string, Record<string, boolean>> | undefined, emoji: string): boolean {
+    const u = this.user();
+    if (!u || !reactions || !reactions[emoji]) return false;
+    return !!reactions[emoji][u.uid];
+  }
+
+  protected getReactionEmojis(reactions: Record<string, Record<string, boolean>> | undefined): string[] {
+    if (!reactions) return [];
+    return Object.keys(reactions).filter(emoji => this.getReactionUsersCount(reactions, emoji) > 0);
   }
 
   // --- Host Dashboard Operations ---

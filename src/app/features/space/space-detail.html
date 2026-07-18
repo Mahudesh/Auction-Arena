@@ -631,101 +631,209 @@
               }
             </div>
           </div>
-
-          <!-- Lower Half: Live Bidding Log -->
-          <div class="flex-1 min-h-0 rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden flex flex-col">
-            <div
-              class="border-b border-slate-800 px-4 py-3.5 bg-slate-950/60 flex items-center justify-between shrink-0">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-350 flex items-center gap-2">
-                <span>💬</span> Live Bidding Log
-              </h3>
-              <span class="h-2 w-2 rounded-full bg-red-500 animate-ping"></span>
+          <!-- Lower Half: Room Chat & Live Bidding Log Tabs -->
+          <div class="flex-1 min-h-0 rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden flex flex-col relative">
+            <!-- Tab Headers -->
+            <div class="border-b border-slate-800 px-3 py-2 bg-slate-955/60 flex items-center justify-between shrink-0">
+              <div class="flex gap-2">
+                <button type="button" (click)="desktopTab.set('chat')"
+                  [class]="'px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition duration-150 ' + (desktopTab() === 'chat' ? 'bg-indigo-650 text-white shadow shadow-indigo-650/25' : 'text-slate-400 hover:text-slate-200')">
+                  💬 Chat
+                  @if (unreadChatCount() > 0) {
+                    <span class="ml-1 px-1.5 py-0.2 bg-red-600 text-white text-[8px] rounded-full font-bold animate-pulse">{{ unreadChatCount() }}</span>
+                  }
+                </button>
+                <button type="button" (click)="desktopTab.set('logs')"
+                  [class]="'px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition duration-150 ' + (desktopTab() === 'logs' ? 'bg-indigo-650 text-white shadow shadow-indigo-650/25' : 'text-slate-400 hover:text-slate-200')">
+                  📊 Bidding Log
+                  @if (unreadBidCount() > 0) {
+                    <span class="ml-1 px-1.5 py-0.2 bg-red-600 text-white text-[8px] rounded-full font-bold animate-pulse">{{ unreadBidCount() }}</span>
+                  }
+                </button>
+              </div>
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-500/25 border border-emerald-500/60 flex items-center justify-center">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              </span>
             </div>
 
-            <div class="p-4 overflow-y-auto flex-1 space-y-3 font-medium text-slate-200" appAutoAnimate>
-              @for (log of bids(); track log.id) {
-              @if (log.isSold) {
-              <div
-                class="bg-slate-950/80 rounded-xl p-3 border border-emerald-500/30 shadow-[0_0_8px_rgba(16,185,129,0.15)] relative overflow-hidden">
-                <div
-                  class="absolute top-0 right-0 px-2 bg-emerald-600 text-[8px] font-black uppercase text-white rounded-bl-lg">
-                  SOLD
-                </div>
-                <div class="flex items-center gap-2.5">
-                  <span class="text-2xl shrink-0 flex items-center justify-center">
-                    @if (getTeamLogoUrl(log.bidderTeamId); as logoUrl) {
-                      <img [src]="logoUrl" alt="" class="w-6 h-6 object-contain" />
-                    } @else {
-                      {{ getTeamLogo(log.bidderTeamId) }}
+            <!-- TAB CONTENT: Chat -->
+            @if (desktopTab() === 'chat') {
+              <!-- Chat Messages List -->
+              <div #chatScrollContainer class="p-4 overflow-y-auto flex-1 space-y-4 scroll-smooth bg-[#080d16]/30 relative" style="background-image: radial-gradient(rgba(99, 102, 241, 0.02) 1px, transparent 0); background-size: 16px 16px;">
+                @for (msg of chatMessages(); track msg.id; let first = $first) {
+                  @let isMe = msg.senderId === user()?.uid;
+                  <div class="flex items-start gap-2.5" [class.justify-end]="isMe" [class.justify-start]="!isMe">
+                    <!-- Avatar for others -->
+                    @if (!isMe) {
+                      <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700/60 overflow-hidden shrink-0 flex items-center justify-center shadow-inner">
+                        @if (msg.photoURL) {
+                          <img [src]="msg.photoURL" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+                        } @else {
+                          <span class="text-[11px] font-bold text-slate-355">{{ msg.senderName.charAt(0) }}</span>
+                        }
+                      </div>
                     }
-                  </span>
-                  <div class="min-w-0">
-                    <p class="text-xs font-bold text-white leading-tight">
-                      <span class="text-emerald-400 font-extrabold uppercase">{{ log.playerName }}</span>
-                    </p>
-                    <p class="text-[9.5px] text-slate-300 mt-1">
-                      Acquired by <span class="font-extrabold text-white">{{ log.bidderName }}</span> for
-                      <span class="font-black text-emerald-400 font-mono">{{ formatPrice(log.amount) }}</span>
-                    </p>
-                  </div>
-                </div>
-                <span class="absolute bottom-1 right-2 text-[8px] text-slate-500">{{ log.timestamp?.toMillis() |
-                  date:'h:mm:ss a' }}</span>
-              </div>
-              } @else if (log.isUnsold) {
-              <div
-                class="bg-slate-950/80 rounded-xl p-3 border border-rose-500/30 shadow-[0_0_8px_rgba(244,63,94,0.15)] relative overflow-hidden">
-                <div
-                  class="absolute top-0 right-0 px-2 bg-rose-600 text-[8px] font-black uppercase text-white rounded-bl-lg">
-                  UNSOLD
-                </div>
-                <div class="flex items-center gap-2.5">
-                  <span class="text-2xl shrink-0">🏏</span>
-                  <div class="min-w-0">
-                    <p class="text-xs font-bold text-white leading-tight">
-                      <span class="text-rose-400 font-extrabold uppercase">{{ log.playerName }}</span>
-                    </p>
-                    <p class="text-[9.5px] text-slate-300 mt-1">
-                      Passed without any bids.
-                    </p>
-                  </div>
-                </div>
-                <span class="absolute bottom-1 right-2 text-[8px] text-slate-500">{{ log.timestamp?.toMillis() |
-                  date:'h:mm:ss a' }}</span>
-              </div>
-              } @else {
-              <div
-                class="bg-slate-950/50 rounded-xl p-3 border border-slate-900/50 flex items-start justify-between gap-3 text-xs">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-lg shrink-0 flex items-center justify-center">
-                      @if (getTeamLogoUrl(log.bidderTeamId); as logoUrl) {
-                        <img [src]="logoUrl" alt="" class="w-5 h-5 object-contain" />
-                      } @else {
-                        {{ getTeamLogo(log.bidderTeamId) }}
+
+                    <!-- Message Bubble & Reaction Wrapper -->
+                    <div class="relative group/msg flex flex-col" [class.items-end]="isMe" [class.items-start]="!isMe">
+                      <!-- Wrapper for bubble and reaction trigger to align them side-by-side like WhatsApp -->
+                      <div class="flex items-center gap-2" [class.flex-row-reverse]="isMe">
+                        <div (click)="onMessageClick(msg, isMe)" (touchstart)="onTouchStart($event, msg)" (touchend)="onTouchEnd($event)" (touchmove)="onTouchMove($event)" [class]="'px-3.5 py-2 relative max-w-[260px] shadow-lg leading-normal transition select-none cursor-pointer ' +
+                          (isMe ? 'bg-indigo-950/80 rounded-2xl rounded-tr-none border border-indigo-500/30 shadow-[0_0_15px_rgba(99,102,241,0.15)]' : 'bg-slate-900/90 rounded-2xl rounded-tl-none border border-slate-800')">
+                          
+                          <!-- Header Username & Team for others -->
+                          @if (!isMe) {
+                            <span class="text-[9.5px] font-black text-indigo-400 block mb-0.5 tracking-wide truncate max-w-[170px]">
+                              {{ msg.senderName }} 
+                              @if (msg.teamId) {
+                                <span class="text-[8px] bg-slate-955/80 px-1 py-0.2 rounded text-slate-455 uppercase font-black ml-1 select-none">
+                                  {{ msg.teamId }}
+                                </span>
+                              }
+                            </span>
+                          }
+
+                          <!-- Message Text -->
+                          <p class="break-words text-slate-100 text-[13px] font-medium leading-snug">{{ msg.message }}</p>
+
+                          <!-- Floating Reaction Selector Menu (WhatsApp style picker popup) -->
+                          @if (activeReactionMenuId() === msg.id) {
+                            <div [class]="'absolute bg-[#182229] border border-[#222e35] rounded-full px-2 py-1 shadow-2xl flex gap-1.5 z-50 reaction-popup ' +
+                              (first ? 'top-full mt-2' : 'bottom-full mb-2') + (isMe ? ' right-0' : ' left-0')">
+                              @for (emoji of ['😂', '😎', '😁', '🔥', '💸']; track emoji) {
+                                <button type="button" (click)="reactToMessage(msg.id!, emoji)"
+                                  class="text-sm hover:scale-125 transition duration-150 p-1 flex items-center justify-center rounded-full hover:bg-slate-700/50 cursor-pointer">
+                                  {{ emoji }}
+                                </button>
+                              }
+                            </div>
+                          }
+                        </div>
+
+                        <!-- Hover Action Trigger Button (Smiley trigger outside the bubble) -->
+                        <button type="button" (click)="activeReactionMenuId.set(msg.id!)"
+                          class="reaction-menu-trigger opacity-0 group-hover/msg:opacity-100 transition duration-150 h-6 w-6 rounded-full bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-xs text-slate-400 hover:text-white hover:bg-slate-700 shadow-md cursor-pointer shrink-0">
+                          😊
+                        </button>
+                      </div>
+
+                      <!-- Render Message Reactions below the bubble -->
+                      @if (getReactionEmojis(msg.reactions).length > 0) {
+                        <div class="flex flex-wrap gap-1 mt-1 shrink-0 z-10">
+                          @for (emoji of getReactionEmojis(msg.reactions); track emoji) {
+                            <button type="button" (click)="reactToMessage(msg.id!, emoji)"
+                              [class]="'flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] border transition duration-150 active:scale-90 ' +
+                                (hasChatReacted(msg.reactions, emoji) ? 'bg-indigo-650/40 border-indigo-500 text-white' : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white')">
+                              <span>{{ emoji }}</span>
+                              <span class="font-bold font-mono">{{ getReactionUsersCount(msg.reactions, emoji) }}</span>
+                            </button>
+                          }
+                        </div>
                       }
-                    </span>
-                    <span class="font-black text-white truncate">{{ log.bidderName }}</span>
+                    </div>
                   </div>
-                  <p class="text-[10px] text-slate-550 mt-1 leading-none">Placed bid for <span
-                      class="text-slate-300 font-bold">{{ log.playerName }}</span></p>
-                </div>
-                <div class="text-right shrink-0">
-                  <span
-                    class="font-mono font-black text-indigo-400 text-sm bg-slate-950 px-2 py-0.5 rounded border border-slate-800 block">
-                    {{ formatPrice(log.amount) }}
-                  </span>
-                  <span class="text-[8.5px] text-slate-555 block mt-1">{{ log.timestamp?.toMillis() | date:'h:mm:ss a'
-                    }}</span>
-                </div>
+                } @empty {
+                  <div class="h-full flex flex-col items-center justify-center text-center p-6 py-16">
+                    <span class="text-3xl mb-2.5 block select-none">💬</span>
+                    <h4 class="text-xs font-bold text-slate-355">Room Chat Empty</h4>
+                    <p class="text-[10px] text-slate-500 mt-1 max-w-[180px] leading-normal">Start the conversation! Type a message below to coordinate or banter.</p>
+                  </div>
+                }
               </div>
+
+              <!-- Emoji Picker popover container -->
+              @if (showEmojiPicker()) {
+                <div class="absolute bottom-[52px] left-3 z-50 shadow-2xl rounded-2xl overflow-hidden border border-[#222e35]" style="width: 280px; height: 260px;">
+                  <emoji-picker class="dark" (emoji-click)="onEmojiSelect($event)" style="width: 100%; height: 100%; --background: #111b21; --border-color: #222e35; --indicator-color: #6366f1; --button-active-background: #2a3942; --num-columns: 6; --emoji-size: 1rem; --category-emoji-size: 0.9rem;"></emoji-picker>
+                </div>
               }
-              } @empty {
-              <div class="text-center py-16 text-slate-550 text-xs font-medium">
-                No bids have been placed yet.
+
+              <!-- Chat Input Footer -->
+              <form (ngSubmit)="sendChat()" class="p-2.5 border-t border-slate-800 bg-slate-955/60 flex items-center gap-2 shrink-0">
+                <button type="button" (click)="toggleEmojiPicker($event)"
+                  class="emoji-toggle-btn h-8 w-8 rounded-lg border border-slate-800 bg-slate-900/60 hover:bg-slate-800 text-base text-slate-400 hover:text-white flex items-center justify-center transition shrink-0 cursor-pointer">
+                  😊
+                </button>
+                <input type="text" [(ngModel)]="chatText" name="chatText" placeholder="Type a message..." maxlength="200" autocomplete="off"
+                  class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+                <button type="submit" [disabled]="!chatText().trim()"
+                  class="bg-indigo-600 hover:bg-indigo-550 text-white rounded-lg px-3.5 py-2 font-bold text-xs transition duration-150 active:scale-95 disabled:opacity-40 shrink-0 cursor-pointer">
+                  Send
+                </button>
+              </form>
+            }
+
+            <!-- TAB CONTENT: Bidding Log -->
+            @if (desktopTab() === 'logs') {
+              <div class="p-4 overflow-y-auto flex-1 space-y-3 font-medium text-slate-200" appAutoAnimate>
+                @for (log of bids(); track log.id) {
+                  @if (log.isSold) {
+                    <div class="bg-slate-950/80 rounded-xl p-3 border border-emerald-500/30 shadow-[0_0_8px_rgba(16,185,129,0.15)] relative overflow-hidden">
+                      <div class="absolute top-0 right-0 px-2 bg-emerald-600 text-[8px] font-black uppercase text-white rounded-bl-lg">SOLD</div>
+                      <div class="flex items-center gap-2.5">
+                        <span class="text-2xl shrink-0 flex items-center justify-center">
+                          @if (getTeamLogoUrl(log.bidderTeamId); as logoUrl) {
+                            <img [src]="logoUrl" alt="" class="w-6 h-6 object-contain" />
+                          } @else {
+                            {{ getTeamLogo(log.bidderTeamId) }}
+                          }
+                        </span>
+                        <div class="min-w-0">
+                          <p class="text-xs font-bold text-white leading-tight">
+                            <span class="text-emerald-400 font-extrabold uppercase">{{ log.playerName }}</span>
+                          </p>
+                          <p class="text-[9.5px] text-slate-350 mt-1">
+                            Acquired by <span class="font-extrabold text-white">{{ log.bidderName }}</span> for
+                            <span class="font-black text-emerald-400 font-mono">{{ formatPrice(log.amount) }}</span>
+                          </p>
+                        </div>
+                      </div>
+                      <span class="absolute bottom-1 right-2 text-[8px] text-slate-500">{{ log.timestamp?.toMillis() | date:'h:mm:ss a' }}</span>
+                    </div>
+                  } @else if (log.isUnsold) {
+                    <div class="bg-slate-950/80 rounded-xl p-3 border border-rose-500/30 shadow-[0_0_8px_rgba(244,63,94,0.15)] relative overflow-hidden">
+                      <div class="absolute top-0 right-0 px-2 bg-rose-600 text-[8px] font-black uppercase text-white rounded-bl-lg">UNSOLD</div>
+                      <div class="flex items-center gap-2.5">
+                        <span class="text-2xl shrink-0">🏏</span>
+                        <div class="min-w-0">
+                          <p class="text-xs font-bold text-white leading-tight">
+                            <span class="text-rose-400 font-extrabold uppercase">{{ log.playerName }}</span>
+                          </p>
+                          <p class="text-[9.5px] text-slate-300 mt-1">
+                            Passed without any bids.
+                          </p>
+                        </div>
+                      </div>
+                      <span class="absolute bottom-1 right-2 text-[8px] text-slate-500">{{ log.timestamp?.toMillis() | date:'h:mm:ss a' }}</span>
+                    </div>
+                  } @else {
+                    <div class="bg-slate-950/50 rounded-xl p-3 border border-slate-900/50 flex items-start justify-between gap-3 text-xs">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-lg shrink-0 flex items-center justify-center">
+                            @if (getTeamLogoUrl(log.bidderTeamId); as logoUrl) {
+                              <img [src]="logoUrl" alt="" class="w-5 h-5 object-contain" />
+                            } @else {
+                              {{ getTeamLogo(log.bidderTeamId) }}
+                            }
+                          </span>
+                          <span class="font-black text-white truncate">{{ log.bidderName }}</span>
+                        </div>
+                        <p class="text-[10px] text-slate-555 mt-1 leading-none">Placed bid for <span class="text-slate-300 font-bold">{{ log.playerName }}</span></p>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <span class="font-mono font-black text-indigo-400 text-sm bg-slate-955 px-2 py-0.5 rounded border border-slate-800 block">{{ formatPrice(log.amount) }}</span>
+                        <span class="text-[8.5px] text-slate-555 block mt-1">{{ log.timestamp?.toMillis() | date:'h:mm:ss a' }}</span>
+                      </div>
+                    </div>
+                  }
+                } @empty {
+                  <div class="text-center py-16 text-slate-550 text-xs font-medium">
+                    No bids have been placed yet.
+                  </div>
+                }
               </div>
-              }
-            </div>
+            }
           </div>
         </div>
 
@@ -960,26 +1068,129 @@
 
           <!-- COLUMN 2: Tabs Content (7 cols) -->
           <div class="col-span-7 h-full flex flex-col min-h-0 bg-slate-900/20 rounded-2xl border border-slate-800/60 overflow-hidden">
-            
             <!-- Tab switches for Tablet -->
             <div class="shrink-0 flex items-center h-9 bg-slate-950/60 p-1 rounded-xl border border-slate-800/40 m-2 max-w-sm mx-auto w-full">
+              <button type="button" (click)="mobileTab.set('chat')"
+                [class]="'flex-1 h-7 flex items-center justify-center text-[10px] font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'chat' ? 'bg-indigo-650 text-white shadow shadow-indigo-650/25' : 'text-slate-400 hover:text-slate-200')">
+                Chat
+              </button>
               <button type="button" (click)="mobileTab.set('logs')"
-                [class]="'flex-1 h-7 flex items-center justify-center text-[10px] font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'logs' ? 'bg-indigo-600 text-white shadow shadow-indigo-600/25' : 'text-slate-400 hover:text-slate-200')">
+                [class]="'flex-1 h-7 flex items-center justify-center text-[10px] font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'logs' ? 'bg-indigo-650 text-white shadow shadow-indigo-650/25' : 'text-slate-400 hover:text-slate-200')">
                 Logs
               </button>
               <button type="button" (click)="mobileTab.set('upcoming')"
-                [class]="'flex-1 h-7 flex items-center justify-center text-[10px] font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'upcoming' ? 'bg-indigo-600 text-white shadow shadow-indigo-600/25' : 'text-slate-400 hover:text-slate-200')">
+                [class]="'flex-1 h-7 flex items-center justify-center text-[10px] font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'upcoming' ? 'bg-indigo-650 text-white shadow shadow-indigo-650/25' : 'text-slate-400 hover:text-slate-200')">
                 Upcoming ({{ upcomingPlayers().length }})
               </button>
               <button type="button" (click)="mobileTab.set('franchises')"
-                [class]="'flex-1 h-7 flex items-center justify-center text-[10px] font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'franchises' ? 'bg-indigo-600 text-white shadow shadow-indigo-600/25' : 'text-slate-400 hover:text-slate-200')">
+                [class]="'flex-1 h-7 flex items-center justify-center text-[10px] font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'franchises' ? 'bg-indigo-650 text-white shadow shadow-indigo-650/25' : 'text-slate-400 hover:text-slate-200')">
                 Franchises ({{ participants().length }})
               </button>
             </div>
 
             <!-- Scrollable Tab Content for Tablet -->
-            <div class="flex-1 overflow-y-auto p-3 min-h-0">
-              @if (mobileTab() === 'logs') {
+            <div class="flex-1 overflow-y-auto p-3 min-h-0 relative flex flex-col">
+              @if (mobileTab() === 'chat') {
+                <div class="flex-1 flex flex-col min-h-0 h-full">
+                  <div #chatScrollContainer class="p-3 overflow-y-auto flex-1 space-y-4 bg-[#080d16]/30 rounded-xl" style="height: calc(100vh - 400px); max-height: 480px;">
+                    @for (msg of chatMessages(); track msg.id; let first = $first) {
+                      @let isMe = msg.senderId === user()?.uid;
+                      <div class="flex items-start gap-2" [class.justify-end]="isMe" [class.justify-start]="!isMe">
+                        @if (!isMe) {
+                          <div class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700/60 overflow-hidden shrink-0 flex items-center justify-center">
+                            @if (msg.photoURL) {
+                              <img [src]="msg.photoURL" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+                            } @else {
+                              <span class="text-[10px] font-bold text-slate-350">{{ msg.senderName.charAt(0) }}</span>
+                            }
+                          </div>
+                        }
+
+                        <div class="relative group/msg flex flex-col" [class.items-end]="isMe" [class.items-start]="!isMe">
+                          <!-- Wrapper for bubble and reaction trigger to align them side-by-side like WhatsApp -->
+                          <div class="flex items-center gap-2" [class.flex-row-reverse]="isMe">
+                            <div (click)="onMessageClick(msg, isMe)" (touchstart)="onTouchStart($event, msg)" (touchend)="onTouchEnd($event)" (touchmove)="onTouchMove($event)" [class]="'px-3.5 py-2 relative max-w-[200px] shadow-lg leading-normal transition select-none cursor-pointer ' +
+                              (isMe ? 'bg-indigo-950/80 rounded-2xl rounded-tr-none border border-indigo-500/30 shadow-[0_0_15px_rgba(99,102,241,0.15)]' : 'bg-slate-900/90 rounded-2xl rounded-tl-none border border-slate-800')">
+                              @if (!isMe) {
+                                <span class="text-[9.5px] font-black text-indigo-400 block mb-0.5 tracking-wide truncate max-w-[130px]">
+                                  {{ msg.senderName }}
+                                  @if (msg.teamId) {
+                                    <span class="text-[8px] bg-slate-955/80 px-1 py-0.2 rounded text-slate-455 uppercase font-black ml-1 select-none">
+                                      {{ msg.teamId }}
+                                    </span>
+                                  }
+                                </span>
+                              }
+                              <!-- Message Text -->
+                              <p class="break-words text-slate-100 text-[13px] font-medium leading-snug">{{ msg.message }}</p>
+
+                              <!-- Floating Reaction Selector Menu (WhatsApp style picker popup) -->
+                              @if (activeReactionMenuId() === msg.id) {
+                                <div [class]="'absolute bg-[#182229] border border-[#222e35] rounded-full px-2 py-1 shadow-2xl flex gap-1.5 z-50 reaction-popup ' +
+                                  (first ? 'top-full mt-2' : 'bottom-full mb-2') + (isMe ? ' right-0' : ' left-0')">
+                                  @for (emoji of ['😂', '😎', '😁', '🔥', '💸']; track emoji) {
+                                    <button type="button" (click)="reactToMessage(msg.id!, emoji)"
+                                      class="text-sm hover:scale-125 transition duration-150 p-1 flex items-center justify-center rounded-full hover:bg-slate-700/50 cursor-pointer">
+                                      {{ emoji }}
+                                    </button>
+                                  }
+                                </div>
+                              }
+                            </div>
+
+                            <!-- Hover Action Trigger Button (Smiley trigger outside the bubble) -->
+                            <button type="button" (click)="activeReactionMenuId.set(msg.id!)"
+                              class="reaction-menu-trigger opacity-0 group-hover/msg:opacity-100 transition duration-150 h-5.5 w-5.5 rounded-full bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-[10px] text-slate-400 hover:text-white hover:bg-slate-700 shadow-md cursor-pointer shrink-0">
+                              😊
+                            </button>
+                          </div>
+
+                          <!-- Render Message Reactions below the bubble -->
+                          @if (getReactionEmojis(msg.reactions).length > 0) {
+                            <div class="flex flex-wrap gap-1 mt-1 shrink-0 z-10">
+                              @for (emoji of getReactionEmojis(msg.reactions); track emoji) {
+                                <button type="button" (click)="reactToMessage(msg.id!, emoji)"
+                                  [class]="'flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[8.5px] border transition duration-150 ' +
+                                    (hasChatReacted(msg.reactions, emoji) ? 'bg-indigo-650/40 border-indigo-500 text-white' : 'bg-slate-955/70 border-slate-800 text-slate-400')">
+                                  <span>{{ emoji }}</span>
+                                  <span class="font-bold font-mono">{{ getReactionUsersCount(msg.reactions, emoji) }}</span>
+                                </button>
+                              }
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    } @empty {
+                      <div class="h-full flex flex-col items-center justify-center text-center p-4 py-12">
+                        <span class="text-2xl mb-1.5 block select-none">💬</span>
+                        <h4 class="text-xs font-bold text-slate-355">Room Chat Empty</h4>
+                        <p class="text-[9.5px] text-slate-550 mt-1 max-w-[150px] leading-normal">Banter with draft members. Type a message below!</p>
+                      </div>
+                    }
+                  </div>
+
+                  <!-- Emoji Picker popover container -->
+                  @if (showEmojiPicker()) {
+                    <div class="absolute bottom-[52px] left-3 z-50 shadow-2xl rounded-2xl overflow-hidden border border-[#222e35]" style="width: 280px; height: 260px;">
+                      <emoji-picker class="dark" (emoji-click)="onEmojiSelect($event)" style="width: 100%; height: 100%; --background: #111b21; --border-color: #222e35; --indicator-color: #6366f1; --button-active-background: #2a3942; --num-columns: 6; --emoji-size: 1rem; --category-emoji-size: 0.9rem;"></emoji-picker>
+                    </div>
+                  }
+
+                  <!-- Chat Input Footer -->
+                  <form (ngSubmit)="sendChat()" class="p-2 border-t border-slate-800 bg-slate-955/60 flex items-center gap-1.5 shrink-0 mt-2 rounded-xl">
+                    <button type="button" (click)="toggleEmojiPicker($event)"
+                      class="emoji-toggle-btn h-8.5 w-8.5 rounded-lg border border-slate-800 bg-slate-900/60 text-base text-slate-400 flex items-center justify-center transition shrink-0 cursor-pointer">
+                      😊
+                    </button>
+                    <input type="text" [(ngModel)]="chatText" name="chatText" placeholder="Type a message..." maxlength="200" autocomplete="off"
+                      class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none" />
+                    <button type="submit" [disabled]="!chatText().trim()"
+                      class="bg-indigo-600 text-white rounded-lg px-3 py-1.5 font-bold text-xs transition active:scale-95 disabled:opacity-40 shrink-0 cursor-pointer">
+                      Send
+                    </button>
+                  </form>
+                </div>
+              } @else if (mobileTab() === 'logs') {
                 <div class="space-y-2 p-1" appAutoAnimate>
                   @for (log of bids(); track log.id) {
                     @if (log.isSold) {
@@ -1232,23 +1443,127 @@
 
           <!-- Mobile Tab Bar Section -->
           <div class="shrink-0 flex items-center h-10 bg-slate-900/60 p-1 rounded-xl border border-slate-800/50 m-2 max-w-sm mx-auto w-full z-30">
+            <button type="button" (click)="mobileTab.set('chat')"
+              [class]="'flex-1 h-8 flex items-center justify-center text-[10px] sm:text-xs font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'chat' ? 'bg-indigo-655 text-white shadow shadow-indigo-655/25' : 'text-slate-400 hover:text-slate-200')">
+              Chat
+            </button>
             <button type="button" (click)="mobileTab.set('logs')"
-              [class]="'flex-1 h-8 flex items-center justify-center text-[10px] sm:text-xs font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'logs' ? 'bg-indigo-600 text-white shadow shadow-indigo-600/25' : 'text-slate-400 hover:text-slate-200')">
+              [class]="'flex-1 h-8 flex items-center justify-center text-[10px] sm:text-xs font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'logs' ? 'bg-indigo-655 text-white shadow shadow-indigo-655/25' : 'text-slate-400 hover:text-slate-200')">
               Logs
             </button>
             <button type="button" (click)="mobileTab.set('upcoming')"
-              [class]="'flex-1 h-8 flex items-center justify-center text-[10px] sm:text-xs font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'upcoming' ? 'bg-indigo-600 text-white shadow shadow-indigo-600/25' : 'text-slate-400 hover:text-slate-200')">
+              [class]="'flex-1 h-8 flex items-center justify-center text-[10px] sm:text-xs font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'upcoming' ? 'bg-indigo-655 text-white shadow shadow-indigo-655/25' : 'text-slate-400 hover:text-slate-200')">
               Upcoming ({{ upcomingPlayers().length }})
             </button>
             <button type="button" (click)="mobileTab.set('franchises')"
-              [class]="'flex-1 h-8 flex items-center justify-center text-[10px] sm:text-xs font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'franchises' ? 'bg-indigo-600 text-white shadow shadow-indigo-600/25' : 'text-slate-400 hover:text-slate-200')">
+              [class]="'flex-1 h-8 flex items-center justify-center text-[10px] sm:text-xs font-black uppercase tracking-wider rounded-lg transition duration-150 active:scale-95 ' + (mobileTab() === 'franchises' ? 'bg-indigo-655 text-white shadow shadow-indigo-655/25' : 'text-slate-400 hover:text-slate-200')">
               Rosters ({{ participants().length }})
             </button>
           </div>
 
           <!-- Mobile Tab Content Section -->
-          <div class="flex-1 min-h-0 overflow-y-auto">
-            @if (mobileTab() === 'logs') {
+          <div class="flex-1 min-h-0 overflow-y-auto flex flex-col relative">
+            @if (mobileTab() === 'chat') {
+              <div class="flex-1 flex flex-col min-h-0 h-full p-2">
+                <div #chatScrollContainer class="p-3 overflow-y-auto flex-1 space-y-4 bg-[#080d16]/30 rounded-xl" style="height: calc(100vh - 400px); max-height: 480px;">
+                  @for (msg of chatMessages(); track msg.id; let first = $first) {
+                    @let isMe = msg.senderId === user()?.uid;
+                    <div class="flex items-start gap-2" [class.justify-end]="isMe" [class.justify-start]="!isMe">
+                      @if (!isMe) {
+                        <div class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700/60 overflow-hidden shrink-0 flex items-center justify-center">
+                          @if (msg.photoURL) {
+                            <img [src]="msg.photoURL" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+                          } @else {
+                            <span class="text-[10px] font-bold text-slate-355">{{ msg.senderName.charAt(0) }}</span>
+                          }
+                        </div>
+                      }
+
+                      <div class="relative group/msg flex flex-col" [class.items-end]="isMe" [class.items-start]="!isMe">
+                        <!-- Wrapper for bubble and reaction trigger to align them side-by-side like WhatsApp -->
+                        <div class="flex items-center gap-2" [class.flex-row-reverse]="isMe">
+                          <div (click)="onMessageClick(msg, isMe)" (touchstart)="onTouchStart($event, msg)" (touchend)="onTouchEnd($event)" (touchmove)="onTouchMove($event)" [class]="'px-3.5 py-2 relative max-w-[200px] shadow-lg leading-normal transition select-none cursor-pointer ' +
+                            (isMe ? 'bg-indigo-950/80 rounded-2xl rounded-tr-none border border-indigo-500/30 shadow-[0_0_15px_rgba(99,102,241,0.15)]' : 'bg-slate-900/90 rounded-2xl rounded-tl-none border border-slate-800')">
+                            @if (!isMe) {
+                              <span class="text-[9.5px] font-black text-indigo-400 block mb-0.5 tracking-wide truncate max-w-[130px]">
+                                {{ msg.senderName }}
+                                @if (msg.teamId) {
+                                  <span class="text-[8px] bg-slate-955/80 px-1 py-0.2 rounded text-slate-455 uppercase font-black ml-1 select-none">
+                                    {{ msg.teamId }}
+                                  </span>
+                                }
+                              </span>
+                            }
+                            <!-- Message Text -->
+                            <p class="break-words text-slate-100 text-[13px] font-medium leading-snug">{{ msg.message }}</p>
+
+                            <!-- Floating Reaction Selector Menu (WhatsApp style picker popup) -->
+                            @if (activeReactionMenuId() === msg.id) {
+                              <div [class]="'absolute bg-[#182229] border border-[#222e35] rounded-full px-2 py-1 shadow-2xl flex gap-1.5 z-50 reaction-popup ' +
+                                (first ? 'top-full mt-2' : 'bottom-full mb-2') + (isMe ? ' right-0' : ' left-0')">
+                                @for (emoji of ['😂', '😎', '😁', '🔥', '💸']; track emoji) {
+                                  <button type="button" (click)="reactToMessage(msg.id!, emoji)"
+                                    class="text-sm hover:scale-125 transition duration-150 p-1 flex items-center justify-center rounded-full hover:bg-slate-700/50 cursor-pointer">
+                                    {{ emoji }}
+                                  </button>
+                                }
+                              </div>
+                            }
+                          </div>
+
+                          <!-- Hover Action Trigger Button (Smiley trigger outside the bubble) -->
+                          <button type="button" (click)="activeReactionMenuId.set(msg.id!)"
+                            class="reaction-menu-trigger opacity-0 group-hover/msg:opacity-100 transition duration-150 h-5.5 w-5.5 rounded-full bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-[10px] text-slate-400 hover:text-white hover:bg-slate-700 shadow-md cursor-pointer shrink-0">
+                            😊
+                          </button>
+                        </div>
+
+                        <!-- Render Message Reactions below the bubble -->
+                        @if (getReactionEmojis(msg.reactions).length > 0) {
+                          <div class="flex flex-wrap gap-1 mt-1 shrink-0 z-10">
+                            @for (emoji of getReactionEmojis(msg.reactions); track emoji) {
+                              <button type="button" (click)="reactToMessage(msg.id!, emoji)"
+                                [class]="'flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[8.5px] border transition duration-150 ' +
+                                  (hasChatReacted(msg.reactions, emoji) ? 'bg-indigo-650/40 border-indigo-500 text-white' : 'bg-slate-955/70 border-slate-800 text-slate-400')">
+                                <span>{{ emoji }}</span>
+                                <span class="font-bold font-mono">{{ getReactionUsersCount(msg.reactions, emoji) }}</span>
+                              </button>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  } @empty {
+                    <div class="h-full flex flex-col items-center justify-center text-center p-4 py-12">
+                      <span class="text-2xl mb-1.5 block select-none">💬</span>
+                      <h4 class="text-xs font-bold text-slate-355">Room Chat Empty</h4>
+                      <p class="text-[9.5px] text-slate-550 mt-1 max-w-[150px] leading-normal">Banter with draft members. Type a message below!</p>
+                    </div>
+                  }
+                </div>
+
+                <!-- Emoji Picker popover container -->
+                @if (showEmojiPicker()) {
+                  <div class="absolute bottom-[52px] left-3 z-50 shadow-2xl rounded-2xl overflow-hidden border border-[#222e35]" style="width: 280px; height: 260px;">
+                    <emoji-picker class="dark" (emoji-click)="onEmojiSelect($event)" style="width: 100%; height: 100%; --background: #111b21; --border-color: #222e35; --indicator-color: #6366f1; --button-active-background: #2a3942; --num-columns: 6; --emoji-size: 1rem; --category-emoji-size: 0.9rem;"></emoji-picker>
+                  </div>
+                }
+
+                <!-- Chat Input Footer -->
+                <form (ngSubmit)="sendChat()" class="p-2 border-t border-slate-800 bg-slate-955/60 flex items-center gap-1.5 shrink-0 mt-2 rounded-xl">
+                  <button type="button" (click)="toggleEmojiPicker($event)"
+                    class="emoji-toggle-btn h-8.5 w-8.5 rounded-lg border border-slate-800 bg-slate-900/60 text-base text-slate-400 flex items-center justify-center transition shrink-0 cursor-pointer">
+                    😊
+                  </button>
+                  <input type="text" [(ngModel)]="chatText" name="chatText" placeholder="Type a message..." maxlength="200" autocomplete="off"
+                    class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none" />
+                  <button type="submit" [disabled]="!chatText().trim()"
+                    class="bg-indigo-600 text-white rounded-lg px-3 py-1.5 font-bold text-xs transition active:scale-95 disabled:opacity-40 shrink-0 cursor-pointer">
+                    Send
+                  </button>
+                </form>
+              </div>
+            } @else if (mobileTab() === 'logs') {
               <div class="space-y-2 p-1" appAutoAnimate>
                 @for (log of bids(); track log.id) {
                   @if (log.isSold) {
