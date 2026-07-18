@@ -189,7 +189,7 @@
             </span>
           }
         </div>
-        <p class="mt-2 text-sm text-slate-400">Join or create a live multiplayer bidding arena. Max 7 members per room.</p>
+        <p class="mt-2 text-sm text-slate-400">Join or create a live multiplayer bidding arena. Max 10 members per room.</p>
       </div>
       <div class="flex items-center gap-3">
         <button
@@ -362,13 +362,13 @@
 
               <!-- Member presence pips -->
               <div class="mt-3 flex items-center gap-2">
-                <div class="flex items-center gap-1" [attr.aria-label]="space.members.length + ' of 7 managers'">
-                  @for (slot of [0,1,2,3,4,5,6]; track slot) {
+                <div class="flex items-center gap-1" [attr.aria-label]="space.members.length + ' of 10 managers'">
+                  @for (slot of [0,1,2,3,4,5,6,7,8,9]; track slot) {
                     <span class="h-1.5 w-3 rounded-full transition-colors duration-300"
                       [class]="slot < space.members.length ? (isLive(space) ? 'bg-red-400' : space.auctionStatus === 'CONCLUDED' ? 'bg-emerald-400' : 'bg-indigo-400') : 'bg-slate-800'"></span>
                   }
                 </div>
-                <span class="text-[11px] font-bold text-slate-500">{{ space.members.length }}/7</span>
+                <span class="text-[11px] font-bold text-slate-500">{{ space.members.length }}/10</span>
                 @if (!isLive(space) && space.auctionStatus !== 'CONCLUDED' && !(space.banned && space.banned.includes(user()?.uid ?? '')) && space.visibility === 'public') {
                   <span class="ml-auto inline-flex items-center gap-1 rounded-full bg-emerald-950/60 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -513,12 +513,12 @@
                 <span class="truncate block">{{ space.name }}</span>
               </h3>
               <div class="mt-2.5 flex items-center gap-2">
-                <div class="flex items-center gap-1" [attr.aria-label]="space.members.length + ' of 7 managers'">
-                  @for (slot of [0,1,2,3,4,5,6]; track slot) {
+                <div class="flex items-center gap-1" [attr.aria-label]="space.members.length + ' of 10 managers'">
+                  @for (slot of [0,1,2,3,4,5,6,7,8,9]; track slot) {
                     <span class="h-1.5 w-3 rounded-full" [class]="slot < space.members.length ? (space.auctionStatus === 'CONCLUDED' ? 'bg-emerald-400' : 'bg-indigo-400') : 'bg-slate-800'"></span>
                   }
                 </div>
-                <span class="text-[11px] font-bold text-slate-500">{{ space.members.length }}/7</span>
+                <span class="text-[11px] font-bold text-slate-500">{{ space.members.length }}/10</span>
                 <span class="ml-auto text-xs text-slate-400 font-semibold truncate">By {{ space.createdByName }}</span>
               </div>
               @if (hasPlayerOnBlock(space)) {
@@ -541,7 +541,7 @@
                 <button
                   type="button"
                   (click)="joinPublic(space)"
-                  [disabled]="joiningId() === space.id || space.members.length >= 7"
+                  [disabled]="joiningId() === space.id || space.members.length >= 10"
                   class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-800 hover:border-slate-700 bg-slate-900/50 px-4 py-2.5 text-xs font-bold text-slate-200 transition disabled:opacity-50"
                 >
                   @if (joiningId() === space.id) {
@@ -550,7 +550,7 @@
                       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" />
                     </svg>
                     Joining…
-                  } @else if (space.members.length >= 7) {
+                  } @else if (space.members.length >= 10) {
                     Room Full
                   } @else {
                     Join Room
@@ -570,7 +570,7 @@
       <div class="animate-fade-in absolute inset-0 bg-slate-950/80 backdrop-blur-sm" (click)="closeCreate()" aria-hidden="true"></div>
       <div class="animate-pop-in relative w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl z-10 text-left">
         <h2 id="create-title" class="text-xl font-black text-white">Create Auction Room</h2>
-        <p class="mt-1.5 text-xs text-slate-400">Host your own lobby and invite up to 4 other managers.</p>
+        <p class="mt-1.5 text-xs text-slate-400">Host your own lobby and invite up to 9 other managers.</p>
 
         <form (ngSubmit)="submitCreate()" class="mt-6">
           <label for="space-name" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Room Name</label>

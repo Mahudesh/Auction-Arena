@@ -429,7 +429,7 @@ export class Dashboard implements OnDestroy {
           this.showJoin.set(false);
           return;
         case 'full':
-          this.joinError.set(`“${result.name}” is full. Max 7 members allowed.`);
+          this.joinError.set(`“${result.name}” is full. Max 10 members allowed.`);
           this.logger.logEvent('error_space_join_code', { code, reason: 'full', logLevel: 'ERROR' });
           return;
         case 'banned':

@@ -180,8 +180,8 @@ export class SpaceService {
       if (spaceData.auctionStatus === 'CONCLUDED') {
         throw new Error('This auction has already concluded.');
       }
-      if (spaceData.members && spaceData.members.length >= 7) {
-        throw new Error('This auction room has reached its maximum capacity of 7 members.');
+      if (spaceData.members && spaceData.members.length >= 10) {
+        throw new Error('This auction room has reached its maximum capacity of 10 members.');
       }
     }
     await updateDoc(ref, { members: arrayUnion(user.uid) });
@@ -230,7 +230,7 @@ export class SpaceService {
       return { status: 'completed', name: space.name, spaceId: match.id };
     }
 
-    if (space.members && space.members.length >= 7) {
+    if (space.members && space.members.length >= 10) {
       return { status: 'full', name: space.name };
     }
 
