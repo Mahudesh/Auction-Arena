@@ -100,10 +100,12 @@ export function matchesAccelerateRole(p: AuctionPlayer, role: string): boolean {
 import { RulesBoardComponent } from '../../shared/components/rules-board';
 import { FeatureTourComponent } from '../../shared/components/feature-tour';
 import { WordmarkComponent } from '../../shared/components/wordmark';
+import { RtmFloaterComponent } from './rtm-floater';
+import { RtmSceneComponent } from './rtm-scene';
 
 @Component({
   selector: 'app-space-detail',
-  imports: [FormsModule, DatePipe, RulesBoardComponent, FeatureTourComponent, WordmarkComponent],
+  imports: [FormsModule, DatePipe, RulesBoardComponent, FeatureTourComponent, WordmarkComponent, RtmFloaterComponent, RtmSceneComponent],
   templateUrl: './space-detail.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
@@ -172,10 +174,16 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     price?: number;
     teamName?: string;
     teamId?: string;
+    isRtmBuy?: boolean;
   } | null>(null);
   protected readonly showExitWarning = signal(false);
   protected readonly rejoining = signal(false);
-  protected readonly selectedFranchise = signal<AuctionParticipant | null>(null);
+  protected readonly selectedFranchiseUid = signal<string | null>(null);
+  protected readonly selectedFranchise = computed(() => {
+    const uid = this.selectedFranchiseUid();
+    if (!uid) return null;
+    return this.participants().find(p => p.uid === uid) || null;
+  });
   protected readonly setCompletionOverlay = signal<{
     show: boolean;
     setName: string;
@@ -481,6 +489,142 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   private prevPlayerId: string | null = null;
   private hasCheckedRejoin = false;
 
+  // ===========================================================
+  // === RIGHT TO MATCH (RTM) ===
+  // ===========================================================
+
+  /** The participant (if any) whose franchise matches the current player's `previousTeamId`. */
+  protected readonly rtmEligibleParticipant = computed(() => {
+    const cp = this.currentPlayer();
+    if (!cp?.previousTeamId) return null;
+    return (this.participants() || []).find(p => p.teamId === cp.previousTeamId) || null;
+  });
+
+  /** Whether *I* am that eligible franchise, and if not why I can't invoke RTM right now. */
+  protected readonly myRtmEligibility = computed(() => {
+    const cp = this.currentPlayer();
+    const myP = this.myParticipant();
+    if (!cp || !myP || !myP.teamId || myP.teamId !== cp.previousTeamId) {
+      return { eligible: false, participant: null as AuctionParticipant | null, reason: null as string | null };
+    }
+    return this.auctionService.checkRtmEligibility(cp, [myP]);
+  });
+
+  /** Track which player ID the user declined RTM for — once declined, floater hides for that player. */
+  protected readonly rtmDeclinedForPlayerId = signal<string | null>(null);
+
+  /** How many RTM cards I have left (for floater display). */
+  protected readonly myRtmLeft = computed(() => {
+    const myP = this.myParticipant();
+    if (!myP) return null;
+    return 5 - (myP.rtmCardsUsed ?? 0);
+  });
+
+  /** Show the floating "Exercise RTM?" button on bottom-right of viewport for eligible franchise. */
+  protected readonly canShowRtmFloater = computed(() => {
+    const cp = this.currentPlayer();
+    if (!cp || cp.status !== 'IN_PROGRESS') return false;
+    const rtm = this.rtmState();
+    // If negotiation started (COUNTER_PENDING, etc.), hide floater (scene is active)
+    if (rtm && rtm.phase !== 'CLAIMED') return false;
+    // If user already declined RTM for this player, don't show floater again
+    if (this.rtmDeclinedForPlayerId() === cp.id) return false;
+    // If user has consumed all 5 RTM cards, hide floater entirely
+    const myP = this.myParticipant();
+    if (myP && (myP.rtmCardsUsed ?? 0) >= 5) return false;
+
+    // If I'm eligible to exercise or I already claimed it
+    const isClaimedByMe = rtm?.phase === 'CLAIMED' && rtm.claimantUid === this.user()?.uid;
+    return this.myRtmEligibility().eligible || isClaimedByMe;
+  });
+
+  protected readonly isRtmClaimedForCurrentPlayer = computed(() => {
+    const rtm = this.rtmState();
+    const cp = this.currentPlayer();
+    return !!rtm && rtm.playerId === cp?.id && rtm.phase === 'CLAIMED';
+  });
+
+  /** Private "why you can't RTM this player" banner text — only I should ever see this. */
+  protected readonly rtmDeniedReason = computed(() => {
+    const cp = this.currentPlayer();
+    const myP = this.myParticipant();
+    if (!cp || !myP || !myP.teamId || myP.teamId !== cp.previousTeamId) return '';
+    if (this.space()?.rtm) return '';
+    return this.myRtmEligibility().reason || '';
+  });
+
+  protected readonly rtmState = computed(() => this.space()?.rtm ?? null);
+
+  /**
+   * The player an in-flight RTM negotiation refers to, looked up from the
+   * full players() list rather than currentPlayer(). `finalizeRtmSale`
+   * clears `currentPlayerId` the moment it commits the sale, but deliberately
+   * leaves `rtm` in its resolved phase for a few seconds afterwards — so the
+   * scene needs a player source that survives that gap.
+   */
+  protected readonly rtmScenePlayer = computed(() => {
+    const rtm = this.rtmState();
+    if (!rtm) return null;
+    return (this.players() || []).find(p => p.id === rtm.playerId) || null;
+  });
+
+  protected readonly isRtmWinner = computed(() => {
+    const rtm = this.rtmState();
+    const u = this.user();
+    return !!rtm && !!u && rtm.winnerUid === u.uid;
+  });
+
+  protected readonly isRtmClaimant = computed(() => {
+    const rtm = this.rtmState();
+    const u = this.user();
+    return !!rtm && !!u && rtm.claimantUid === u.uid;
+  });
+
+  /** Full-screen RTM scene takes over column 1 once negotiation actually starts. */
+  protected readonly rtmSceneActive = computed(() => {
+    const rtm = this.rtmState();
+    return !!rtm && rtm.phase !== 'CLAIMED';
+  });
+
+  protected readonly showRtmFullscreenOverlay = signal(false);
+  protected readonly claimingRtm = signal(false);
+  protected readonly submittingRtmCounter = signal(false);
+  protected readonly decidingRtm = signal(false);
+  protected readonly rtmSeconds = signal<number | null>(null);
+  protected readonly rtmPct = signal<number>(100);
+
+  protected counterInput: number | null = null;
+
+  protected readonly counterError = computed(() => {
+    const rtm = this.rtmState();
+    const amount = this.counterInput;
+    if (amount === null || amount === undefined || Number.isNaN(amount)) return 'Enter a price in Lakhs.';
+    const min = rtm?.originalBid ?? 0;
+    if (amount < min) return `Must be at least ${this.formatPrice(min)}.`;
+    if (amount > this.myBudget()) return `Exceeds remaining budget (${this.formatPrice(this.myBudget())}).`;
+    return '';
+  });
+
+  protected addCounterAmount(lakhs: number): void {
+    const min = this.rtmState()?.originalBid ?? 0;
+    const current = this.counterInput ?? min;
+    const maxBudget = this.myBudget();
+    if (maxBudget < min) {
+      this.counterInput = min;
+      return;
+    }
+    this.counterInput = Math.min(maxBudget, Math.max(min, current + lakhs));
+  }
+
+  private currentRtmPlayerId: string | null = null;
+
+  private rtmFinalizing = false;
+  private finalizedRtmPlayerIds = new Set<string>();
+  private rtmTickInterval: any = null;
+  private prevRtmActive = false;
+  private isInitialPageLoadRtm = true;
+  private rtmOverlayTimeout: any = null;
+
 
 
   // --- Local Timer Signals ---
@@ -685,14 +829,23 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
         if ((p.status === 'SOLD' || p.status === 'UNSOLD') && !this.announcedCompletedPlayers.has(p.id)) {
           this.announcedCompletedPlayers.add(p.id);
 
-          this.soldOverlay.set({
+          const overlayData = {
             show: true,
             playerName: p.name,
-            status: p.status,
+            status: p.status as 'SOLD' | 'UNSOLD',
             price: p.status === 'SOLD' ? p.soldPrice : undefined,
             teamName: p.status === 'SOLD' ? (p.soldToTeamName || p.soldToName || 'Unknown Team') : undefined,
-            teamId: p.status === 'SOLD' ? (p.soldToTeamId || undefined) : undefined
-          });
+            teamId: p.status === 'SOLD' ? (p.soldToTeamId || undefined) : undefined,
+            isRtmBuy: p.status === 'SOLD' ? !!p.isRtmBuy : undefined,
+          };
+
+          // For RTM-bought players, delay the sold overlay by 1.5s so the RTM
+          // fullscreen overlay has time to display "RTM Match Successful" first.
+          if (p.isRtmBuy) {
+            setTimeout(() => this.soldOverlay.set(overlayData), 1500);
+          } else {
+            this.soldOverlay.set(overlayData);
+          }
 
           // Check if this was the last player in the current set/pool
           const pSet = p.set;
@@ -901,7 +1054,158 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
       }
     });
 
+    // Host-only: once an RTM negotiation resolves (matched or declined), commit
+    // the actual sale and move on. Guarded by rtmFinalizing & finalizedRtmPlayerIds
+    // set since effects can re-fire while the async finalize call is still in flight.
+    effect(() => {
+      const s = this.space();
+      const rtm = s?.rtm;
+      const owner = this.isOwner();
+      if (!owner || !s || !rtm) return;
+      if (this.finalizedRtmPlayerIds.has(rtm.playerId)) return; // already processed locally
+      if (rtm.phase !== 'RESOLVED_MATCHED' && rtm.phase !== 'RESOLVED_DECLINED') return;
+      if (this.rtmFinalizing) return;
+
+      this.rtmFinalizing = true;
+      this.finalizedRtmPlayerIds.add(rtm.playerId);
+      const cp = this.currentPlayer();
+      this.auctionService.finalizeRtmSale(this.spaceId, rtm.playerId)
+        .then(() => {
+          if (cp) this.queueNextPlayer(cp);
+        })
+        .catch(err => {
+          console.error('Failed to finalize RTM sale:', err);
+          this.finalizedRtmPlayerIds.delete(rtm.playerId);
+          this.closingPlayer.set(false);
+        })
+        .finally(() => {
+          this.rtmFinalizing = false;
+        });
+    });
+
+    // Host-only ticking interval: auto-advance RTM counter/decision timeouts.
+    // Kept separate from the bidding timer (startLocalTimer/tick) on purpose —
+    // that timer re-arms on every biddingEndTime write, and RTM negotiation
+    // deliberately never touches biddingEndTime, so intertwining them risks a
+    // subtle regression in the (already-correct) closingPlayer() re-entrancy guard.
+    effect(() => {
+      const owner = this.isOwner();
+      const phase = this.space()?.rtm?.phase;
+      const active = owner && (phase === 'COUNTER_PENDING' || phase === 'DECISION_PENDING');
+      if (active && !this.rtmTickInterval) {
+        this.rtmTickInterval = setInterval(() => this.tickRtmTimeouts(), 1000);
+      } else if (!active && this.rtmTickInterval) {
+        clearInterval(this.rtmTickInterval);
+        this.rtmTickInterval = null;
+      }
+    });
+
+    // Effect to trigger 4-second full-screen RTM reveal overlay whenever RTM phase begins live
+    effect(() => {
+      const active = this.rtmSceneActive();
+      untracked(() => {
+        if (this.isInitialPageLoadRtm) {
+          this.isInitialPageLoadRtm = false;
+          this.prevRtmActive = active;
+          return; // Skip 4s full-screen reveal overlay on page reload/refresh
+        }
+
+        if (active && !this.prevRtmActive) {
+          this.showRtmFullscreenOverlay.set(true);
+          if (this.rtmOverlayTimeout) clearTimeout(this.rtmOverlayTimeout);
+          this.rtmOverlayTimeout = setTimeout(() => {
+            this.showRtmFullscreenOverlay.set(false);
+          }, 4000);
+        } else if (!active) {
+          this.showRtmFullscreenOverlay.set(false);
+          if (this.rtmOverlayTimeout) {
+            clearTimeout(this.rtmOverlayTimeout);
+            this.rtmOverlayTimeout = null;
+          }
+        }
+        this.prevRtmActive = active;
+      });
+    });
+
+    // Reactive RTM seconds ticker for header pill and last 3s warning audio
+    effect((onCleanup) => {
+      const active = this.rtmSceneActive();
+      const rtm = this.rtmState();
+      if (active && rtm) {
+        const deadline = rtm.phase === 'COUNTER_PENDING' ? rtm.counterDeadline
+          : rtm.phase === 'DECISION_PENDING' ? rtm.decisionDeadline
+          : null;
+        if (!deadline) {
+          untracked(() => this.rtmSeconds.set(null));
+          return;
+        }
+
+        let prevSec: number | null = null;
+        const tickRtm = () => {
+          const remainMs = Math.max(0, deadline - Date.now());
+          const sec = Math.ceil(remainMs / 1000);
+          this.rtmSeconds.set(sec);
+          this.rtmPct.set(Math.min(100, Math.max(0, (remainMs / 30000) * 100)));
+
+          if (sec !== prevSec) {
+            prevSec = sec;
+            if (sec <= 3 && sec > 0) {
+              this.playWarningTickSound();
+            }
+          }
+        };
+
+        tickRtm();
+        const handle = setInterval(tickRtm, 250);
+        onCleanup(() => clearInterval(handle));
+      } else {
+        untracked(() => {
+          this.rtmSeconds.set(null);
+          this.rtmPct.set(0);
+        });
+      }
+    });
+
+    // Sync counterInput when COUNTER_PENDING starts & reset state when player changes
+    effect(() => {
+      const rtm = this.rtmState();
+      if (!rtm) {
+        this.currentRtmPlayerId = null;
+        this.counterInput = null;
+        return;
+      }
+
+      if (rtm.playerId !== this.currentRtmPlayerId) {
+        this.currentRtmPlayerId = rtm.playerId;
+        this.counterInput = null;
+      }
+
+      if (rtm.phase === 'COUNTER_PENDING') {
+        const minBid = rtm.originalBid ?? 0;
+        const maxBud = this.myBudget();
+        untracked(() => {
+          if (this.counterInput === null || this.counterInput < minBid || this.counterInput > maxBud) {
+            this.counterInput = Math.min(maxBud, minBid);
+          }
+        });
+      }
+    });
+
     document.addEventListener('visibilitychange', this.onVisibilityChange);
+  }
+
+  private tickRtmTimeouts(): void {
+    const rtm = this.space()?.rtm;
+    const cp = this.currentPlayer();
+    if (!rtm || !cp || rtm.playerId !== cp.id) return;
+    const now = Date.now();
+    if (rtm.phase === 'COUNTER_PENDING' && rtm.counterDeadline && now >= rtm.counterDeadline) {
+      this.auctionService.autoFillRtmCounterOnTimeout(this.spaceId, cp.id)
+        .catch(err => console.error('Failed to auto-fill RTM counter:', err));
+    } else if (rtm.phase === 'DECISION_PENDING' && rtm.decisionDeadline && now >= rtm.decisionDeadline) {
+      this.auctionService.autoDeclineRtmOnTimeout(this.spaceId, cp.id)
+        .catch(err => console.error('Failed to auto-decline RTM:', err));
+    }
   }
 
   ngOnDestroy(): void {
@@ -931,6 +1235,10 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     if (this.overlayTimeout2) {
       clearTimeout(this.overlayTimeout2);
       this.overlayTimeout2 = null;
+    }
+    if (this.rtmTickInterval) {
+      clearInterval(this.rtmTickInterval);
+      this.rtmTickInterval = null;
     }
   }
 
@@ -1263,6 +1571,21 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     const s = this.space();
     if (!cp || !s || cp.status !== 'IN_PROGRESS') return;
 
+    // RTM HANDOFF GUARD: If an RTM state exists for this player, hand off to RTM flow & NEVER execute standard sale!
+    if (s.rtm && s.rtm.playerId === cp.id) {
+      if (s.rtm.phase === 'CLAIMED') {
+        const claimantIsWinner = s.rtm.claimantTeamId === s.currentBidderTeamId;
+        if (!claimantIsWinner && s.currentBidderId) {
+          const started = await this.auctionService.beginRtmCounterPhase(this.spaceId, cp.id);
+          if (started) return;
+        }
+      } else {
+        // RTM negotiation (COUNTER_PENDING / DECISION_PENDING / RESOLVED) is active.
+        // finalizeRtmSale + watcher effect owns resolution.
+        return;
+      }
+    }
+
     this.closingPlayer.set(true);
 
     try {
@@ -1270,8 +1593,13 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
         await this.auctionService.closeAuctionStatus(this.spaceId, cp.id, 'SOLD');
         this.toast.success(`${cp.name} sold to ${s.currentBidderName} for ${this.formatPrice(s.currentBid || cp.basePrice)}.`);
       } else {
+        // No bids — if RTM was claimed on an unbid player, RTM claim is void (no bid to match)
+        const rtmNoBid = s.rtm;
+        if (rtmNoBid && rtmNoBid.playerId === cp.id) {
+          await this.auctionService.clearRtmState(this.spaceId);
+        }
         await this.auctionService.closeAuctionStatus(this.spaceId, cp.id, 'UNSOLD');
-        this.toast.info(`${cp.name} marked UNSOLD.`);
+        this.toast.info(`${cp.name} had no bids — marked UNSOLD.`);
       }
 
       this.queueNextPlayer(cp);
@@ -1700,6 +2028,56 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
       this.toast.success(`You have claimed ${teamName}!`);
     } catch (err: any) {
       this.toast.error('Failed to claim team: ' + err.message);
+    }
+  }
+
+  protected async declareRtm(): Promise<void> {
+    const cp = this.currentPlayer();
+    const myP = this.myParticipant();
+    const u = this.user();
+    if (!cp || !myP || !u || !myP.teamId) return;
+    this.claimingRtm.set(true);
+    try {
+      await this.auctionService.declareRtmIntent(this.spaceId, cp.id, u.uid, myP.teamId, myP.teamName || myP.displayName);
+      this.toast.success(`RTM exercised for ${cp.name}! You'll get a chance to match the winning bid.`);
+    } catch (err: any) {
+      this.toast.error(err.message || 'Could not exercise RTM.');
+    } finally {
+      this.claimingRtm.set(false);
+    }
+  }
+
+  /** User clicked NO on the RTM floater — hide floater for the rest of this player's auction. */
+  protected declineRtmFloater(): void {
+    const cp = this.currentPlayer();
+    if (cp) {
+      this.rtmDeclinedForPlayerId.set(cp.id);
+    }
+  }
+
+  protected async submitRtmCounterPrice(amount: number): Promise<void> {
+    const cp = this.currentPlayer();
+    if (!cp) return;
+    this.submittingRtmCounter.set(true);
+    try {
+      await this.auctionService.submitRtmCounter(this.spaceId, cp.id, amount);
+    } catch (err: any) {
+      this.toast.error(err.message || 'Could not submit your price.');
+    } finally {
+      this.submittingRtmCounter.set(false);
+    }
+  }
+
+  protected async decideRtmClaim(decision: 'ACCEPT' | 'DECLINE'): Promise<void> {
+    const cp = this.currentPlayer();
+    if (!cp) return;
+    this.decidingRtm.set(true);
+    try {
+      await this.auctionService.decideRtm(this.spaceId, cp.id, decision);
+    } catch (err: any) {
+      this.toast.error(err.message || 'Could not submit your decision.');
+    } finally {
+      this.decidingRtm.set(false);
     }
   }
 

@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>RTM Card Reveal & Design Specs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Cinzel:ital,wght@0,700;1,600;1,800&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+  body {
+    background: #03060f;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    color: #f8fafc;
+  }
+
+  /* ─── FLOATING ALWAYS-VISIBLE CONTROLS (z-index: 1000) ─── */
+  #controls-bar {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: rgba(8, 14, 26, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.95), 0 0 35px rgba(251, 191, 36, 0.3);
+  }
+
+  .ctrl-btn {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.28) 0%, rgba(245, 158, 11, 0.1) 100%);
+    color: #fbbf24;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .ctrl-btn:hover {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.48) 0%, rgba(245, 158, 11, 0.25) 100%);
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
+    transform: translateY(-2px);
+  }
+  .ctrl-btn:active {
+    transform: translateY(0);
+  }
+
+  .ctrl-btn-secondary {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.07);
+    color: #cbd5e1;
+  }
+  .ctrl-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #fff;
+  }
+
+  .ctrl-select {
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    background: rgba(18, 28, 46, 0.96);
+    color: #fbbf24;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* ─── OVERLAY ─────────────────────────────────────── */
+  #rtm-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+    opacity: 1; pointer-events: all;
+    transition: opacity 0.45s ease;
+  }
+
+  #rtm-backdrop {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(20,10,4,0.98) 0%, rgba(3,6,15,0.99) 100%);
+    backdrop-filter: blur(12px);
+  }
+
+  .aurora-ring {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    animation: aurora-pulse 3s ease-in-out infinite;
+  }
+  .aurora-ring-1 { width: 650px; height: 650px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 0s; }
+  .aurora-ring-2 { width: 900px; height: 900px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: .9s; }
+  .aurora-ring-3 { width: 1200px; height: 1200px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 1.8s; }
+  @keyframes aurora-pulse {
+    0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(1);}
+    50%{opacity:1;transform:translate(-50%,-50%) scale(1.08);}
+  }
+
+  #ptcl { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+  @keyframes sparkle-twinkle {
+    0%,100%{opacity:0;transform:scale(0.2) rotate(0deg);}
+    30%{opacity:.3;}
+    55%{opacity:1;transform:scale(1.1) rotate(160deg);}
+    80%{opacity:.3;}
+  }
+  @keyframes orb-float {
+    0%{transform:translateY(0) scale(1);opacity:0;}
+    10%{opacity:1;}
+    50%{transform:translateY(-70px) translateX(14px) scale(1.15);}
+    90%{opacity:.8;}
+    100%{transform:translateY(-150px) translateX(-8px) scale(.5);opacity:0;}
+  }
+  @keyframes streak-fall {
+    0%{opacity:0;transform:scaleY(.4);}
+    20%{opacity:1;}
+    80%{opacity:1;}
+    100%{opacity:0;transform:scaleY(1.6) translateY(60px);}
+  }
+
+  /* ─── CARDS WRAPPER ─── */
+  #cards-wrapper {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 45px;
+    transition: all 0.5s ease;
+  }
+
+  /* Single 3D card scene */
+  #card-scene {
+    position: relative;
+    z-index: 10;
+    width: 310px;
+    height: 440px;
+    perspective: 1200px;
+  }
+
+  #card-inner {
+    width: 100%; height: 100%; position: relative;
+    transform-style: preserve-3d;
+    transform: rotateY(0deg);
+    transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #card-inner.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute; inset: 0; border-radius: 24px;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+
+  /* ─── SIDE-BY-SIDE DUAL VIEW CONTAINERS ─── */
+  .dual-card-container {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .dual-card-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: #fbbf24;
+    text-transform: uppercase;
+    text-shadow: 0 0 12px rgba(251,191,36,0.7);
+    background: rgba(251,191,36,0.1);
+    border: 1px solid rgba(251,191,36,0.35);
+    padding: 4px 16px;
+    border-radius: 999px;
+  }
+
+  .static-pose-wrapper {
+    width: 310px;
+    height: 440px;
+    position: relative;
+    border-radius: 24px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .pose-back {
+    box-shadow: -15px 20px 40px rgba(0,0,0,0.85), 0 0 45px rgba(201,144,42,0.3);
+  }
+  .pose-back:hover {
+    transform: scale(1.02);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.9), 0 0 55px rgba(201,144,42,0.5);
+  }
+
+  .pose-front {
+    box-shadow: 15px 20px 40px rgba(0,0,0,0.85), 0 0 45px rgba(251,191,36,0.3);
+  }
+  .pose-front:hover {
+    transform: scale(1.02);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.9), 0 0 55px rgba(251,191,36,0.5);
+  }
+
+  /* Dual mode state */
+  #cards-wrapper.dual-mode #card-scene { display: none; }
+  #cards-wrapper.dual-mode .dual-card-container { display: flex; }
+
+  /* ═══════════════════════════════════════════════════
+     BACK FACE DESIGN (ORDER: 1. RTM  2. AUCTION ARENA)
+  ═══════════════════════════════════════════════════ */
+  .card-back-style {
+    width: 100%; height: 100%; position: absolute; inset: 0; border-radius: 24px;
+    background: linear-gradient(160deg, #0a1320 0%, #101c2e 50%, #080e18 100%);
+    border: 2px solid rgba(251, 191, 36, 0.6);
+    box-shadow: 0 0 25px rgba(251, 191, 36, 0.4), 0 0 60px rgba(201, 144, 42, 0.3), 0 40px 80px rgba(0,0,0,0.9);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card-back-style::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(201,144,42,0.05) 0px, rgba(201,144,42,0.05) 1px,
+      transparent 1px, transparent 18px
+    );
+  }
+
+  .back-topbar {
+    height: 4px;
+    background: linear-gradient(90deg, transparent 0%, #c9902a 30%, #ffe566 50%, #c9902a 70%, transparent 100%);
+    position: relative; z-index: 2;
+  }
+
+  .back-header {
+    padding: 24px 20px 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    position: relative; z-index: 2;
+  }
+  .back-year {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.38em;
+    text-transform: uppercase;
+    color: rgba(201,144,42,0.75);
+  }
+  .back-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px; letter-spacing: 0.1em;
+    background: linear-gradient(90deg, #c9902a 0%, #ffe566 35%, #fff 50%, #ffe566 65%, #c9902a 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    filter: drop-shadow(0 0 10px rgba(255,229,102,0.45));
+    line-height: 1;
+  }
+  .back-divider {
+    width: 82%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(201,144,42,0.6), transparent);
+    margin-top: 6px;
+  }
+
+  .back-center-hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    position: relative;
+    z-index: 5;
+    gap: 4px;
+  }
+
+  .back-rtm-hero {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 82px;
+    line-height: 0.85;
+    letter-spacing: 0.1em;
+    background: linear-gradient(180deg, #ffffff 0%, #fff3b0 25%, #ffd700 60%, #b8860b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 28px rgba(255, 215, 0, 0.65));
+    position: relative;
+    text-align: center;
+  }
+
+  .back-arena-sculpture {
+    font-family: 'Cinzel', 'Bebas Neue', serif;
+    font-style: italic;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #ffffff 0%, #ffe566 40%, #c9902a 75%, #ffffff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 2px 10px rgba(255, 229, 102, 0.5));
+    text-shadow: 0 0 15px rgba(201, 144, 42, 0.5);
+    margin-top: 2px;
+  }
+
+  .back-footer-block {
+    padding: 10px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+    z-index: 5;
+  }
+  .back-rtm-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 0.16em;
+    text-align: center;
+    background: linear-gradient(90deg, #c9902a 0%, #ffe566 35%, #fff 50%, #ffe566 65%, #c9902a 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    filter: drop-shadow(0 0 8px rgba(255,229,102,0.4));
+    line-height: 1;
+  }
+  .back-rtm-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.36em; text-transform: uppercase;
+    color: rgba(201,144,42,0.7);
+    text-align: center;
+  }
+
+  .back-rtm-fill {
+    position: absolute; inset: 0;
+    overflow: hidden;
+    display: flex; flex-wrap: wrap; align-content: center; justify-content: center;
+    gap: 8px; padding: 20px;
+    pointer-events: none; z-index: 1;
+    mask-image: radial-gradient(circle at 50% 50%, transparent 20%, rgba(0,0,0,0.6) 80%);
+    opacity: 0.4;
+  }
+  .rtm-word {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px; letter-spacing: 0.12em;
+    color: rgba(201,144,42,0.08);
+    white-space: nowrap; user-select: none;
+  }
+
+  .back-bottombar {
+    height: 3px;
+    background: linear-gradient(90deg, transparent 0%, #c9902a 30%, #ffe566 50%, #c9902a 70%, transparent 100%);
+    position: relative; z-index: 2; opacity: 0.8;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     FRONT FACE DESIGN (MORE LEFTWARD SLANTED STAMP)
+  ═══════════════════════════════════════════════════ */
+  .card-front-style {
+    width: 100%; height: 100%; position: absolute; inset: 0; border-radius: 24px;
+    overflow: hidden;
+    border: 2px solid var(--border-color, #fbbf24);
+    background: linear-gradient(165deg,
+      rgba(251,191,36,0.1) 0%,
+      rgba(10,16,28,0.97) 30%,
+      rgba(10,16,28,0.99) 100%
+    );
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .card-front-style::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(108deg,
+      transparent 32%,
+      rgba(251,191,36,0.15) 46%, rgba(255,255,255,0.1) 50%, rgba(251,191,36,0.15) 54%,
+      transparent 68%
+    );
+    transform: translateX(-140%);
+    animation: gold-sweep 3.2s ease-in-out 1.2s infinite;
+    pointer-events: none;
+  }
+  @keyframes gold-sweep { 0%{transform:translateX(-140%);} 100%{transform:translateX(230%);} }
+
+  .card-front-style::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, #fbbf24, #fef3c7, #fbbf24, transparent);
+    opacity: .9;
+  }
+
+  .front-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; height: 100%; padding: 22px 22px 20px;
+  }
+
+  /* FRONT HEADER (LEFT-ALIGNED START) */
+  .front-header {
+    margin-bottom: 10px;
+    text-align: left;
+  }
+  .front-rtm-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 21px; letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.95);
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.3));
+    line-height: 1; white-space: nowrap;
+    text-align: left;
+  }
+
+  /* LOGO AREA BODY */
+  .logo-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    position: relative;
+    width: 100%;
+  }
+
+  /* SLIGHTLY MORE TILTED LEFTWARDS (-20deg SLANT) */
+  .rtm-stamp {
+    position: absolute;
+    top: 12px;
+    left: 8px;
+    z-index: 15;
+    padding: 3px 9px;
+    border-radius: 5px;
+    border: 1.5px solid var(--stamp-color, #fbbf24);
+    background: var(--stamp-bg, rgba(251, 191, 36, 0.18));
+    color: var(--stamp-color, #fef08a);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    box-shadow: 0 0 14px var(--stamp-glow, rgba(251, 191, 36, 0.5));
+    white-space: nowrap;
+    opacity: 0;
+    transform: scale(2.6) rotate(-20deg);
+    pointer-events: none;
+  }
+  .rtm-stamp.stamp-active {
+    animation: stamp-slam-topleft 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.25) forwards;
+  }
+
+  @keyframes stamp-slam-topleft {
+    0% {
+      opacity: 0;
+      transform: scale(2.6) rotate(-28deg);
+      filter: blur(4px);
+    }
+    70% {
+      opacity: 1;
+      transform: scale(0.92) rotate(-16deg);
+      filter: blur(0px);
+    }
+    85% {
+      transform: scale(1.08) rotate(-22deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(-20deg);
+      filter: drop-shadow(0 0 14px var(--stamp-glow, rgba(251, 191, 36, 0.75)));
+    }
+  }
+
+  .gold-line {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(251,191,36,0.4), rgba(251,191,36,0.1), transparent);
+    margin-bottom: 16px;
+  }
+
+  .team-logo-glow-wrap { position: relative; width: 120px; height: 120px; }
+  .team-logo-glow-wrap::before {
+    content: ''; position: absolute; inset: -12px; border-radius: 30px;
+    animation: logo-pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes logo-pulse {
+    0%,100%{opacity:.6;transform:scale(1);}
+    50%{opacity:1;transform:scale(1.08);}
+  }
+  .team-logo-box {
+    width: 120px; height: 120px; border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .team-logo-box::after {
+    content: ''; position: absolute; inset: 0; border-radius: 24px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 55%);
+  }
+  .team-logo-box img { width: 100%; height: 100%; object-fit: contain; position: relative; z-index: 1; }
+
+  .team-name-block { text-align: center; }
+  .team-full-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px; letter-spacing: 0.07em;
+    color: #fff; line-height: 1.15;
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.2));
+  }
+  .rtm-card-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase;
+    color: rgba(251,191,36,0.75); margin-top: 5px;
+  }
+
+  /* Bottom divider */
+  .gold-line-bottom {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(251,191,36,0.3), transparent);
+    margin: 16px 0 14px;
+  }
+
+  /* PLAYER ROW */
+  .player-row {
+    display: flex; align-items: center; gap: 12px; position: relative; width: 100%;
+  }
+  .player-photo-wrap {
+    width: 50px; height: 50px; border-radius: 14px; overflow: hidden;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.05);
+    flex-shrink: 0;
+  }
+  .player-photo-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .player-info { flex: 1; min-width: 0; }
+  .player-info .pname {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 17px; font-weight: 800; letter-spacing: 0.04em;
+    color: #fff; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .player-info .prole {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px; font-weight: 600; letter-spacing: 0.08em;
+    color: rgba(148,163,184,0.7); margin-top: 2px; text-transform: uppercase;
+  }
+
+  /* ─── CAPTION & COUNTDOWN ─── */
+  #rtm-caption {
+    position: relative; z-index: 10; text-align: center;
+    opacity: 1; transform: translateY(0);
+  }
+  #rtm-caption .cap-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 17px; letter-spacing: 0.38em; color: #fbbf24;
+    filter: drop-shadow(0 0 10px rgba(251,191,36,0.5));
+  }
+  #rtm-caption .cap-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.14em;
+    color: rgba(148,163,184,0.65); margin-top: 4px;
+  }
+
+  #countdown-bar {
+    position: relative; z-index: 10;
+    width: 200px; height: 3px; border-radius: 999px;
+    background: rgba(255,255,255,0.06); overflow: hidden;
+  }
+  #countdown-fill {
+    height: 100%; width: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #fbbf24, #f97316);
+    transition: width linear;
+    box-shadow: 0 0 10px rgba(251,191,36,0.65);
+  }
+</style>
+</head>
+<body>
+
+<div id="rtm-overlay">
+  <div id="rtm-backdrop"></div>
+  <div class="aurora-ring aurora-ring-1"></div>
+  <div class="aurora-ring aurora-ring-2"></div>
+  <div class="aurora-ring aurora-ring-3"></div>
+  <div id="ptcl"></div>
+
+  <!-- ── CARDS WRAPPER ── -->
+  <div id="cards-wrapper">
+
+    <!-- 1. ANIMATED 3D FLIP CARD SCENE -->
+    <div id="card-scene">
+      <div id="card-inner">
+
+        <!-- BACK FACE (Order: 1. RTM  2. AUCTION ARENA) -->
+        <div class="card-face card-back-style" style="transform: rotateY(0deg);">
+          <div class="back-topbar"></div>
+          <div class="back-header">
+            <div class="back-year">SEASON 2026</div>
+            <div class="back-title">IPL AUCTION</div>
+            <div class="back-divider"></div>
+          </div>
+          
+          <div class="back-center-hero">
+            <div class="back-rtm-hero">RTM</div>
+            <div class="back-arena-sculpture">AUCTION ARENA</div>
+          </div>
+
+          <div class="back-footer-block">
+            <div class="back-rtm-title">Right to Match Card</div>
+            <div class="back-rtm-sub">Official RTM Privilege</div>
+          </div>
+
+          <div class="back-rtm-fill rtm-fill-words"></div>
+          <div class="back-bottombar"></div>
+        </div>
+
+        <!-- FRONT FACE (Left-Aligned Heading + Tilted Stamp -20deg) -->
+        <div class="card-face card-front-style" style="transform: rotateY(-180deg);" id="card-front-animated">
+          <div class="front-content">
+            <div class="front-header">
+              <div class="front-rtm-label">RIGHT TO MATCH CARD</div>
+            </div>
+            <div class="gold-line"></div>
+
+            <!-- LOGO AREA WITH MORE TILTED STAMP -->
+            <div class="logo-area">
+              <div class="rtm-stamp" id="stamp-animated">RTM EXERCISED</div>
+
+              <div class="team-logo-glow-wrap">
+                <div class="team-logo-box">
+                  <img src="" alt="" class="team-logo-img"/>
+                </div>
+              </div>
+              <div class="team-name-block">
+                <div class="team-full-name">Royal Challengers Bengaluru</div>
+                <div class="rtm-card-tag">RTM Card</div>
+              </div>
+            </div>
+
+            <div class="gold-line-bottom"></div>
+            
+            <div class="player-row">
+              <div class="player-photo-wrap">
+                <img src="" alt="" class="player-photo-img"/>
+              </div>
+              <div class="player-info">
+                <div class="pname player-name">Virat Kohli</div>
+                <div class="prole player-role">Batsman</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 2. STATIC DUAL VIEW -->
+    <div class="dual-card-container">
+      <div class="dual-card-label">Card Back Design</div>
+      <div class="static-pose-wrapper pose-back">
+        <div class="card-back-style">
+          <div class="back-topbar"></div>
+          <div class="back-header">
+            <div class="back-year">SEASON 2026</div>
+            <div class="back-title">IPL AUCTION</div>
+            <div class="back-divider"></div>
+          </div>
+
+          <div class="back-center-hero">
+            <div class="back-rtm-hero">RTM</div>
+            <div class="back-arena-sculpture">AUCTION ARENA</div>
+          </div>
+
+          <div class="back-footer-block">
+            <div class="back-rtm-title">Right to Match Card</div>
+            <div class="back-rtm-sub">Official RTM Privilege</div>
+          </div>
+
+          <div class="back-rtm-fill rtm-fill-words"></div>
+          <div class="back-bottombar"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dual-card-container">
+      <div class="dual-card-label">Card Front Design (Tilted Stamp -20deg)</div>
+      <div class="static-pose-wrapper pose-front">
+        <div class="card-front-style" id="card-front-static">
+          <div class="front-content">
+            <div class="front-header">
+              <div class="front-rtm-label">RIGHT TO MATCH CARD</div>
+            </div>
+            <div class="gold-line"></div>
+            
+            <div class="logo-area">
+              <div class="rtm-stamp stamp-active" id="stamp-static">RTM EXERCISED</div>
+
+              <div class="team-logo-glow-wrap">
+                <div class="team-logo-box">
+                  <img src="" alt="" class="team-logo-img"/>
+                </div>
+              </div>
+              <div class="team-name-block">
+                <div class="team-full-name">Royal Challengers Bengaluru</div>
+                <div class="rtm-card-tag">RTM Card</div>
+              </div>
+            </div>
+
+            <div class="gold-line-bottom"></div>
+            
+            <div class="player-row">
+              <div class="player-photo-wrap">
+                <img src="" alt="" class="player-photo-img"/>
+              </div>
+              <div class="player-info">
+                <div class="pname player-name">Virat Kohli</div>
+                <div class="prole player-role">Batsman</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="rtm-caption">
+    <div class="cap-title">EXERCISING RTM CARD</div>
+    <div class="cap-sub">RTM mode activated for the franchise</div>
+  </div>
+
+  <div id="countdown-bar"><div id="countdown-fill"></div></div>
+</div>
+
+<!-- ── ALWAYS-VISIBLE FLOATING CONTROLS ── -->
+<div id="controls-bar">
+  <button id="btn-replay" class="ctrl-btn">
+    <span>🔁</span> Replay RTM Reveal
+  </button>
+  <button id="btn-flip" class="ctrl-btn ctrl-btn-secondary">
+    <span>🔄</span> Flip Card
+  </button>
+  <button id="btn-toggle-dual" class="ctrl-btn ctrl-btn-secondary">
+    <span>👥</span> Show Side-by-Side Poses
+  </button>
+  
+  <select id="stamp-text-select" class="ctrl-select">
+    <option value="RTM EXERCISED">Stamp: RTM EXERCISED</option>
+    <option value="RTM CLAIMED">Stamp: RTM CLAIMED</option>
+    <option value="RTM INVOKED">Stamp: RTM INVOKED</option>
+    <option value="RTM MATCHED">Stamp: RTM MATCHED</option>
+    <option value="RTM RECLAIMED">Stamp: RTM RECLAIMED</option>
+  </select>
+
+  <select id="team-select" class="ctrl-select">
+    <option value="RCB">Royal Challengers Bengaluru (Virat Kohli)</option>
+    <option value="CSK">Chennai Super Kings (MS Dhoni)</option>
+    <option value="MI">Mumbai Indians (Rohit Sharma)</option>
+    <option value="KKR">Kolkata Knight Riders (Andre Russell)</option>
+    <option value="RR">Rajasthan Royals (Sanju Samson)</option>
+    <option value="GT">Gujarat Titans (Rashid Khan)</option>
+    <option value="LSG">Lucknow Super Giants (KL Rahul)</option>
+    <option value="DC">Delhi Capitals (Axar Patel)</option>
+    <option value="PBKS">Punjab Kings (Arshdeep Singh)</option>
+    <option value="SRH">Sunrisers Hyderabad (Pat Cummins)</option>
+  </select>
+</div>
+
+<script>
+const BASE_LOGO = 'assets/images/logos/';
+const ABS_LOGO = 'file:///Users/mahudesh/Code%20Vibe/collab-platform/public/assets/images/logos/';
+
+const TEAMS = {
+  RCB:  { name:'Royal Challengers Bengaluru', logo:BASE_LOGO+'rcb.png',  absLogo:ABS_LOGO+'rcb.png', hex:'#dc2626', glow:'#ff4d4d', stampBg:'rgba(239, 68, 68, 0.22)', stampColor:'#fca5a5',
+           player:'Virat Kohli', role:'Batsman',
+           photo:'https://static.cricbuzz.com/a/img/v1/i1/c616517/i.jpg?d=low&p=gthumb' },
+  MI:   { name:'Mumbai Indians',              logo:BASE_LOGO+'mi.svg',   absLogo:ABS_LOGO+'mi.svg', hex:'#004f91', glow:'#38bdf8', stampBg:'rgba(56, 189, 248, 0.22)', stampColor:'#bae6fd',
+           player:'Rohit Sharma', role:'Batsman',
+           photo:'https://static.cricbuzz.com/a/img/v1/i1/c616514/i.jpg?d=low&p=gthumb' },
+  CSK:  { name:'Chennai Super Kings',         logo:BASE_LOGO+'csk.svg',  absLogo:ABS_LOGO+'csk.svg', hex:'#c9902a', glow:'#fbbf24', stampBg:'rgba(251, 191, 36, 0.22)', stampColor:'#fef08a',
+           player:'MS Dhoni',    role:'Wicketkeeper',
+           photo:'https://static.cricbuzz.com/a/img/v1/i1/c170677/i.jpg?d=low&p=gthumb' },
+  KKR:  { name:'Kolkata Knight Riders',       logo:BASE_LOGO+'kkr.svg',  absLogo:ABS_LOGO+'kkr.svg', hex:'#3a225d', glow:'#c084fc', stampBg:'rgba(192, 132, 252, 0.22)', stampColor:'#e9d5ff',
+           player:'Andre Russell', role:'All-Rounder',
+           photo:'https://static.cricbuzz.com/a/img/v1/i1/c591785/i.jpg?d=low&p=gthumb' },
+  RR:   { name:'Rajasthan Royals',            logo:BASE_LOGO+'rr.png',   absLogo:ABS_LOGO+'rr.png', hex:'#254aa5', glow:'#f472b6', stampBg:'rgba(244, 114, 182, 0.22)', stampColor:'#fbcfe8',
+           player:'Sanju Samson', role:'Wicketkeeper',
+           photo:'https://static.cricbuzz.com/a/img/v1/i1/c616519/i.jpg?d=low&p=gthumb' },
+  GT:   { name:'Gujarat Titans',              logo:BASE_LOGO+'gt.svg',   absLogo:ABS_LOGO+'gt.svg', hex:'#0b4d8c', glow:'#22d3ee', stampBg:'rgba(34, 211, 238, 0.22)', stampColor:'#cffaff',
+           player:'Rashid Khan', role:'Bowler',
+           photo:'https://static.cricbuzz.com/a/img/v1/i1/c733421/i.jpg?d=low&p=gthumb' },
+  LSG:  { name:'Lucknow Super Giants',        logo:BASE_LOGO+'lsg.png',  absLogo:ABS_LOGO+'lsg.png', hex:'#0057a3', glow:'#38bdf8', stampBg:'rgba(56, 189, 248, 0.22)', stampColor:'#bae6fd',
+           player:'KL Rahul',    role:'Wicketkeeper',
+           photo:'https://static.cricbuzz.com/a/img/v1/i1/c616520/i.jpg?d=low&p=gthumb' },
+  DC:   { name:'Delhi Capitals',              logo:BASE_LOGO+'dc.svg',   absLogo:ABS_LOGO+'dc.svg', hex:'#002c77', glow:'#60a5fa', stampBg:'rgba(96, 165, 250, 0.22)', stampColor:'#bfdbfe',
+           player:'Axar Patel',  role:'All-Rounder',
+           photo:'https://static.cricbuzz.com/a/img/v1/i1/c846033/i.jpg?d=low&p=gthumb' },
+  PBKS: { name:'Punjab Kings',                logo:BASE_LOGO+'pbks.svg', absLogo:ABS_LOGO+'pbks.svg', hex:'#d71920', glow:'#fb923c', stampBg:'rgba(251, 146, 60, 0.22)', stampColor:'#ffedd5',
+           player:'Arshdeep Singh', role:'Bowler',
+           photo:'https://static.cricbuzz.com/a/img/v1/i1/c1054272/i.jpg?d=low&p=gthumb' },
+  SRH:  { name:'Sunrisers Hyderabad',         logo:BASE_LOGO+'srh.png',  absLogo:ABS_LOGO+'srh.png', hex:'#f26522', glow:'#f97316', stampBg:'rgba(249, 115, 22, 0.22)', stampColor:'#ffedd5',
+           player:'Pat Cummins', role:'Bowler',
+           photo:'https://static.cricbuzz.com/a/img/v1/i1/c848476/i.jpg?d=low&p=gthumb' },
+};
+
+// Populate RTM watermark words on back face
+document.querySelectorAll('.rtm-fill-words').forEach(container => {
+  container.innerHTML = '';
+  for(let i=0; i<36; i++){
+    const w = document.createElement('span');
+    w.className='rtm-word';
+    w.textContent='RTM ';
+    container.appendChild(w);
+  }
+});
+
+let currentTeamId = 'RCB', isFlipped = false, isDualMode = false;
+let orbI=null, streakI=null, sparkI=null;
+
+const cardInner = document.getElementById('card-inner');
+const ptcl      = document.getElementById('ptcl');
+const fill      = document.getElementById('countdown-fill');
+const cardsWrap = document.getElementById('cards-wrapper');
+const animStamp = document.getElementById('stamp-animated');
+const staticStamp = document.getElementById('stamp-static');
+
+function applyTeam(id){
+  const t = TEAMS[id];
+  currentTeamId = id;
+
+  document.querySelectorAll('.team-full-name').forEach(el => el.textContent = t.name);
+  document.querySelectorAll('.player-name').forEach(el => el.textContent = t.player);
+  document.querySelectorAll('.player-role').forEach(el => el.textContent = t.role);
+
+  document.querySelectorAll('.player-photo-img').forEach(img => {
+    img.src = t.photo; img.alt = t.player;
+  });
+
+  document.querySelectorAll('.team-logo-img').forEach(img => {
+    img.src = t.logo;
+    img.onerror = () => { img.src = t.absLogo; };
+    img.alt = id;
+  });
+
+  document.getElementById('dyn-style').textContent = `
+    .team-logo-glow-wrap::before {
+      background: radial-gradient(circle, ${t.glow}60, transparent 70%);
+    }
+    #card-front-animated, #card-front-static {
+      --border-color: ${t.glow};
+      box-shadow:
+        0 0 0 1.5px ${t.glow},
+        0 0 25px ${t.glow}88,
+        0 0 60px ${t.glow}44,
+        0 0 120px ${t.hex}33,
+        0 40px 90px rgba(0,0,0,.85);
+    }
+    .rtm-stamp {
+      border-style: solid !important;
+      border-color: ${t.glow} !important;
+      background: ${t.stampBg} !important;
+      color: ${t.stampColor} !important;
+      box-shadow: 0 0 16px ${t.glow}aa, inset 0 0 8px ${t.glow}33 !important;
+    }
+  `;
+
+  document.querySelectorAll('.aurora-ring').forEach(r => {
+    r.style.background = `radial-gradient(circle, ${t.glow}30 0%, ${t.hex}15 40%, transparent 70%)`;
+  });
+}
+
+function updateStampText(text) {
+  animStamp.textContent = text;
+  if(staticStamp) staticStamp.textContent = text;
+}
+
+// ── Particle System ────────────────────────────────────────────────────────────
+function spawnOrb(){
+  const t=TEAMS[currentTeamId];
+  const o=document.createElement('div');
+  const sz=4+Math.random()*10,x=15+Math.random()*70,sy=55+Math.random()*30;
+  const dur=3+Math.random()*4,del=Math.random(),a=.3+Math.random()*.5;
+  const aHex=Math.round(a*255).toString(16).padStart(2,'0');
+  o.style.cssText=`position:absolute;width:${sz}px;height:${sz}px;border-radius:50%;
+    left:${x}%;top:${sy}%;
+    background:radial-gradient(circle,${t.glow}${aHex},rgba(251,191,36,${a*.4}));
+    box-shadow:0 0 ${sz*2.5}px ${t.glow};
+    animation:orb-float ${dur}s ${del}s linear forwards;pointer-events:none;`;
+  ptcl.appendChild(o);
+  setTimeout(()=>o.remove(),(dur+del)*1000+200);
+}
+
+function spawnStreak(){
+  const s=document.createElement('div');
+  const x=5+Math.random()*90,y=10+Math.random()*70,h=25+Math.random()*55;
+  const dur=1.4+Math.random()*2,del=Math.random()*.5,op=.2+Math.random()*.35;
+  s.style.cssText=`position:absolute;width:1.5px;height:${h}px;left:${x}%;top:${y}%;
+    background:linear-gradient(to bottom,transparent,rgba(251,191,36,${op}),transparent);
+    animation:streak-fall ${dur}s ${del}s linear forwards;pointer-events:none;`;
+  ptcl.appendChild(s);
+  setTimeout(()=>s.remove(),(dur+del)*1000+200);
+}
+
+const SPARK_CHARS=['✦','✧','⋆','✴','·','✦','✧','⋆'];
+function spawnSpark(){
+  const t=TEAMS[currentTeamId];
+  const sp=document.createElement('span');
+  const x=5+Math.random()*90,y=5+Math.random()*90,sz=9+Math.random()*15;
+  const dur=1.2+Math.random()*2,del=Math.random()*.8;
+  const cols=[t.glow,'#fbbf24','#fef3c7','#ffffff',t.stampColor];
+  const col=cols[Math.floor(Math.random()*cols.length)];
+  sp.textContent=SPARK_CHARS[Math.floor(Math.random()*SPARK_CHARS.length)];
+  sp.style.cssText=`position:absolute;font-size:${sz}px;left:${x}%;top:${y}%;
+    color:${col};text-shadow:0 0 ${sz*1.5}px ${col};line-height:1;
+    animation:sparkle-twinkle ${dur}s ${del}s ease-in-out forwards;pointer-events:none;`;
+  ptcl.appendChild(sp);
+  setTimeout(()=>sp.remove(),(dur+del)*1000+200);
+}
+
+const dynDust=document.createElement('style');
+dynDust.textContent=`@keyframes dust-exp{0%{transform:translate(0,0) scale(1);opacity:1;}60%{opacity:.8;}100%{transform:translate(var(--tx),var(--ty)) scale(.15);opacity:0;}}`;
+document.head.appendChild(dynDust);
+
+function spawnDustRing(){
+  const t=TEAMS[currentTeamId];
+  for(let i=0;i<24;i++){
+    const d=document.createElement('div');
+    const ang=(i/24)*360,dist=170+Math.random()*85,sz=3+Math.random()*5;
+    const rad=(ang*Math.PI)/180;
+    const tx=Math.cos(rad)*dist,ty=Math.sin(rad)*dist;
+    const dur=1.1+Math.random()*.8;
+    const col=i%3===0?'#fef3c7':i%3===1?t.glow:'#fbbf24';
+    d.style.cssText=`position:absolute;width:${sz}px;height:${sz}px;border-radius:50%;
+      left:calc(50% - ${sz/2}px);top:calc(50% - ${sz/2}px);
+      background:${col};box-shadow:0 0 ${sz*3}px ${col};
+      animation:dust-exp ${dur}s ease-out forwards;
+      --tx:${tx}px;--ty:${ty}px;pointer-events:none;`;
+    ptcl.appendChild(d);
+    setTimeout(()=>d.remove(),dur*1000+200);
+  }
+}
+
+function startPtcl(){
+  stopPtcl();
+  orbI   = setInterval(spawnOrb,   230);
+  streakI= setInterval(spawnStreak,330);
+  sparkI = setInterval(spawnSpark, 140);
+}
+function stopPtcl(){
+  clearInterval(orbI); clearInterval(streakI); clearInterval(sparkI);
+}
+
+// ── Trigger & Controls ─────────────────────────────────────────────────────────
+function triggerReveal(id){
+  applyTeam(id || currentTeamId);
+  ptcl.innerHTML = '';
+
+  cardInner.classList.remove('flipped');
+  animStamp.classList.remove('stamp-active');
+  isFlipped = false;
+
+  startPtcl();
+
+  setTimeout(() => {
+    cardInner.classList.add('flipped');
+    isFlipped = true;
+    setTimeout(() => {
+      animStamp.classList.add('stamp-active');
+    }, 550);
+    setTimeout(spawnDustRing, 250);
+    setTimeout(spawnDustRing, 550);
+  }, 420);
+
+  fill.style.transition = 'none';
+  fill.style.width = '100%';
+  setTimeout(() => {
+    fill.style.transition = 'width 3s linear';
+    fill.style.width = '0%';
+  }, 380);
+}
+
+// Event Listeners
+document.getElementById('btn-replay').addEventListener('click', () => {
+  const selectedTeam = document.getElementById('team-select').value;
+  triggerReveal(selectedTeam);
+});
+
+document.getElementById('btn-flip').addEventListener('click', () => {
+  if (isDualMode) {
+    toggleDualMode(false);
+  }
+  isFlipped = !isFlipped;
+  if (isFlipped) {
+    cardInner.classList.add('flipped');
+    setTimeout(() => animStamp.classList.add('stamp-active'), 550);
+    spawnDustRing();
+  } else {
+    cardInner.classList.remove('flipped');
+    animStamp.classList.remove('stamp-active');
+  }
+});
+
+function toggleDualMode(enable) {
+  isDualMode = enable !== undefined ? enable : !isDualMode;
+  const btn = document.getElementById('btn-toggle-dual');
+
+  if (isDualMode) {
+    cardsWrap.classList.add('dual-mode');
+    btn.innerHTML = '<span>🎴</span> Single Card Flip View';
+    btn.classList.remove('ctrl-btn-secondary');
+  } else {
+    cardsWrap.classList.remove('dual-mode');
+    btn.innerHTML = '<span>👥</span> Show Side-by-Side Poses';
+    btn.classList.add('ctrl-btn-secondary');
+  }
+}
+
+document.getElementById('btn-toggle-dual').addEventListener('click', () => toggleDualMode());
+
+document.getElementById('stamp-text-select').addEventListener('change', (e) => {
+  updateStampText(e.target.value);
+});
+
+document.getElementById('team-select').addEventListener('change', (e) => {
+  applyTeam(e.target.value);
+  triggerReveal(e.target.value);
+});
+
+// Initial Setup
+applyTeam('RCB');
+triggerReveal('RCB');
+
+</script>
+
+<!-- Dynamic style target -->
+<style id="dyn-style"></style>
+</body>
+</html>

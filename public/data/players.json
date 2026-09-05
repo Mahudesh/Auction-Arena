@@ -12,7 +12,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "9d49460e-7ac5-4bc5-b782-b604ff4807aa",
@@ -27,7 +29,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "481de369-b9cf-4c39-b3d9-6c4304a92040",
@@ -42,7 +46,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "ac915dc9-f37a-43fe-9363-271aaca291c1",
@@ -57,7 +63,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "2636a3cd-b55e-4c22-b34e-f7060aa14f3d",
@@ -72,7 +80,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "e19baa76-a693-4fa5-aea8-8f65e4bb9ff2",
@@ -87,7 +97,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "b3131da6-3bbd-4b3e-8619-21838101d991",
@@ -102,7 +114,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "ebb16f95-ee74-4164-bf12-f70fd26342c5",
@@ -117,7 +131,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "06bbc0dd-bdc3-4d29-9afa-8bc1fc9e3f9c",
@@ -132,7 +148,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "99815a8e-3a61-46c3-a4b9-5a47fdd29be3",
@@ -147,7 +165,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "ddc93e19-03c6-4e25-89ac-0971de62b3bb",
@@ -162,7 +182,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "54c2e101-893f-4b9d-a669-9d4c5d28a3a6",
@@ -177,7 +199,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "4e13c78e-0836-4431-8ffa-34c2a8d2c6ad",
@@ -192,7 +216,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "750ddc26-27a0-44ff-bf36-d751368971cf",
@@ -207,7 +233,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "b5c160ae-9a80-4e4d-b202-dbb2c60922f6",
@@ -222,7 +250,9 @@
     "soldToName": null,
     "set": "M1",
     "setName": "Marquee Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "5dcc0ef4-5baa-4e48-9c22-0db5f4cc055b",
@@ -237,7 +267,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "18f0a1ad-1ebb-4195-b5a4-ec8199da073d",
@@ -252,7 +284,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "820d68ed-38e8-4f97-a903-435ff49bb23d",
@@ -267,7 +301,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "d54d3d20-66bf-4144-bb74-9ccd4040d3ee",
@@ -282,7 +318,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "e6a232a4-1e3f-43b4-8df0-dc7fc2964849",
@@ -297,7 +335,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "439ab2f6-4989-4471-a751-03983e03c3ae",
@@ -312,7 +352,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "a3cac64d-0b03-40ea-91f4-110c3e11829a",
@@ -327,7 +369,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "37a201db-c70f-4a2a-b84e-56ba1bc6e35b",
@@ -342,7 +386,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "c7429141-9e8c-4424-bf4c-138442c4de25",
@@ -357,7 +403,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "dd00ac74-2a2c-4c0a-b124-7f18c0a3b63d",
@@ -372,7 +420,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "f57330d7-d76f-4cc1-90c3-614655f44ec4",
@@ -387,7 +437,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "ad238219-cc54-41d5-b2fb-cf9e28b9269f",
@@ -402,7 +454,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "e9001ccc-f5d5-4ebc-93c7-d9bdc2b7a65c",
@@ -417,7 +471,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "4aca3008-cd18-4d21-911c-8f888153ad7f",
@@ -432,7 +488,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "4f7fd9a1-cc9f-4715-8297-56ff8bfb6083",
@@ -447,7 +505,9 @@
     "soldToName": null,
     "set": "M2",
     "setName": "Marquee Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "677b5d0a-ce4e-43c2-8611-f0cdf993185e",
@@ -462,7 +522,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "fa91dfe3-17e3-40e1-8b87-3a77264f29fb",
@@ -477,7 +539,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "6129cfd6-8d62-464d-892b-8aab8167eb8e",
@@ -492,7 +556,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "8b68ff12-1626-4c4f-9cd0-cc8b8006f50d",
@@ -507,7 +573,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "132f7914-2bcd-42ae-91e6-38b89cc68d91",
@@ -522,7 +590,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "05f03396-102c-442d-b62c-7a7f8e65d12e",
@@ -537,7 +607,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "3627cccd-0103-4bd7-b676-0e89d3b40d26",
@@ -552,7 +624,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "8debd689-5910-4393-bfb3-0b4594854947",
@@ -567,7 +641,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "68e2aade-0ed3-44b3-9f46-d1965f4095b3",
@@ -582,7 +658,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "6ab49a80-40ac-491d-a790-7b3918c18cb9",
@@ -597,7 +675,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "ec4a1aee-6ff1-4844-8622-e5230ea6ca7f",
@@ -612,7 +692,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "29900e2f-e8c3-4bc0-9ab2-96f590648300",
@@ -627,7 +709,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e8f3bf16-6977-484d-a132-a717876cc395",
@@ -642,7 +726,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "d30f894d-b30b-4ffd-8d34-60cb0a71e58a",
@@ -657,7 +743,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "8c89536a-f006-45c7-992a-2b392b75492d",
@@ -672,7 +760,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "0a7062b1-4769-4b28-adec-388f4325b27b",
@@ -687,7 +777,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "db36bee7-3dde-4f3e-bc51-50c307c819d3",
@@ -702,7 +794,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "26aba2f9-18e3-4b49-ba9d-80971fa6c0cc",
@@ -717,7 +811,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "2798f474-113a-451b-b52f-76ddd4cce12d",
@@ -732,7 +828,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "534e5225-0699-45a7-913b-5c8e1b0fdf1d",
@@ -747,7 +845,9 @@
     "soldToName": null,
     "set": "BA1",
     "setName": "Batter Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "cb07ed15-6bcb-457d-9353-c5027db3d154",
@@ -762,7 +862,9 @@
     "soldToName": null,
     "set": "AL1",
     "setName": "All-Rounder Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "510d1df2-c7f3-43cb-b605-659751d2abc6",
@@ -777,7 +879,9 @@
     "soldToName": null,
     "set": "AL1",
     "setName": "All-Rounder Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "60f2fdab-3c6b-457b-8e5e-b543cd122001",
@@ -792,7 +896,9 @@
     "soldToName": null,
     "set": "AL1",
     "setName": "All-Rounder Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "94c72d1f-c6d9-4381-bc50-aeaaa579333d",
@@ -807,7 +913,9 @@
     "soldToName": null,
     "set": "AL1",
     "setName": "All-Rounder Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "ba9f2a39-9d5d-4b58-945a-a90eed30b46f",
@@ -822,7 +930,9 @@
     "soldToName": null,
     "set": "AL1",
     "setName": "All-Rounder Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "13320c09-6421-4412-a824-0478069f591d",
@@ -837,7 +947,9 @@
     "soldToName": null,
     "set": "AL1",
     "setName": "All-Rounder Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "dd749e8e-55f5-4040-9e4c-e43da19e383c",
@@ -852,7 +964,9 @@
     "soldToName": null,
     "set": "AL1",
     "setName": "All-Rounder Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b7abcbdc-690b-4d16-a0d5-3ecd9eae4098",
@@ -867,7 +981,9 @@
     "soldToName": null,
     "set": "AL1",
     "setName": "All-Rounder Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "a4812f33-f4cf-49c3-89eb-fd82798c5fbc",
@@ -882,7 +998,9 @@
     "soldToName": null,
     "set": "AL1",
     "setName": "All-Rounder Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "a48d08bf-d81a-4847-9e25-13ed776e5251",
@@ -897,7 +1015,9 @@
     "soldToName": null,
     "set": "AL1",
     "setName": "All-Rounder Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "ac34b39f-39b5-4ed0-858b-5acb603634d7",
@@ -912,7 +1032,9 @@
     "soldToName": null,
     "set": "AL1",
     "setName": "All-Rounder Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "79cff9d7-55db-42b4-9d4d-17f31ba518fc",
@@ -927,7 +1049,9 @@
     "soldToName": null,
     "set": "AL1",
     "setName": "All-Rounder Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "b147eab8-e078-41cf-ad1a-37767b231415",
@@ -942,7 +1066,9 @@
     "soldToName": null,
     "set": "WK1",
     "setName": "Wicketkeeper Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "31ab058c-71b0-48ef-a545-cbcb44c09c03",
@@ -957,7 +1083,9 @@
     "soldToName": null,
     "set": "WK1",
     "setName": "Wicketkeeper Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "20a14347-2f1a-4c4d-b7b6-a18414eba00a",
@@ -972,7 +1100,9 @@
     "soldToName": null,
     "set": "WK1",
     "setName": "Wicketkeeper Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "de63ddb2-dcca-45ff-8c3c-bbc431963fe0",
@@ -987,7 +1117,9 @@
     "soldToName": null,
     "set": "WK1",
     "setName": "Wicketkeeper Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "7bdf904d-292c-41ea-b4e4-4d809476e250",
@@ -1002,7 +1134,9 @@
     "soldToName": null,
     "set": "WK1",
     "setName": "Wicketkeeper Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "3cf3927e-6ed5-465e-bccc-8b4e0233c6c3",
@@ -1017,7 +1151,9 @@
     "soldToName": null,
     "set": "WK1",
     "setName": "Wicketkeeper Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "aca489d6-2074-4b4a-ac90-6fb5cc87388c",
@@ -1032,7 +1168,9 @@
     "soldToName": null,
     "set": "WK1",
     "setName": "Wicketkeeper Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "90c06673-0292-425b-9570-1abd8cfee0ec",
@@ -1047,7 +1185,9 @@
     "soldToName": null,
     "set": "FA1",
     "setName": "Fast Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "b5f9a7e8-c8c1-4add-90a2-4972dde0c677",
@@ -1062,7 +1202,9 @@
     "soldToName": null,
     "set": "FA1",
     "setName": "Fast Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "4ff207f0-a83d-4752-9058-5ffd2d588c5f",
@@ -1077,7 +1219,9 @@
     "soldToName": null,
     "set": "FA1",
     "setName": "Fast Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "4a19e81d-93f4-4515-a079-eca5c3e1ea1e",
@@ -1092,7 +1236,9 @@
     "soldToName": null,
     "set": "FA1",
     "setName": "Fast Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ee256a49-e4cf-4cfd-b501-18ba4d4269b6",
@@ -1107,7 +1253,9 @@
     "soldToName": null,
     "set": "FA1",
     "setName": "Fast Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "fcf266ab-bd88-421e-a8a9-e26d229d6c70",
@@ -1122,7 +1270,9 @@
     "soldToName": null,
     "set": "FA1",
     "setName": "Fast Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "99502905-e8a1-4c24-9544-7e15ce823442",
@@ -1137,7 +1287,9 @@
     "soldToName": null,
     "set": "FA1",
     "setName": "Fast Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "917d4377-cfec-4a0d-9a15-77985534c24f",
@@ -1152,7 +1304,9 @@
     "soldToName": null,
     "set": "FA1",
     "setName": "Fast Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "09021346-648f-40e0-ab02-321fd1bc9b12",
@@ -1167,7 +1321,9 @@
     "soldToName": null,
     "set": "FA1",
     "setName": "Fast Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "93edbb87-8789-46b8-a2cc-e64bc6dcf9c9",
@@ -1182,7 +1338,9 @@
     "soldToName": null,
     "set": "FA1",
     "setName": "Fast Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "e292c00d-4bcc-437d-8aba-1fc8e5222d7f",
@@ -1197,7 +1355,9 @@
     "soldToName": null,
     "set": "FA1",
     "setName": "Fast Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "01632c2b-9d9b-4219-9876-8eca3b6c8995",
@@ -1212,7 +1372,9 @@
     "soldToName": null,
     "set": "FA1",
     "setName": "Fast Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "9b80b1b6-3533-4bd8-804f-94cca41792fc",
@@ -1227,7 +1389,9 @@
     "soldToName": null,
     "set": "SP1",
     "setName": "Spin Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "fad9ae25-df1d-4a0b-bc7b-df0ac0da45f7",
@@ -1242,7 +1406,9 @@
     "soldToName": null,
     "set": "SP1",
     "setName": "Spin Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "f8ce4360-c8ce-4efc-b892-f6e0eb1978e5",
@@ -1257,7 +1423,9 @@
     "soldToName": null,
     "set": "SP1",
     "setName": "Spin Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "81b029b0-11cc-4b00-bd33-dd38259ad7cb",
@@ -1272,7 +1440,9 @@
     "soldToName": null,
     "set": "SP1",
     "setName": "Spin Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "e192db5b-fffa-4e3f-a3cb-3c4b9515ad3f",
@@ -1287,7 +1457,9 @@
     "soldToName": null,
     "set": "SP1",
     "setName": "Spin Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7f073e0a-3c8d-4c8a-8a08-4772e2c88f09",
@@ -1302,7 +1474,9 @@
     "soldToName": null,
     "set": "SP1",
     "setName": "Spin Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "c1c8716b-7fcf-4e11-8a4c-6d0c5ef8db10",
@@ -1317,7 +1491,9 @@
     "soldToName": null,
     "set": "SP1",
     "setName": "Spin Bowler Set 1",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d73c6ed2-8076-468c-b056-05d1e3d45092",
@@ -1332,7 +1508,9 @@
     "soldToName": null,
     "set": "UBA1",
     "setName": "Uncapped Batter Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "f4367b68-2aa6-4f93-ad9c-6983f7ac27c5",
@@ -1347,7 +1525,9 @@
     "soldToName": null,
     "set": "UBA1",
     "setName": "Uncapped Batter Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "e966960a-a37b-4164-b76f-32d76b483012",
@@ -1362,7 +1542,9 @@
     "soldToName": null,
     "set": "UBA1",
     "setName": "Uncapped Batter Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "cb700076-d7a4-4566-9708-dd7bc75d9981",
@@ -1377,7 +1559,9 @@
     "soldToName": null,
     "set": "UBA1",
     "setName": "Uncapped Batter Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "25411660-6d8d-4501-8eab-907737e8fece",
@@ -1392,7 +1576,9 @@
     "soldToName": null,
     "set": "UBA1",
     "setName": "Uncapped Batter Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "275537ea-a5ec-44dc-8bd9-2a2a0135a6a8",
@@ -1407,7 +1593,9 @@
     "soldToName": null,
     "set": "UBA1",
     "setName": "Uncapped Batter Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "d3bf9f68-4d82-4fba-975a-8824fbe635ec",
@@ -1422,7 +1610,9 @@
     "soldToName": null,
     "set": "UBA1",
     "setName": "Uncapped Batter Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "43647a7b-f1e0-46f2-b45c-0ef7a5487b19",
@@ -1437,7 +1627,9 @@
     "soldToName": null,
     "set": "UBA1",
     "setName": "Uncapped Batter Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "527f4574-3d83-4b6f-ad48-36d3ed88401b",
@@ -1452,7 +1644,9 @@
     "soldToName": null,
     "set": "UBA1",
     "setName": "Uncapped Batter Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "98a72392-23c3-4b1d-9dcf-9a3595ae4fcb",
@@ -1467,7 +1661,9 @@
     "soldToName": null,
     "set": "UBA1",
     "setName": "Uncapped Batter Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "1950d579-527e-406b-a711-64a47360f740",
@@ -1482,7 +1678,9 @@
     "soldToName": null,
     "set": "UAL1",
     "setName": "Uncapped All-Rounder Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "d2eee911-ec42-47d5-8d8f-c1ff0a4dec92",
@@ -1497,7 +1695,9 @@
     "soldToName": null,
     "set": "UAL1",
     "setName": "Uncapped All-Rounder Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "6b596d65-3034-442b-8b98-42fc4da9cb2a",
@@ -1512,7 +1712,9 @@
     "soldToName": null,
     "set": "UAL1",
     "setName": "Uncapped All-Rounder Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "75f2becd-63e3-4bdf-9155-147a9e55995b",
@@ -1527,7 +1729,9 @@
     "soldToName": null,
     "set": "UAL1",
     "setName": "Uncapped All-Rounder Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "79a9f0fb-207c-4120-80cb-12a26983790e",
@@ -1542,7 +1746,9 @@
     "soldToName": null,
     "set": "UAL1",
     "setName": "Uncapped All-Rounder Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "d9f61a1d-0c25-4285-b4cb-6f75ca2fb860",
@@ -1557,7 +1763,9 @@
     "soldToName": null,
     "set": "UAL1",
     "setName": "Uncapped All-Rounder Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "80b16841-b7c8-4e8f-9980-b918c2d5ea38",
@@ -1572,7 +1780,9 @@
     "soldToName": null,
     "set": "UAL1",
     "setName": "Uncapped All-Rounder Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "06ac44ad-349b-41df-b697-b485ab1539c5",
@@ -1587,7 +1797,9 @@
     "soldToName": null,
     "set": "UAL1",
     "setName": "Uncapped All-Rounder Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "a2153f8a-73a4-46a9-8a42-37b81528c13a",
@@ -1602,7 +1814,9 @@
     "soldToName": null,
     "set": "UAL1",
     "setName": "Uncapped All-Rounder Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "21d9b4fa-8781-49f8-8936-89d108225135",
@@ -1617,7 +1831,9 @@
     "soldToName": null,
     "set": "UAL1",
     "setName": "Uncapped All-Rounder Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "6483298f-666e-4758-a9c4-01c04a8595ca",
@@ -1632,7 +1848,9 @@
     "soldToName": null,
     "set": "UAL1",
     "setName": "Uncapped All-Rounder Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "16787938-6117-4e6e-aa3c-6320c77de7a8",
@@ -1647,7 +1865,9 @@
     "soldToName": null,
     "set": "UAL1",
     "setName": "Uncapped All-Rounder Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "394740cf-0d29-4002-9e63-5ea439cdf967",
@@ -1662,7 +1882,9 @@
     "soldToName": null,
     "set": "UWK1",
     "setName": "Uncapped Wicketkeeper Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "f7659437-aa35-4299-89a6-d223c7855130",
@@ -1677,7 +1899,9 @@
     "soldToName": null,
     "set": "UWK1",
     "setName": "Uncapped Wicketkeeper Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "fc812e9c-bc61-4018-b4a2-16a3b175a4d0",
@@ -1692,7 +1916,9 @@
     "soldToName": null,
     "set": "UWK1",
     "setName": "Uncapped Wicketkeeper Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "cf27b8fd-b176-49a2-9462-f840e826615b",
@@ -1707,7 +1933,9 @@
     "soldToName": null,
     "set": "UWK1",
     "setName": "Uncapped Wicketkeeper Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "845e7701-8370-4f78-a850-9b0f1a5f3170",
@@ -1722,7 +1950,9 @@
     "soldToName": null,
     "set": "UWK1",
     "setName": "Uncapped Wicketkeeper Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "dc4e3da6-8de7-463d-ac6f-a559d3950019",
@@ -1737,7 +1967,9 @@
     "soldToName": null,
     "set": "UWK1",
     "setName": "Uncapped Wicketkeeper Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "8b71c449-c84c-41e0-a922-21ab4c179fd6",
@@ -1752,7 +1984,9 @@
     "soldToName": null,
     "set": "UWK1",
     "setName": "Uncapped Wicketkeeper Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "9e3c2205-c646-4bfa-936f-64a0d00661cc",
@@ -1767,7 +2001,9 @@
     "soldToName": null,
     "set": "UWK1",
     "setName": "Uncapped Wicketkeeper Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "70ab3ab7-751b-491f-ab50-a4b9410bc4ee",
@@ -1782,7 +2018,9 @@
     "soldToName": null,
     "set": "UWK1",
     "setName": "Uncapped Wicketkeeper Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "ab926849-b31c-450c-afd7-983f47cbcdd9",
@@ -1797,7 +2035,9 @@
     "soldToName": null,
     "set": "UWK1",
     "setName": "Uncapped Wicketkeeper Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ca83c493-d4da-4128-823e-47ee0ea75866",
@@ -1812,7 +2052,9 @@
     "soldToName": null,
     "set": "UFA1",
     "setName": "Uncapped Fast Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "af848fa0-af60-4f5b-b414-8087c06e6e7b",
@@ -1827,7 +2069,9 @@
     "soldToName": null,
     "set": "UFA1",
     "setName": "Uncapped Fast Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "f3b1f3cb-ae2c-4e48-bcef-91e1a52205a8",
@@ -1842,7 +2086,9 @@
     "soldToName": null,
     "set": "UFA1",
     "setName": "Uncapped Fast Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "2fccd0cd-5ffa-4635-bb22-3614c02a2310",
@@ -1857,7 +2103,9 @@
     "soldToName": null,
     "set": "UFA1",
     "setName": "Uncapped Fast Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "980966a5-159d-4cf7-b242-159bdbdba013",
@@ -1872,7 +2120,9 @@
     "soldToName": null,
     "set": "UFA1",
     "setName": "Uncapped Fast Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "9e8ae148-440d-444f-8729-242b2207db2f",
@@ -1887,7 +2137,9 @@
     "soldToName": null,
     "set": "UFA1",
     "setName": "Uncapped Fast Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "f33558db-724c-4111-b1c9-514537a75691",
@@ -1902,7 +2154,9 @@
     "soldToName": null,
     "set": "UFA1",
     "setName": "Uncapped Fast Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "58a903c7-47dc-49c4-99bf-666348f45a83",
@@ -1917,7 +2171,9 @@
     "soldToName": null,
     "set": "UFA1",
     "setName": "Uncapped Fast Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "832531ee-adc6-4cd5-bf22-4f0f8f94d5e4",
@@ -1932,7 +2188,9 @@
     "soldToName": null,
     "set": "UFA1",
     "setName": "Uncapped Fast Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "e05683fc-8290-4ba9-b3db-fc5f7ab9fc01",
@@ -1947,7 +2205,9 @@
     "soldToName": null,
     "set": "UFA1",
     "setName": "Uncapped Fast Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "12af1d98-23a2-4b43-86b4-b6a27837700d",
@@ -1962,7 +2222,9 @@
     "soldToName": null,
     "set": "UFA1",
     "setName": "Uncapped Fast Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "24c83972-e82d-483b-b1c9-31fa804c0f14",
@@ -1977,7 +2239,9 @@
     "soldToName": null,
     "set": "USP1",
     "setName": "Uncapped Spin Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ad339fc0-6ece-4508-9b34-907d0634fabc",
@@ -1992,7 +2256,9 @@
     "soldToName": null,
     "set": "USP1",
     "setName": "Uncapped Spin Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "43dcf86f-8639-42c5-84a7-c3e4f0767305",
@@ -2007,7 +2273,9 @@
     "soldToName": null,
     "set": "USP1",
     "setName": "Uncapped Spin Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "650d9c92-1d10-4a5f-abdc-2fb377d9cf88",
@@ -2022,7 +2290,9 @@
     "soldToName": null,
     "set": "USP1",
     "setName": "Uncapped Spin Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "f5b4b74e-41e2-4337-86d2-0d19bd178f50",
@@ -2037,7 +2307,9 @@
     "soldToName": null,
     "set": "USP1",
     "setName": "Uncapped Spin Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "0d9a10a4-750c-4c65-be46-22a60af74283",
@@ -2052,7 +2324,9 @@
     "soldToName": null,
     "set": "USP1",
     "setName": "Uncapped Spin Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "e6b6867c-9907-4d2d-8af1-4ead44096cce",
@@ -2067,7 +2341,9 @@
     "soldToName": null,
     "set": "USP1",
     "setName": "Uncapped Spin Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f9e91bb5-6617-4f32-af4b-05dea2af4760",
@@ -2082,7 +2358,9 @@
     "soldToName": null,
     "set": "USP1",
     "setName": "Uncapped Spin Bowler Set 1",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "e41c2ef5-7461-4be8-b7d8-6433a858e929",
@@ -2097,7 +2375,9 @@
     "soldToName": null,
     "set": "BA2",
     "setName": "Batter Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b7c674c3-fd3d-4dbe-b8f4-6832f18de33e",
@@ -2112,7 +2392,9 @@
     "soldToName": null,
     "set": "BA2",
     "setName": "Batter Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "653e9496-6b74-4ae1-90cb-7c28d0b12631",
@@ -2127,7 +2409,9 @@
     "soldToName": null,
     "set": "BA2",
     "setName": "Batter Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "843119a0-d369-4d4c-87e5-9f9dc8136e6f",
@@ -2142,7 +2426,9 @@
     "soldToName": null,
     "set": "BA2",
     "setName": "Batter Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "b57b642b-9a36-4432-82b3-61062914c1ef",
@@ -2157,7 +2443,9 @@
     "soldToName": null,
     "set": "BA2",
     "setName": "Batter Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "2a0c046f-11b7-4b97-89ea-b1b6003c960d",
@@ -2172,7 +2460,9 @@
     "soldToName": null,
     "set": "BA2",
     "setName": "Batter Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "febf3dc7-4be4-4188-9b25-b5f7f6bcd669",
@@ -2187,7 +2477,9 @@
     "soldToName": null,
     "set": "BA2",
     "setName": "Batter Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "5919972e-da94-4b12-9781-893457faa3bd",
@@ -2202,7 +2494,9 @@
     "soldToName": null,
     "set": "AL2",
     "setName": "All-Rounder Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "9153d567-72bf-4c33-9763-e82f536c3908",
@@ -2217,7 +2511,9 @@
     "soldToName": null,
     "set": "AL2",
     "setName": "All-Rounder Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "16a9f21b-6efa-48e7-bb4b-2019f84e1d14",
@@ -2232,7 +2528,9 @@
     "soldToName": null,
     "set": "AL2",
     "setName": "All-Rounder Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "aff89b54-f3af-4728-b54d-6a63a75ebe97",
@@ -2247,7 +2545,9 @@
     "soldToName": null,
     "set": "AL2",
     "setName": "All-Rounder Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "13cc50a4-e797-4a47-a4bc-dc325c193d43",
@@ -2262,7 +2562,9 @@
     "soldToName": null,
     "set": "AL2",
     "setName": "All-Rounder Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "6b78e06d-2c5d-4923-85af-f2d2f758bb9a",
@@ -2277,7 +2579,9 @@
     "soldToName": null,
     "set": "AL2",
     "setName": "All-Rounder Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "f6ee1dee-bea4-4c92-9ccf-73635a0786f3",
@@ -2292,7 +2596,9 @@
     "soldToName": null,
     "set": "AL2",
     "setName": "All-Rounder Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d52306f8-7d86-41d7-a184-0a12bf862bbe",
@@ -2307,7 +2613,9 @@
     "soldToName": null,
     "set": "WK2",
     "setName": "Wicketkeeper Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "a512104a-1794-45b0-84fe-e893ce6b6519",
@@ -2322,7 +2630,9 @@
     "soldToName": null,
     "set": "WK2",
     "setName": "Wicketkeeper Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "77fb07cb-79d5-45cc-b92e-f44d0d12f3b8",
@@ -2337,7 +2647,9 @@
     "soldToName": null,
     "set": "WK2",
     "setName": "Wicketkeeper Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "e8e14458-edc2-4004-960a-a2eb4f55338d",
@@ -2352,7 +2664,9 @@
     "soldToName": null,
     "set": "WK2",
     "setName": "Wicketkeeper Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "4bf421ae-2a8b-4d97-927b-279fa18161f2",
@@ -2367,7 +2681,9 @@
     "soldToName": null,
     "set": "WK2",
     "setName": "Wicketkeeper Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "fec8e82f-af42-40d6-8c8d-17d4db53bc5f",
@@ -2382,7 +2698,9 @@
     "soldToName": null,
     "set": "WK2",
     "setName": "Wicketkeeper Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "575c87eb-38c1-45c5-836f-cf4d52203987",
@@ -2397,7 +2715,9 @@
     "soldToName": null,
     "set": "FA2",
     "setName": "Fast Bowler Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "1c3564d5-9557-40ff-af4c-7b5968969206",
@@ -2412,7 +2732,9 @@
     "soldToName": null,
     "set": "FA2",
     "setName": "Fast Bowler Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "ff0228ee-e92c-49cb-8265-6ff70758d272",
@@ -2427,7 +2749,9 @@
     "soldToName": null,
     "set": "FA2",
     "setName": "Fast Bowler Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "17fb281a-9248-43b7-84f0-1e34676b9ed9",
@@ -2442,7 +2766,9 @@
     "soldToName": null,
     "set": "FA2",
     "setName": "Fast Bowler Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "5f0d2e06-4c58-4d23-a93f-9944fe591073",
@@ -2457,7 +2783,9 @@
     "soldToName": null,
     "set": "FA2",
     "setName": "Fast Bowler Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "70a3f125-be9b-42c0-bc45-102de2b15bc8",
@@ -2472,7 +2800,9 @@
     "soldToName": null,
     "set": "FA2",
     "setName": "Fast Bowler Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "d1ac9c75-297d-4710-9180-9f295679501b",
@@ -2487,7 +2817,9 @@
     "soldToName": null,
     "set": "FA2",
     "setName": "Fast Bowler Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "b944d297-db33-4ac9-b0f4-772e1c3e19b9",
@@ -2502,7 +2834,9 @@
     "soldToName": null,
     "set": "SP2",
     "setName": "Spin Bowler Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "fcf49a51-c293-40f1-8520-304e19a62644",
@@ -2517,7 +2851,9 @@
     "soldToName": null,
     "set": "SP2",
     "setName": "Spin Bowler Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e3e2f218-a2d3-43cc-856c-6b9a907a4166",
@@ -2532,7 +2868,9 @@
     "soldToName": null,
     "set": "SP2",
     "setName": "Spin Bowler Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ed9ce740-e802-481a-bcfd-4785a2c6bd3f",
@@ -2547,7 +2885,9 @@
     "soldToName": null,
     "set": "SP2",
     "setName": "Spin Bowler Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "3ea5092c-9d59-4433-b9ad-92bacbfcb6bd",
@@ -2562,7 +2902,9 @@
     "soldToName": null,
     "set": "SP2",
     "setName": "Spin Bowler Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "868627f7-5ae9-4785-868a-4ecb112cef03",
@@ -2577,7 +2919,9 @@
     "soldToName": null,
     "set": "SP2",
     "setName": "Spin Bowler Set 2",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b954475c-e5ac-4bee-83b8-1d055eb2dee1",
@@ -2592,7 +2936,9 @@
     "soldToName": null,
     "set": "UBA2",
     "setName": "Uncapped Batter Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0b2c7b86-31d8-42ba-9496-c80609d5cd0f",
@@ -2607,7 +2953,9 @@
     "soldToName": null,
     "set": "UBA2",
     "setName": "Uncapped Batter Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "5e02b1ad-4de3-407f-9744-d773fa15453b",
@@ -2622,7 +2970,9 @@
     "soldToName": null,
     "set": "UBA2",
     "setName": "Uncapped Batter Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0d4693af-6963-4f40-a827-732fded0e992",
@@ -2637,7 +2987,9 @@
     "soldToName": null,
     "set": "UBA2",
     "setName": "Uncapped Batter Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "d2be5de2-9764-4f20-9118-938e343d268d",
@@ -2652,7 +3004,9 @@
     "soldToName": null,
     "set": "UBA2",
     "setName": "Uncapped Batter Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7c8ba62f-3402-463f-a71c-f2bd3fc316ca",
@@ -2667,7 +3021,9 @@
     "soldToName": null,
     "set": "UBA2",
     "setName": "Uncapped Batter Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "45288e0e-f197-471b-b61e-e863534b721b",
@@ -2682,7 +3038,9 @@
     "soldToName": null,
     "set": "UBA2",
     "setName": "Uncapped Batter Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "2c8349a1-b9bf-4e38-a372-734930efe38f",
@@ -2697,7 +3055,9 @@
     "soldToName": null,
     "set": "UBA2",
     "setName": "Uncapped Batter Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "da4f25bb-9da2-44bd-b47f-c8be12cdfbfe",
@@ -2712,7 +3072,9 @@
     "soldToName": null,
     "set": "UAL2",
     "setName": "Uncapped All-Rounder Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "30161b30-fb58-4de7-a5f9-c628e74a2c73",
@@ -2727,7 +3089,9 @@
     "soldToName": null,
     "set": "UAL2",
     "setName": "Uncapped All-Rounder Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "4669df3b-b535-4584-a14b-526b637763a9",
@@ -2742,7 +3106,9 @@
     "soldToName": null,
     "set": "UAL2",
     "setName": "Uncapped All-Rounder Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "62d1a690-5610-4cf8-9cf9-e1a64d826977",
@@ -2757,7 +3123,9 @@
     "soldToName": null,
     "set": "UAL2",
     "setName": "Uncapped All-Rounder Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "88e73abb-78ea-495e-8d0d-6c633e128c1b",
@@ -2772,7 +3140,9 @@
     "soldToName": null,
     "set": "UAL2",
     "setName": "Uncapped All-Rounder Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "15c1799b-dcd8-4994-aa1c-a601b89e566b",
@@ -2787,7 +3157,9 @@
     "soldToName": null,
     "set": "UAL2",
     "setName": "Uncapped All-Rounder Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "c370df61-1f60-416b-b450-c20a8d844348",
@@ -2802,7 +3174,9 @@
     "soldToName": null,
     "set": "UAL2",
     "setName": "Uncapped All-Rounder Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "e718118b-b6dd-4900-9871-cafd8e194b3a",
@@ -2817,7 +3191,9 @@
     "soldToName": null,
     "set": "UAL2",
     "setName": "Uncapped All-Rounder Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d5dbe7cf-4510-4e01-875a-00c1b7cb4c40",
@@ -2832,7 +3208,9 @@
     "soldToName": null,
     "set": "UWK2",
     "setName": "Uncapped Wicketkeeper Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "90e6dc8c-5234-4531-bcc6-0df19036fe9d",
@@ -2847,7 +3225,9 @@
     "soldToName": null,
     "set": "UWK2",
     "setName": "Uncapped Wicketkeeper Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "88bc1d95-ecd8-4a1e-9cac-4057dc2896eb",
@@ -2862,7 +3242,9 @@
     "soldToName": null,
     "set": "UWK2",
     "setName": "Uncapped Wicketkeeper Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7f2e3c11-55d3-48ec-b854-4c0e584e0685",
@@ -2877,7 +3259,9 @@
     "soldToName": null,
     "set": "UWK2",
     "setName": "Uncapped Wicketkeeper Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f3913572-2369-48c7-95e3-848f3043b15a",
@@ -2892,7 +3276,9 @@
     "soldToName": null,
     "set": "UWK2",
     "setName": "Uncapped Wicketkeeper Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "aaec957b-7817-498f-bb9c-67bc20fdc2d5",
@@ -2907,7 +3293,9 @@
     "soldToName": null,
     "set": "UWK2",
     "setName": "Uncapped Wicketkeeper Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "77a050d5-c502-4b43-8f42-9164eb77e6c7",
@@ -2922,7 +3310,9 @@
     "soldToName": null,
     "set": "UWK2",
     "setName": "Uncapped Wicketkeeper Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "8b7ba95c-99b5-4854-b7eb-d352746e28fd",
@@ -2937,7 +3327,9 @@
     "soldToName": null,
     "set": "UFA2",
     "setName": "Uncapped Fast Bowler Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "22d6278e-c91f-44ce-9d93-2b68acb82a30",
@@ -2952,7 +3344,9 @@
     "soldToName": null,
     "set": "UFA2",
     "setName": "Uncapped Fast Bowler Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "d4fe0cea-4b34-4297-b35c-6afc01cf4a17",
@@ -2967,7 +3361,9 @@
     "soldToName": null,
     "set": "UFA2",
     "setName": "Uncapped Fast Bowler Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "1efbbbfc-0eda-46c7-bae5-e3b4f0f9793d",
@@ -2982,7 +3378,9 @@
     "soldToName": null,
     "set": "UFA2",
     "setName": "Uncapped Fast Bowler Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d70193f6-a401-42ff-be58-ad68693817bf",
@@ -2997,7 +3395,9 @@
     "soldToName": null,
     "set": "UFA2",
     "setName": "Uncapped Fast Bowler Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "df95a639-b108-41ec-828b-558639a87101",
@@ -3012,7 +3412,9 @@
     "soldToName": null,
     "set": "UFA2",
     "setName": "Uncapped Fast Bowler Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "301031fd-4f3c-43f4-93db-0344f8602d1b",
@@ -3027,7 +3429,9 @@
     "soldToName": null,
     "set": "UFA2",
     "setName": "Uncapped Fast Bowler Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "b824b6bf-66db-44c9-a0f1-99337bd85a1b",
@@ -3042,7 +3446,9 @@
     "soldToName": null,
     "set": "USP2",
     "setName": "Uncapped Spin Bowler Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "5dea405c-d59f-45fb-aa35-f5405fa51c36",
@@ -3057,7 +3463,9 @@
     "soldToName": null,
     "set": "USP2",
     "setName": "Uncapped Spin Bowler Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "bcfb7042-f863-48b7-afc7-80b33648143c",
@@ -3072,7 +3480,9 @@
     "soldToName": null,
     "set": "USP2",
     "setName": "Uncapped Spin Bowler Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "65cfc269-1bef-40e8-978d-e0fa674d1a1b",
@@ -3087,7 +3497,9 @@
     "soldToName": null,
     "set": "USP2",
     "setName": "Uncapped Spin Bowler Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "e188669a-1fac-4556-ab59-6d9e30b87bd9",
@@ -3102,7 +3514,9 @@
     "soldToName": null,
     "set": "USP2",
     "setName": "Uncapped Spin Bowler Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "4ddf8d12-73cd-4a34-ab2d-4af4c7bba8fe",
@@ -3117,7 +3531,9 @@
     "soldToName": null,
     "set": "USP2",
     "setName": "Uncapped Spin Bowler Set 2",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "8c70b5d3-00c7-415b-9bd6-c3f8940c0b08",
@@ -3132,7 +3548,9 @@
     "soldToName": null,
     "set": "BA3",
     "setName": "Batter Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ab8eef5d-97a7-4210-8340-919126bbad10",
@@ -3147,7 +3565,9 @@
     "soldToName": null,
     "set": "BA3",
     "setName": "Batter Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "624471f5-b161-4289-bb91-6a66d12493ea",
@@ -3162,7 +3582,9 @@
     "soldToName": null,
     "set": "BA3",
     "setName": "Batter Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "07c69c67-8843-4a0f-81be-a8d8d2b1738e",
@@ -3177,7 +3599,9 @@
     "soldToName": null,
     "set": "BA3",
     "setName": "Batter Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "f724ce96-ab36-45e5-8268-fb43b62ba164",
@@ -3192,7 +3616,9 @@
     "soldToName": null,
     "set": "BA3",
     "setName": "Batter Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f8602940-5d84-4282-a3e2-2d428cd141df",
@@ -3207,7 +3633,9 @@
     "soldToName": null,
     "set": "BA3",
     "setName": "Batter Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "951cae11-f095-458e-a422-4026d18c10e8",
@@ -3222,7 +3650,9 @@
     "soldToName": null,
     "set": "BA3",
     "setName": "Batter Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "af4d7a60-a628-470c-a1de-9a6d690f6d03",
@@ -3237,7 +3667,9 @@
     "soldToName": null,
     "set": "BA3",
     "setName": "Batter Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "3a66fbbd-bfa0-4a4c-a1d2-a376754ad10d",
@@ -3252,7 +3684,9 @@
     "soldToName": null,
     "set": "AL3",
     "setName": "All-Rounder Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "35c0f123-9ea9-4c95-92f0-00ed29405c22",
@@ -3267,7 +3701,9 @@
     "soldToName": null,
     "set": "AL3",
     "setName": "All-Rounder Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "4ff4e3a2-f725-4746-b647-a9a10907868a",
@@ -3282,7 +3718,9 @@
     "soldToName": null,
     "set": "AL3",
     "setName": "All-Rounder Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "fedbdd86-7494-4100-a005-c1cf682b445d",
@@ -3297,7 +3735,9 @@
     "soldToName": null,
     "set": "AL3",
     "setName": "All-Rounder Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "838e3592-d3e9-4e68-bf7c-e366ed08486b",
@@ -3312,7 +3752,9 @@
     "soldToName": null,
     "set": "AL3",
     "setName": "All-Rounder Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "0a97771d-7226-46fe-bb84-1bba93e339c8",
@@ -3327,7 +3769,9 @@
     "soldToName": null,
     "set": "AL3",
     "setName": "All-Rounder Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "f7c84ed9-9bdd-4d16-969b-24dec68dc501",
@@ -3342,7 +3786,9 @@
     "soldToName": null,
     "set": "AL3",
     "setName": "All-Rounder Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "090633e5-8d9a-4fad-b0d8-7ebe6bf44a2a",
@@ -3357,7 +3803,9 @@
     "soldToName": null,
     "set": "AL3",
     "setName": "All-Rounder Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "6ae164ba-222a-4fcf-9d08-fb23ae63df09",
@@ -3372,7 +3820,9 @@
     "soldToName": null,
     "set": "WK3",
     "setName": "Wicketkeeper Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "457858f8-e6d0-4b82-97d6-379a376bd4d5",
@@ -3387,7 +3837,9 @@
     "soldToName": null,
     "set": "WK3",
     "setName": "Wicketkeeper Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "362a8544-2ac6-4a9f-b569-84eb707c8c52",
@@ -3402,7 +3854,9 @@
     "soldToName": null,
     "set": "WK3",
     "setName": "Wicketkeeper Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0ac54f90-537e-45e0-b8d9-dd300650b345",
@@ -3417,7 +3871,9 @@
     "soldToName": null,
     "set": "WK3",
     "setName": "Wicketkeeper Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "6d197629-758d-4c9b-af91-e1ad93838f3b",
@@ -3432,7 +3888,9 @@
     "soldToName": null,
     "set": "WK3",
     "setName": "Wicketkeeper Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "9feafe24-6f0b-425a-a4d6-01da2eca9a09",
@@ -3447,7 +3905,9 @@
     "soldToName": null,
     "set": "WK3",
     "setName": "Wicketkeeper Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "3fbe0b2b-d870-4241-aa11-441bd7942d70",
@@ -3462,7 +3922,9 @@
     "soldToName": null,
     "set": "WK3",
     "setName": "Wicketkeeper Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "fe0acd16-1d97-415c-af58-e73217723335",
@@ -3477,7 +3939,9 @@
     "soldToName": null,
     "set": "WK3",
     "setName": "Wicketkeeper Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "463222c3-cbcd-4209-adce-e97f35506b25",
@@ -3492,7 +3956,9 @@
     "soldToName": null,
     "set": "FA3",
     "setName": "Fast Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "2de0fc25-97ac-4771-a955-eeb88fed0aff",
@@ -3507,7 +3973,9 @@
     "soldToName": null,
     "set": "FA3",
     "setName": "Fast Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "59d58b76-462d-4451-8438-4241c09c2714",
@@ -3522,7 +3990,9 @@
     "soldToName": null,
     "set": "FA3",
     "setName": "Fast Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "60901c82-c3f9-4310-99db-a141368f3f9b",
@@ -3537,7 +4007,9 @@
     "soldToName": null,
     "set": "FA3",
     "setName": "Fast Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "cdf32c0a-a841-414b-bed2-fd582a7657f5",
@@ -3552,7 +4024,9 @@
     "soldToName": null,
     "set": "FA3",
     "setName": "Fast Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "d9a01a7c-2977-42ba-8e8f-4e7797e09f1a",
@@ -3567,7 +4041,9 @@
     "soldToName": null,
     "set": "FA3",
     "setName": "Fast Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "12d92b60-0e03-45f7-b164-7d9eb2fb4a03",
@@ -3582,7 +4058,9 @@
     "soldToName": null,
     "set": "FA3",
     "setName": "Fast Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "3688eed1-93bc-45ac-836f-e2649cf5ed87",
@@ -3597,7 +4075,9 @@
     "soldToName": null,
     "set": "FA3",
     "setName": "Fast Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "88d60f6b-3bf6-488c-8e7b-22b25ed31426",
@@ -3612,7 +4092,9 @@
     "soldToName": null,
     "set": "FA3",
     "setName": "Fast Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "75aee799-44cf-4d47-abbf-34a6313940cf",
@@ -3627,7 +4109,9 @@
     "soldToName": null,
     "set": "SP3",
     "setName": "Spin Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7a67a3cf-4d29-45f9-bce1-2a7d654cc440",
@@ -3642,7 +4126,9 @@
     "soldToName": null,
     "set": "SP3",
     "setName": "Spin Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "dce8b63d-e594-4dd1-8cc5-68bbfd0a8e28",
@@ -3657,7 +4143,9 @@
     "soldToName": null,
     "set": "SP3",
     "setName": "Spin Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "03ee171a-cea2-4066-84ae-d8caeea7a238",
@@ -3672,7 +4160,9 @@
     "soldToName": null,
     "set": "SP3",
     "setName": "Spin Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "fc6880fa-be30-4871-98ac-006839455e6a",
@@ -3687,7 +4177,9 @@
     "soldToName": null,
     "set": "SP3",
     "setName": "Spin Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "090e446c-3600-4634-bd92-78fa8d10aa9e",
@@ -3702,7 +4194,9 @@
     "soldToName": null,
     "set": "SP3",
     "setName": "Spin Bowler Set 3",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "6bd7d0b8-d4a0-426a-8dcf-fdbd136d93f5",
@@ -3717,7 +4211,9 @@
     "soldToName": null,
     "set": "UBA3",
     "setName": "Uncapped Batter Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "ed894c7a-0a27-42bd-833f-4329a3175e21",
@@ -3732,7 +4228,9 @@
     "soldToName": null,
     "set": "UBA3",
     "setName": "Uncapped Batter Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "a3fb96dd-3d51-47cd-8e3f-51a1af84367f",
@@ -3747,7 +4245,9 @@
     "soldToName": null,
     "set": "UBA3",
     "setName": "Uncapped Batter Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "fc6b3a82-a6e5-43b5-a414-8408f4c99163",
@@ -3762,7 +4262,9 @@
     "soldToName": null,
     "set": "UBA3",
     "setName": "Uncapped Batter Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "5304f7d3-d988-43a6-b35b-18354a3ac60a",
@@ -3777,7 +4279,9 @@
     "soldToName": null,
     "set": "UBA3",
     "setName": "Uncapped Batter Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "32ff01a2-4156-4c0c-8664-084e5983223c",
@@ -3792,7 +4296,9 @@
     "soldToName": null,
     "set": "UBA3",
     "setName": "Uncapped Batter Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "97545e18-d94f-4582-bbca-c8553eeba791",
@@ -3807,7 +4313,9 @@
     "soldToName": null,
     "set": "UBA3",
     "setName": "Uncapped Batter Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e1663da9-123f-4524-830c-2db24702b121",
@@ -3822,7 +4330,9 @@
     "soldToName": null,
     "set": "UBA3",
     "setName": "Uncapped Batter Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b4c77b14-b246-4bc1-8f26-0a545075e6c5",
@@ -3837,7 +4347,9 @@
     "soldToName": null,
     "set": "UAL3",
     "setName": "Uncapped All-Rounder Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "e5b6b183-e540-42ac-bf40-c803c317e247",
@@ -3852,7 +4364,9 @@
     "soldToName": null,
     "set": "UAL3",
     "setName": "Uncapped All-Rounder Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "cdfca6c7-dd5b-44ea-ac0d-12586973cb73",
@@ -3867,7 +4381,9 @@
     "soldToName": null,
     "set": "UAL3",
     "setName": "Uncapped All-Rounder Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "db0ec115-cb3b-41d5-871f-e9f923d7fe16",
@@ -3882,7 +4398,9 @@
     "soldToName": null,
     "set": "UAL3",
     "setName": "Uncapped All-Rounder Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0d167c6d-5586-4889-a360-4582590b7296",
@@ -3897,7 +4415,9 @@
     "soldToName": null,
     "set": "UAL3",
     "setName": "Uncapped All-Rounder Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "a026991d-7212-46a1-9c6f-167cc034281d",
@@ -3912,7 +4432,9 @@
     "soldToName": null,
     "set": "UAL3",
     "setName": "Uncapped All-Rounder Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f9bcc625-d291-43c4-a3b4-a706c1f1c45d",
@@ -3927,7 +4449,9 @@
     "soldToName": null,
     "set": "UAL3",
     "setName": "Uncapped All-Rounder Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "6a12bff8-c5fd-4ad6-8473-0592a996c71e",
@@ -3942,7 +4466,9 @@
     "soldToName": null,
     "set": "UAL3",
     "setName": "Uncapped All-Rounder Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "2b2bb2a8-0e1a-4c98-9180-862af664b4e9",
@@ -3957,7 +4483,9 @@
     "soldToName": null,
     "set": "UWK3",
     "setName": "Uncapped Wicketkeeper Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "5512b38a-e343-4b07-bb63-bc9c0b43a646",
@@ -3972,7 +4500,9 @@
     "soldToName": null,
     "set": "UWK3",
     "setName": "Uncapped Wicketkeeper Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ff039a71-6084-4892-86b8-b3365d9593c4",
@@ -3987,7 +4517,9 @@
     "soldToName": null,
     "set": "UWK3",
     "setName": "Uncapped Wicketkeeper Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f5e417ca-d7e5-4a6d-8bb1-3f05067ae35c",
@@ -4002,7 +4534,9 @@
     "soldToName": null,
     "set": "UWK3",
     "setName": "Uncapped Wicketkeeper Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f625002f-23ac-4490-96e0-6a6ae1a35d77",
@@ -4017,7 +4551,9 @@
     "soldToName": null,
     "set": "UWK3",
     "setName": "Uncapped Wicketkeeper Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b308abe6-56a1-4624-9d4a-62fa34b66c2e",
@@ -4032,7 +4568,9 @@
     "soldToName": null,
     "set": "UWK3",
     "setName": "Uncapped Wicketkeeper Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0895f8cf-d335-42ff-8121-3bfb86177323",
@@ -4047,7 +4585,9 @@
     "soldToName": null,
     "set": "UWK3",
     "setName": "Uncapped Wicketkeeper Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "81b2a9a6-e8e4-49a4-9efd-151f73733a71",
@@ -4062,7 +4602,9 @@
     "soldToName": null,
     "set": "UFA3",
     "setName": "Uncapped Fast Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "082b59bc-ded6-4317-8615-08c6ae40965f",
@@ -4077,7 +4619,9 @@
     "soldToName": null,
     "set": "UFA3",
     "setName": "Uncapped Fast Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "aa4eb394-5fe4-4e85-ae54-7e5630706bb4",
@@ -4092,7 +4636,9 @@
     "soldToName": null,
     "set": "UFA3",
     "setName": "Uncapped Fast Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "6624d4f5-c9a0-44f2-9ea7-d8bad067b76d",
@@ -4107,7 +4653,9 @@
     "soldToName": null,
     "set": "UFA3",
     "setName": "Uncapped Fast Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "bdb31fa5-1ba7-4113-aa8c-3ce31dfeb332",
@@ -4122,7 +4670,9 @@
     "soldToName": null,
     "set": "UFA3",
     "setName": "Uncapped Fast Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "b6f88691-034e-479c-8bac-6a28a7c08422",
@@ -4137,7 +4687,9 @@
     "soldToName": null,
     "set": "UFA3",
     "setName": "Uncapped Fast Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "73af81d3-0452-457d-a496-75de392c9d7c",
@@ -4152,7 +4704,9 @@
     "soldToName": null,
     "set": "UFA3",
     "setName": "Uncapped Fast Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "59050bf1-5e7e-4e6d-b47c-b8e8f82002e3",
@@ -4167,7 +4721,9 @@
     "soldToName": null,
     "set": "USP3",
     "setName": "Uncapped Spin Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f31a4699-e90e-4ce4-bb73-385327dabcb7",
@@ -4182,7 +4738,9 @@
     "soldToName": null,
     "set": "USP3",
     "setName": "Uncapped Spin Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0c02e958-032b-4310-8e65-62f33b4b72d5",
@@ -4197,7 +4755,9 @@
     "soldToName": null,
     "set": "USP3",
     "setName": "Uncapped Spin Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ee48ed05-0ddf-4de4-bfda-e3316294f906",
@@ -4212,7 +4772,9 @@
     "soldToName": null,
     "set": "USP3",
     "setName": "Uncapped Spin Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "4260ada5-994a-47c6-8c2a-f00db85f1d62",
@@ -4227,7 +4789,9 @@
     "soldToName": null,
     "set": "USP3",
     "setName": "Uncapped Spin Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "29d1a7ae-fa60-42fa-abc9-16d244cc2804",
@@ -4242,7 +4806,9 @@
     "soldToName": null,
     "set": "USP3",
     "setName": "Uncapped Spin Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "fcacb7bf-223d-4433-a781-ae63caebdea5",
@@ -4257,7 +4823,9 @@
     "soldToName": null,
     "set": "USP3",
     "setName": "Uncapped Spin Bowler Set 3",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "52df1d24-769c-4f3f-be2a-efdcb9f0873c",
@@ -4272,7 +4840,9 @@
     "soldToName": null,
     "set": "BA4",
     "setName": "Batter Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d52398bb-c8ca-4b0c-9666-bc36322d0893",
@@ -4287,7 +4857,9 @@
     "soldToName": null,
     "set": "BA4",
     "setName": "Batter Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "68a331af-8840-4d17-af58-b8afccd0d83c",
@@ -4302,7 +4874,9 @@
     "soldToName": null,
     "set": "BA4",
     "setName": "Batter Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "5298b1d8-58ad-41f5-8a19-e50ad61f0747",
@@ -4317,7 +4891,9 @@
     "soldToName": null,
     "set": "BA4",
     "setName": "Batter Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "a2e0dd44-f4cc-41f3-b135-c8ea1ed4859d",
@@ -4332,7 +4908,9 @@
     "soldToName": null,
     "set": "BA4",
     "setName": "Batter Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "1f75a452-3f99-4649-9a5c-243bd5a13fd0",
@@ -4347,7 +4925,9 @@
     "soldToName": null,
     "set": "BA4",
     "setName": "Batter Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "4fb4f276-b58a-4e07-b489-8f5a31d4e7fd",
@@ -4362,7 +4942,9 @@
     "soldToName": null,
     "set": "BA4",
     "setName": "Batter Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ce21bdd2-08d7-4c17-abf3-01688fc08c3b",
@@ -4377,7 +4959,9 @@
     "soldToName": null,
     "set": "BA4",
     "setName": "Batter Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d97b5092-af98-4779-9d5e-7fdeae334ffe",
@@ -4392,7 +4976,9 @@
     "soldToName": null,
     "set": "AL4",
     "setName": "All-Rounder Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "1b84e1f6-cf89-4000-8299-93362e4de383",
@@ -4407,7 +4993,9 @@
     "soldToName": null,
     "set": "AL4",
     "setName": "All-Rounder Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7176feb2-0793-47ab-9a0b-18ab67c41aee",
@@ -4422,7 +5010,9 @@
     "soldToName": null,
     "set": "AL4",
     "setName": "All-Rounder Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "de4bdbd6-651a-48a6-8ab1-5fd60bce6a79",
@@ -4437,7 +5027,9 @@
     "soldToName": null,
     "set": "AL4",
     "setName": "All-Rounder Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c27faa50-ca1b-402b-baa7-b82f633e4dcd",
@@ -4452,7 +5044,9 @@
     "soldToName": null,
     "set": "AL4",
     "setName": "All-Rounder Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "8b70b038-5c44-4919-9425-5975c8397e6d",
@@ -4467,7 +5061,9 @@
     "soldToName": null,
     "set": "AL4",
     "setName": "All-Rounder Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "2a4adb20-ba45-4e6e-ae52-444e82cf95de",
@@ -4482,7 +5078,9 @@
     "soldToName": null,
     "set": "AL4",
     "setName": "All-Rounder Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "0d9b3073-d388-4ff5-b7e6-a5eeb3461471",
@@ -4497,7 +5095,9 @@
     "soldToName": null,
     "set": "AL4",
     "setName": "All-Rounder Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "ed7c7267-07ab-461b-8e5f-57b73fbf3f49",
@@ -4512,7 +5112,9 @@
     "soldToName": null,
     "set": "WK4",
     "setName": "Wicketkeeper Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c0bfc672-9919-45a4-8dbb-8fd54a05819f",
@@ -4527,7 +5129,9 @@
     "soldToName": null,
     "set": "WK4",
     "setName": "Wicketkeeper Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e332b4fd-c3a6-49eb-beda-3c4b8de6f3ee",
@@ -4542,7 +5146,9 @@
     "soldToName": null,
     "set": "WK4",
     "setName": "Wicketkeeper Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "9c3ffac0-7200-46db-9d42-bca5ed5fba54",
@@ -4557,7 +5163,9 @@
     "soldToName": null,
     "set": "WK4",
     "setName": "Wicketkeeper Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e0f3f15d-a8ac-4de1-9ca0-4115ec31ae3d",
@@ -4572,7 +5180,9 @@
     "soldToName": null,
     "set": "WK4",
     "setName": "Wicketkeeper Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b8495fa9-2347-4413-987f-0c03135a88ad",
@@ -4587,7 +5197,9 @@
     "soldToName": null,
     "set": "WK4",
     "setName": "Wicketkeeper Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "35af2d7d-a64b-4b63-97d5-59eba102da99",
@@ -4602,7 +5214,9 @@
     "soldToName": null,
     "set": "FA4",
     "setName": "Fast Bowler Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "8685276f-6728-4a75-b1cb-e54d44ee8338",
@@ -4617,7 +5231,9 @@
     "soldToName": null,
     "set": "FA4",
     "setName": "Fast Bowler Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "256b2dc8-45b7-4509-bbe4-904b92938fae",
@@ -4632,7 +5248,9 @@
     "soldToName": null,
     "set": "FA4",
     "setName": "Fast Bowler Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "12d7f201-1e7e-48b9-8f3d-60463105bba8",
@@ -4647,7 +5265,9 @@
     "soldToName": null,
     "set": "FA4",
     "setName": "Fast Bowler Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d2865450-f63b-4a9a-a2eb-5eb4b68ec154",
@@ -4662,7 +5282,9 @@
     "soldToName": null,
     "set": "FA4",
     "setName": "Fast Bowler Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "dfc770a8-6d69-40e5-adad-446f4631c13b",
@@ -4677,7 +5299,9 @@
     "soldToName": null,
     "set": "FA4",
     "setName": "Fast Bowler Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "bca6c870-1731-4bc0-8801-727a5846d019",
@@ -4692,7 +5316,9 @@
     "soldToName": null,
     "set": "FA4",
     "setName": "Fast Bowler Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "591eccd1-97d0-4c53-a0a3-a18fdaee8b58",
@@ -4707,7 +5333,9 @@
     "soldToName": null,
     "set": "FA4",
     "setName": "Fast Bowler Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "58c88944-3132-4d19-92ef-65aecab840bc",
@@ -4722,7 +5350,9 @@
     "soldToName": null,
     "set": "FA4",
     "setName": "Fast Bowler Set 4",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "24a48ffe-7f4c-4955-831f-29f9d267efee",
@@ -4737,7 +5367,9 @@
     "soldToName": null,
     "set": "UBA4",
     "setName": "Uncapped Batter Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "2df7663a-777b-4478-8322-4f2baeae985f",
@@ -4752,7 +5384,9 @@
     "soldToName": null,
     "set": "UBA4",
     "setName": "Uncapped Batter Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "da1f61ce-8d37-4bf9-a15f-fa8ec1b19683",
@@ -4767,7 +5401,9 @@
     "soldToName": null,
     "set": "UBA4",
     "setName": "Uncapped Batter Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ef9caf70-d57f-4d3a-82a2-c544712e0ec0",
@@ -4782,7 +5418,9 @@
     "soldToName": null,
     "set": "UBA4",
     "setName": "Uncapped Batter Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "41a8c613-7de2-4816-847f-b066ba0f7ff2",
@@ -4797,7 +5435,9 @@
     "soldToName": null,
     "set": "UBA4",
     "setName": "Uncapped Batter Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e7734a64-8387-49ab-91c8-aa43f20aa02f",
@@ -4812,7 +5452,9 @@
     "soldToName": null,
     "set": "UBA4",
     "setName": "Uncapped Batter Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "5815c14d-c073-4716-8c63-2fa488f105d0",
@@ -4827,7 +5469,9 @@
     "soldToName": null,
     "set": "UBA4",
     "setName": "Uncapped Batter Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "be1562c4-93a0-4fa0-9438-da2ba19d7f96",
@@ -4842,7 +5486,9 @@
     "soldToName": null,
     "set": "UBA4",
     "setName": "Uncapped Batter Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "3cbc5e64-ba3b-426a-8b85-75af259a17e5",
@@ -4857,7 +5503,9 @@
     "soldToName": null,
     "set": "UAL4",
     "setName": "Uncapped All-Rounder Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "f210fbd1-945b-49ce-a1d6-e2a0b866da3d",
@@ -4872,7 +5520,9 @@
     "soldToName": null,
     "set": "UAL4",
     "setName": "Uncapped All-Rounder Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "27f62204-7a8a-4c51-ab19-d9e82e34a12b",
@@ -4887,7 +5537,9 @@
     "soldToName": null,
     "set": "UAL4",
     "setName": "Uncapped All-Rounder Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "b9f85a19-a676-4618-94cd-950a1086d9db",
@@ -4902,7 +5554,9 @@
     "soldToName": null,
     "set": "UAL4",
     "setName": "Uncapped All-Rounder Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "8a00f84f-04bb-4217-8c83-88a2eba76109",
@@ -4917,7 +5571,9 @@
     "soldToName": null,
     "set": "UAL4",
     "setName": "Uncapped All-Rounder Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d3cbf3a9-7f91-4420-81d0-2924ec48f179",
@@ -4932,7 +5588,9 @@
     "soldToName": null,
     "set": "UAL4",
     "setName": "Uncapped All-Rounder Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "bcf59541-2c28-447e-88a6-b5a0eed4b44c",
@@ -4947,7 +5605,9 @@
     "soldToName": null,
     "set": "UAL4",
     "setName": "Uncapped All-Rounder Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "3728b1be-4123-4cc9-9eb5-c51d431db814",
@@ -4962,7 +5622,9 @@
     "soldToName": null,
     "set": "UAL4",
     "setName": "Uncapped All-Rounder Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "3bd8b430-5799-49de-beba-41f0afa641ea",
@@ -4977,7 +5639,9 @@
     "soldToName": null,
     "set": "UWK4",
     "setName": "Uncapped Wicketkeeper Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "98cbb76d-58f0-4d2d-ae1b-d59c2a5049ab",
@@ -4992,7 +5656,9 @@
     "soldToName": null,
     "set": "UWK4",
     "setName": "Uncapped Wicketkeeper Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ba5337de-c821-45d8-b2fc-3e4cdd994df4",
@@ -5007,7 +5673,9 @@
     "soldToName": null,
     "set": "UWK4",
     "setName": "Uncapped Wicketkeeper Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0f592c70-a7d5-4d8a-9f87-0ad48d5a996a",
@@ -5022,7 +5690,9 @@
     "soldToName": null,
     "set": "UWK4",
     "setName": "Uncapped Wicketkeeper Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "6096ce40-e225-4e8c-a02e-673edee14222",
@@ -5037,7 +5707,9 @@
     "soldToName": null,
     "set": "UWK4",
     "setName": "Uncapped Wicketkeeper Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "95d0179e-6a8d-4684-90e9-0f84fb191e5a",
@@ -5052,7 +5724,9 @@
     "soldToName": null,
     "set": "UWK4",
     "setName": "Uncapped Wicketkeeper Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "340b175d-d3bb-4f60-944e-a0989ff328bc",
@@ -5067,7 +5741,9 @@
     "soldToName": null,
     "set": "UWK4",
     "setName": "Uncapped Wicketkeeper Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "41260c51-49df-488c-92be-0c0d091e8bac",
@@ -5082,7 +5758,9 @@
     "soldToName": null,
     "set": "UFA4",
     "setName": "Uncapped Fast Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0aef2747-c794-4975-9253-ab5a1b0a4456",
@@ -5097,7 +5775,9 @@
     "soldToName": null,
     "set": "UFA4",
     "setName": "Uncapped Fast Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "08eb4ee3-698c-46fa-97bc-bfd2e13827be",
@@ -5112,7 +5792,9 @@
     "soldToName": null,
     "set": "UFA4",
     "setName": "Uncapped Fast Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "a721d780-eadc-452e-b994-9f986d2fd7e4",
@@ -5127,7 +5809,9 @@
     "soldToName": null,
     "set": "UFA4",
     "setName": "Uncapped Fast Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "117906b1-93a7-4558-b92a-ae0867cf6cb4",
@@ -5142,7 +5826,9 @@
     "soldToName": null,
     "set": "UFA4",
     "setName": "Uncapped Fast Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "dd6ac4a0-12de-4a02-8b9e-6c04c69a11f9",
@@ -5157,7 +5843,9 @@
     "soldToName": null,
     "set": "UFA4",
     "setName": "Uncapped Fast Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "41d386dc-8d57-4246-ac64-e8fffe7bcd07",
@@ -5172,7 +5860,9 @@
     "soldToName": null,
     "set": "UFA4",
     "setName": "Uncapped Fast Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "655d3c31-efa2-4a60-a0b5-542a4628c811",
@@ -5187,7 +5877,9 @@
     "soldToName": null,
     "set": "USP4",
     "setName": "Uncapped Spin Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f6d23b21-a447-4cb1-ba14-fc3b6dc9eff0",
@@ -5202,7 +5894,9 @@
     "soldToName": null,
     "set": "USP4",
     "setName": "Uncapped Spin Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c8cb5563-6009-4a68-99f9-a205837a1287",
@@ -5217,7 +5911,9 @@
     "soldToName": null,
     "set": "USP4",
     "setName": "Uncapped Spin Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "faae86db-fb0b-4841-ae1b-695e64692ede",
@@ -5232,7 +5928,9 @@
     "soldToName": null,
     "set": "USP4",
     "setName": "Uncapped Spin Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f845c099-c0c2-448b-9066-b4088d958118",
@@ -5247,7 +5945,9 @@
     "soldToName": null,
     "set": "USP4",
     "setName": "Uncapped Spin Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "72c0f4b7-2f1f-4686-9967-a901c8c1e402",
@@ -5262,7 +5962,9 @@
     "soldToName": null,
     "set": "USP4",
     "setName": "Uncapped Spin Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "41e80e46-1947-447b-bb97-0662ae30543f",
@@ -5277,7 +5979,9 @@
     "soldToName": null,
     "set": "USP4",
     "setName": "Uncapped Spin Bowler Set 4",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "227ac903-d884-4f1c-a958-4a148283a00f",
@@ -5292,7 +5996,9 @@
     "soldToName": null,
     "set": "BA5",
     "setName": "Batter Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "27e6f187-e4f0-40d4-a78b-476610e286c8",
@@ -5307,7 +6013,9 @@
     "soldToName": null,
     "set": "BA5",
     "setName": "Batter Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7361f2b8-fae6-4162-84de-3ddc85f3e63d",
@@ -5322,7 +6030,9 @@
     "soldToName": null,
     "set": "BA5",
     "setName": "Batter Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7237facc-3e37-480c-ab23-44215f562b7c",
@@ -5337,7 +6047,9 @@
     "soldToName": null,
     "set": "BA5",
     "setName": "Batter Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "100be2b5-ba9f-4fbe-b7cd-16c7fe2a14cf",
@@ -5352,7 +6064,9 @@
     "soldToName": null,
     "set": "BA5",
     "setName": "Batter Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "18c5dfd5-d774-4b75-bca7-3a2f25d4b885",
@@ -5367,7 +6081,9 @@
     "soldToName": null,
     "set": "BA5",
     "setName": "Batter Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "970315cf-8d7b-4064-8eb6-1dd75f61a4b8",
@@ -5382,7 +6098,9 @@
     "soldToName": null,
     "set": "BA5",
     "setName": "Batter Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "aa45292a-92d0-4311-8d0c-23bf7e0fa147",
@@ -5397,7 +6115,9 @@
     "soldToName": null,
     "set": "AL5",
     "setName": "All-Rounder Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "03602aa3-ce5a-4f03-81d7-45e1a2d9106c",
@@ -5412,7 +6132,9 @@
     "soldToName": null,
     "set": "AL5",
     "setName": "All-Rounder Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "589545b4-f417-4fcd-b7c4-9e4b57d785a9",
@@ -5427,7 +6149,9 @@
     "soldToName": null,
     "set": "AL5",
     "setName": "All-Rounder Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f293ac20-cf49-411d-8905-3271f651fd7e",
@@ -5442,7 +6166,9 @@
     "soldToName": null,
     "set": "AL5",
     "setName": "All-Rounder Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "106e5470-f06c-4d8c-ba1f-f8b59335303e",
@@ -5457,7 +6183,9 @@
     "soldToName": null,
     "set": "AL5",
     "setName": "All-Rounder Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "df0e2223-0a92-4e1d-8305-bcea88115dd8",
@@ -5472,7 +6200,9 @@
     "soldToName": null,
     "set": "AL5",
     "setName": "All-Rounder Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "ae697189-0596-4abb-b81c-1ddcd448af4e",
@@ -5487,7 +6217,9 @@
     "soldToName": null,
     "set": "AL5",
     "setName": "All-Rounder Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f85f2b83-220e-490b-b3bb-1248112a6569",
@@ -5502,7 +6234,9 @@
     "soldToName": null,
     "set": "FA5",
     "setName": "Fast Bowler Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "798d3d7a-e6b1-4437-9bee-5663022d9e99",
@@ -5517,7 +6251,9 @@
     "soldToName": null,
     "set": "FA5",
     "setName": "Fast Bowler Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "dfc74f0b-79b8-4f6f-8ed1-94c13ce5b5eb",
@@ -5532,7 +6268,9 @@
     "soldToName": null,
     "set": "FA5",
     "setName": "Fast Bowler Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "6a22a24b-6fa3-4965-9131-ef77c87b0391",
@@ -5547,7 +6285,9 @@
     "soldToName": null,
     "set": "FA5",
     "setName": "Fast Bowler Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "6fdbb1e9-2bdd-4dd4-8f38-32721eaf7e73",
@@ -5562,7 +6302,9 @@
     "soldToName": null,
     "set": "FA5",
     "setName": "Fast Bowler Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e5064460-9928-40bb-818e-79ddbdcb02c4",
@@ -5577,7 +6319,9 @@
     "soldToName": null,
     "set": "FA5",
     "setName": "Fast Bowler Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "008a7193-d615-4b09-984c-7bb51bc7db70",
@@ -5592,7 +6336,9 @@
     "soldToName": null,
     "set": "FA5",
     "setName": "Fast Bowler Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "96fb2528-9da1-4875-92b1-c5f4db25e2f3",
@@ -5607,7 +6353,9 @@
     "soldToName": null,
     "set": "FA5",
     "setName": "Fast Bowler Set 5",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "3f3b20c5-2e87-4cbb-b84f-41a31ac583fe",
@@ -5622,7 +6370,9 @@
     "soldToName": null,
     "set": "UBA5",
     "setName": "Uncapped Batter Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ed029dd3-533c-4211-82f5-3579c83a4b12",
@@ -5637,7 +6387,9 @@
     "soldToName": null,
     "set": "UBA5",
     "setName": "Uncapped Batter Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7ea87177-baa3-4468-bdca-b9c71701a4aa",
@@ -5652,7 +6404,9 @@
     "soldToName": null,
     "set": "UBA5",
     "setName": "Uncapped Batter Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "4bf93233-e2fc-4a1f-8fe9-9b9748e995ae",
@@ -5667,7 +6421,9 @@
     "soldToName": null,
     "set": "UBA5",
     "setName": "Uncapped Batter Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ed3e8135-c060-4bcf-a533-5e9c680dd974",
@@ -5682,7 +6438,9 @@
     "soldToName": null,
     "set": "UBA5",
     "setName": "Uncapped Batter Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "ea74050e-2dce-45d7-bf69-2932d0b51a1a",
@@ -5697,7 +6455,9 @@
     "soldToName": null,
     "set": "UBA5",
     "setName": "Uncapped Batter Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "fcfd92b2-a809-4223-9b71-c0fcdebc04b3",
@@ -5712,7 +6472,9 @@
     "soldToName": null,
     "set": "UBA5",
     "setName": "Uncapped Batter Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "4e166a44-8af8-402e-8602-815d5bb6d4bb",
@@ -5727,7 +6489,9 @@
     "soldToName": null,
     "set": "UBA5",
     "setName": "Uncapped Batter Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "77339851-f6bc-4dc5-93b3-de671dd61831",
@@ -5742,7 +6506,9 @@
     "soldToName": null,
     "set": "UAL5",
     "setName": "Uncapped All-Rounder Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "be82d734-240e-4aef-94be-19960bfc7c3b",
@@ -5757,7 +6523,9 @@
     "soldToName": null,
     "set": "UAL5",
     "setName": "Uncapped All-Rounder Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "091691ac-d117-4c4e-ae4b-62d8a75feab3",
@@ -5772,7 +6540,9 @@
     "soldToName": null,
     "set": "UAL5",
     "setName": "Uncapped All-Rounder Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "ba2dce6e-956f-4ab0-b434-18d9153054da",
@@ -5787,7 +6557,9 @@
     "soldToName": null,
     "set": "UAL5",
     "setName": "Uncapped All-Rounder Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "d4301f17-2e4d-46e3-a14d-cc05d66daa3a",
@@ -5802,7 +6574,9 @@
     "soldToName": null,
     "set": "UAL5",
     "setName": "Uncapped All-Rounder Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "63907198-55dc-415d-adc6-86be9dbd5c0f",
@@ -5817,7 +6591,9 @@
     "soldToName": null,
     "set": "UAL5",
     "setName": "Uncapped All-Rounder Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "a6f684fd-8b3c-4cee-a3fb-318924a94418",
@@ -5832,7 +6608,9 @@
     "soldToName": null,
     "set": "UAL5",
     "setName": "Uncapped All-Rounder Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "6e6f12b5-399c-4bfc-a37d-eb4808a649da",
@@ -5847,7 +6625,9 @@
     "soldToName": null,
     "set": "UAL5",
     "setName": "Uncapped All-Rounder Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "04e262b7-1e41-45e8-a319-ac8a2b7d08b8",
@@ -5862,7 +6642,9 @@
     "soldToName": null,
     "set": "UWK5",
     "setName": "Uncapped Wicketkeeper Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "99507586-6342-4061-8e6b-255d061fc51d",
@@ -5877,7 +6659,9 @@
     "soldToName": null,
     "set": "UWK5",
     "setName": "Uncapped Wicketkeeper Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f8df9740-09e0-48e2-9c9a-d765c1e2f332",
@@ -5892,7 +6676,9 @@
     "soldToName": null,
     "set": "UWK5",
     "setName": "Uncapped Wicketkeeper Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "29e1acc7-a960-4f72-b3cf-5ca992ae85e8",
@@ -5907,7 +6693,9 @@
     "soldToName": null,
     "set": "UWK5",
     "setName": "Uncapped Wicketkeeper Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "627c7756-b535-4890-bf04-0e546e2ad300",
@@ -5922,7 +6710,9 @@
     "soldToName": null,
     "set": "UWK5",
     "setName": "Uncapped Wicketkeeper Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "426ff66d-b92a-4bf2-b4c0-f9b456557cca",
@@ -5937,7 +6727,9 @@
     "soldToName": null,
     "set": "UWK5",
     "setName": "Uncapped Wicketkeeper Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "efd7456a-4689-44aa-b744-8546e20f7f86",
@@ -5952,7 +6744,9 @@
     "soldToName": null,
     "set": "UFA5",
     "setName": "Uncapped Fast Bowler Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "44d1eff6-d9ff-43a4-b18d-48e7504ff78b",
@@ -5967,7 +6761,9 @@
     "soldToName": null,
     "set": "UFA5",
     "setName": "Uncapped Fast Bowler Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ac7f47a0-6c32-4ecb-8254-d6a61348e4fa",
@@ -5982,7 +6778,9 @@
     "soldToName": null,
     "set": "UFA5",
     "setName": "Uncapped Fast Bowler Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "3a6036a3-e4e7-4988-9955-1fd23482673b",
@@ -5997,7 +6795,9 @@
     "soldToName": null,
     "set": "UFA5",
     "setName": "Uncapped Fast Bowler Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f2ed6842-5c64-4aa0-aa69-b701cf66f359",
@@ -6012,7 +6812,9 @@
     "soldToName": null,
     "set": "UFA5",
     "setName": "Uncapped Fast Bowler Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "bdb704eb-f0a3-48c5-8149-fbe4adbe863d",
@@ -6027,7 +6829,9 @@
     "soldToName": null,
     "set": "UFA5",
     "setName": "Uncapped Fast Bowler Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c1ef1ef5-39e3-4ef5-9abb-12dd3e696f13",
@@ -6042,7 +6846,9 @@
     "soldToName": null,
     "set": "UFA5",
     "setName": "Uncapped Fast Bowler Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "8a7fefd2-9ffb-433b-b820-c801fcd41ff8",
@@ -6057,7 +6863,9 @@
     "soldToName": null,
     "set": "USP5",
     "setName": "Uncapped Spin Bowler Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7e242f9b-5ada-482f-8e13-906d9458486f",
@@ -6072,7 +6880,9 @@
     "soldToName": null,
     "set": "USP5",
     "setName": "Uncapped Spin Bowler Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "6affafd4-842b-4b9f-9ea4-92e44c038226",
@@ -6087,7 +6897,9 @@
     "soldToName": null,
     "set": "USP5",
     "setName": "Uncapped Spin Bowler Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e8e4a61e-fef6-4d5f-985d-3af3e82e5cbd",
@@ -6102,7 +6914,9 @@
     "soldToName": null,
     "set": "USP5",
     "setName": "Uncapped Spin Bowler Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c285058e-de67-4d96-9f92-f3009b8d367a",
@@ -6117,7 +6931,9 @@
     "soldToName": null,
     "set": "USP5",
     "setName": "Uncapped Spin Bowler Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ed592d53-4085-47a1-9f36-18e41ee249e7",
@@ -6132,7 +6948,9 @@
     "soldToName": null,
     "set": "USP5",
     "setName": "Uncapped Spin Bowler Set 5",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "9781b60e-a286-4313-975b-2e706aa42e38",
@@ -6147,7 +6965,9 @@
     "soldToName": null,
     "set": "AL6",
     "setName": "All-Rounder Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "af1bd428-09ef-4fd5-86ef-9140356fec2a",
@@ -6162,7 +6982,9 @@
     "soldToName": null,
     "set": "AL6",
     "setName": "All-Rounder Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "cfcaf64b-40c6-440b-b889-4e719fc9e7ee",
@@ -6177,7 +6999,9 @@
     "soldToName": null,
     "set": "AL6",
     "setName": "All-Rounder Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "153ea9e7-ff2c-4422-b4dd-d857140da74e",
@@ -6192,7 +7016,9 @@
     "soldToName": null,
     "set": "AL6",
     "setName": "All-Rounder Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b3a628f8-8fbd-4580-82cc-9e2764f22ef7",
@@ -6207,7 +7033,9 @@
     "soldToName": null,
     "set": "AL6",
     "setName": "All-Rounder Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d2ba08a1-d588-4031-accd-dae726acc41e",
@@ -6222,7 +7050,9 @@
     "soldToName": null,
     "set": "AL6",
     "setName": "All-Rounder Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "5c7f6cae-e52a-4f5b-94dd-407de03f5d55",
@@ -6237,7 +7067,9 @@
     "soldToName": null,
     "set": "AL6",
     "setName": "All-Rounder Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0f900f32-d8d3-4a02-864b-02d77ae28f2e",
@@ -6252,7 +7084,9 @@
     "soldToName": null,
     "set": "FA6",
     "setName": "Fast Bowler Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "8d209489-3dab-4bba-9ab9-7389daf1f599",
@@ -6267,7 +7101,9 @@
     "soldToName": null,
     "set": "FA6",
     "setName": "Fast Bowler Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "649e2786-42b8-4d76-988e-5c7897070092",
@@ -6282,7 +7118,9 @@
     "soldToName": null,
     "set": "FA6",
     "setName": "Fast Bowler Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0e8e30ce-1953-4209-8a12-d1d33876a31e",
@@ -6297,7 +7135,9 @@
     "soldToName": null,
     "set": "FA6",
     "setName": "Fast Bowler Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "6bb700c2-fb1d-4321-bf7e-8b1d4cb02b05",
@@ -6312,7 +7152,9 @@
     "soldToName": null,
     "set": "FA6",
     "setName": "Fast Bowler Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "96f4b12b-b24e-4127-a41f-4c68eed732a8",
@@ -6327,7 +7169,9 @@
     "soldToName": null,
     "set": "FA6",
     "setName": "Fast Bowler Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "a8cbbb88-8640-4307-9ebd-f62694e40825",
@@ -6342,7 +7186,9 @@
     "soldToName": null,
     "set": "FA6",
     "setName": "Fast Bowler Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "KKR",
+    "rtmBought": false
   },
   {
     "id": "b5ffdfd2-ac61-4607-a79d-db3aac76b94c",
@@ -6357,7 +7203,9 @@
     "soldToName": null,
     "set": "FA6",
     "setName": "Fast Bowler Set 6",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "73a5650c-ced7-4fb1-a473-b2e82484583c",
@@ -6372,7 +7220,9 @@
     "soldToName": null,
     "set": "UBA6",
     "setName": "Uncapped Batter Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "1f136cc5-6029-417b-8b39-4f5464192709",
@@ -6387,7 +7237,9 @@
     "soldToName": null,
     "set": "UBA6",
     "setName": "Uncapped Batter Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "8c2c3e4b-65f3-416a-8bc5-65f8f0ad8649",
@@ -6402,7 +7254,9 @@
     "soldToName": null,
     "set": "UBA6",
     "setName": "Uncapped Batter Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "1f80eb50-4d51-41df-a861-278e1546ea64",
@@ -6417,7 +7271,9 @@
     "soldToName": null,
     "set": "UBA6",
     "setName": "Uncapped Batter Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f29fc5f8-85b7-4582-b644-a48b72034170",
@@ -6432,7 +7288,9 @@
     "soldToName": null,
     "set": "UBA6",
     "setName": "Uncapped Batter Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "58de1fc1-1295-4682-9cb5-989b4e19a52d",
@@ -6447,7 +7305,9 @@
     "soldToName": null,
     "set": "UBA6",
     "setName": "Uncapped Batter Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "af964a2d-9b53-4296-a6ee-735f221bde54",
@@ -6462,7 +7322,9 @@
     "soldToName": null,
     "set": "UBA6",
     "setName": "Uncapped Batter Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "08fda3c2-a279-4b12-a303-e8d3922ceaec",
@@ -6477,7 +7339,9 @@
     "soldToName": null,
     "set": "UAL6",
     "setName": "Uncapped All-Rounder Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "4942fabb-a2bd-4c77-b93e-5a1f3d8ee80f",
@@ -6492,7 +7356,9 @@
     "soldToName": null,
     "set": "UAL6",
     "setName": "Uncapped All-Rounder Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7ca354da-dd97-4f03-81ff-53d082b39d0b",
@@ -6507,7 +7373,9 @@
     "soldToName": null,
     "set": "UAL6",
     "setName": "Uncapped All-Rounder Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "LSG",
+    "rtmBought": false
   },
   {
     "id": "961df235-637a-4e5f-a4c5-d454015e8ead",
@@ -6522,7 +7390,9 @@
     "soldToName": null,
     "set": "UAL6",
     "setName": "Uncapped All-Rounder Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "87435663-5c10-4f79-8ebf-643616bd1b50",
@@ -6537,7 +7407,9 @@
     "soldToName": null,
     "set": "UAL6",
     "setName": "Uncapped All-Rounder Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ec5c4dd6-bc7f-466f-a8c8-5bfe2b73c142",
@@ -6552,7 +7424,9 @@
     "soldToName": null,
     "set": "UAL6",
     "setName": "Uncapped All-Rounder Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "1ac7cf2e-73e1-45d3-9e53-2428f9a5359c",
@@ -6567,7 +7441,9 @@
     "soldToName": null,
     "set": "UAL6",
     "setName": "Uncapped All-Rounder Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "98fe2bee-42f3-4ace-9433-55715b9d6b09",
@@ -6582,7 +7458,9 @@
     "soldToName": null,
     "set": "UAL6",
     "setName": "Uncapped All-Rounder Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "912091a2-be46-4f4a-8a13-876814c23a9f",
@@ -6597,7 +7475,9 @@
     "soldToName": null,
     "set": "UWK6",
     "setName": "Uncapped Wicketkeeper Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b8c970d7-6727-47cd-90ac-f18894898b62",
@@ -6612,7 +7492,9 @@
     "soldToName": null,
     "set": "UWK6",
     "setName": "Uncapped Wicketkeeper Set 6",
-    "cappedStatus": "Associate"
+    "cappedStatus": "Associate",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f8d41fc9-fb86-4018-9f52-d9a85882dc6c",
@@ -6627,7 +7509,9 @@
     "soldToName": null,
     "set": "UWK6",
     "setName": "Uncapped Wicketkeeper Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "95dc0a52-c761-4617-89d2-8727c4bc37bf",
@@ -6642,7 +7526,9 @@
     "soldToName": null,
     "set": "UWK6",
     "setName": "Uncapped Wicketkeeper Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "9cb7a908-fe9a-4dbb-a16b-febdf4cdb954",
@@ -6657,7 +7543,9 @@
     "soldToName": null,
     "set": "UWK6",
     "setName": "Uncapped Wicketkeeper Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ba532583-1434-4711-b83c-85f1d3b29574",
@@ -6672,7 +7560,9 @@
     "soldToName": null,
     "set": "UWK6",
     "setName": "Uncapped Wicketkeeper Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7429f0a0-567e-4a44-ac86-ac3f0b9eeeb9",
@@ -6687,7 +7577,9 @@
     "soldToName": null,
     "set": "UWK6",
     "setName": "Uncapped Wicketkeeper Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "05ed2485-4de2-4ada-977f-e244b47c4569",
@@ -6702,7 +7594,9 @@
     "soldToName": null,
     "set": "UFA6",
     "setName": "Uncapped Fast Bowler Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7d114c31-ce7c-47da-b665-ffc0863d67ed",
@@ -6717,7 +7611,9 @@
     "soldToName": null,
     "set": "UFA6",
     "setName": "Uncapped Fast Bowler Set 6",
-    "cappedStatus": "Associate"
+    "cappedStatus": "Associate",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "83a99f01-0f97-4fb5-9ad4-01ef0e8fadbd",
@@ -6732,7 +7628,9 @@
     "soldToName": null,
     "set": "UFA6",
     "setName": "Uncapped Fast Bowler Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "518b7b18-e9e6-4bef-88c1-03b1a84bfadc",
@@ -6747,7 +7645,9 @@
     "soldToName": null,
     "set": "UFA6",
     "setName": "Uncapped Fast Bowler Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e3ecfde0-ecb8-42df-99f4-96cc25fc3b72",
@@ -6762,7 +7662,9 @@
     "soldToName": null,
     "set": "UFA6",
     "setName": "Uncapped Fast Bowler Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "89113eb1-c6f5-4d36-8a9c-922757b9a2b9",
@@ -6777,7 +7679,9 @@
     "soldToName": null,
     "set": "UFA6",
     "setName": "Uncapped Fast Bowler Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "5785653c-30ca-45f1-ac10-546c40448b0c",
@@ -6792,7 +7696,9 @@
     "soldToName": null,
     "set": "UFA6",
     "setName": "Uncapped Fast Bowler Set 6",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RCB",
+    "rtmBought": false
   },
   {
     "id": "15d44385-c856-4563-9fef-6cc8f0f3bed8",
@@ -6807,7 +7713,9 @@
     "soldToName": null,
     "set": "AL7",
     "setName": "All-Rounder Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ba9425ec-7f76-49d7-9001-6accbc17e1ef",
@@ -6822,7 +7730,9 @@
     "soldToName": null,
     "set": "AL7",
     "setName": "All-Rounder Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "23d6be7c-a9dc-4cb4-8457-d7542442833b",
@@ -6837,7 +7747,9 @@
     "soldToName": null,
     "set": "AL7",
     "setName": "All-Rounder Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d4ff235b-8d49-4eb9-9abc-2cd5a18f9826",
@@ -6852,7 +7764,9 @@
     "soldToName": null,
     "set": "AL7",
     "setName": "All-Rounder Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "7d8a13d1-3f9f-4997-ba7c-7f9e0ffa0f31",
@@ -6867,7 +7781,9 @@
     "soldToName": null,
     "set": "AL7",
     "setName": "All-Rounder Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "cfcdac5a-7ce7-4871-bd17-0875f18eb6a3",
@@ -6882,7 +7798,9 @@
     "soldToName": null,
     "set": "AL7",
     "setName": "All-Rounder Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7a866214-ae31-4f67-aed5-33a2cd0f88a6",
@@ -6897,7 +7815,9 @@
     "soldToName": null,
     "set": "AL7",
     "setName": "All-Rounder Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c552884f-ddbf-4f05-8b41-27982a804092",
@@ -6912,7 +7832,9 @@
     "soldToName": null,
     "set": "FA7",
     "setName": "Fast Bowler Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7f801cb6-058c-459c-ab12-de3b8a56d12a",
@@ -6927,7 +7849,9 @@
     "soldToName": null,
     "set": "FA7",
     "setName": "Fast Bowler Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "475915ff-44fe-432c-b87b-25df4e7ed8ac",
@@ -6942,7 +7866,9 @@
     "soldToName": null,
     "set": "FA7",
     "setName": "Fast Bowler Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f4bedc5c-42e4-4b88-9073-2d3969e80f2b",
@@ -6957,7 +7883,9 @@
     "soldToName": null,
     "set": "FA7",
     "setName": "Fast Bowler Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "807e2229-f063-4b85-83d2-881311b0d21d",
@@ -6972,7 +7900,9 @@
     "soldToName": null,
     "set": "FA7",
     "setName": "Fast Bowler Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "4c0876bf-5326-400e-9a30-ec908cf511c0",
@@ -6987,7 +7917,9 @@
     "soldToName": null,
     "set": "FA7",
     "setName": "Fast Bowler Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "774c889c-b922-4cd9-a646-c2dfe80ee56b",
@@ -7002,7 +7934,9 @@
     "soldToName": null,
     "set": "FA7",
     "setName": "Fast Bowler Set 7",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "76aca676-155e-44af-b028-7302ffe2cde7",
@@ -7017,7 +7951,9 @@
     "soldToName": null,
     "set": "UBA7",
     "setName": "Uncapped Batter Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "PBKS",
+    "rtmBought": false
   },
   {
     "id": "a6b11ec1-4a0a-439a-95b2-ca207da55216",
@@ -7032,7 +7968,9 @@
     "soldToName": null,
     "set": "UBA7",
     "setName": "Uncapped Batter Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "fa5731ad-c605-4394-9a6e-851ed92621f4",
@@ -7047,7 +7985,9 @@
     "soldToName": null,
     "set": "UBA7",
     "setName": "Uncapped Batter Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "61b591a7-a1e7-4ad0-bc54-cfa36752f9fa",
@@ -7062,7 +8002,9 @@
     "soldToName": null,
     "set": "UBA7",
     "setName": "Uncapped Batter Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c210e0b5-d041-410e-ab1a-c041062ab692",
@@ -7077,7 +8019,9 @@
     "soldToName": null,
     "set": "UBA7",
     "setName": "Uncapped Batter Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e2934ebe-420b-4aff-90f5-2edc41877208",
@@ -7092,7 +8036,9 @@
     "soldToName": null,
     "set": "UBA7",
     "setName": "Uncapped Batter Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b5583e47-ee5c-4a0b-af55-3ecf779d840c",
@@ -7107,7 +8053,9 @@
     "soldToName": null,
     "set": "UAL7",
     "setName": "Uncapped All-Rounder Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "2a9c34e2-f7d9-4061-899b-6b563ef4039d",
@@ -7122,7 +8070,9 @@
     "soldToName": null,
     "set": "UAL7",
     "setName": "Uncapped All-Rounder Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "343d8ffe-b15a-4421-9238-2153e4711c4e",
@@ -7137,7 +8087,9 @@
     "soldToName": null,
     "set": "UAL7",
     "setName": "Uncapped All-Rounder Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "72dfc21e-1f3f-4ba4-9baf-74e9ff60314b",
@@ -7152,7 +8104,9 @@
     "soldToName": null,
     "set": "UAL7",
     "setName": "Uncapped All-Rounder Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "CSK",
+    "rtmBought": false
   },
   {
     "id": "5a68a5b1-b5d8-432d-823a-8e43342450d5",
@@ -7167,7 +8121,9 @@
     "soldToName": null,
     "set": "UAL7",
     "setName": "Uncapped All-Rounder Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b6144073-34d1-48d6-b797-b87e21ce14a4",
@@ -7182,7 +8138,9 @@
     "soldToName": null,
     "set": "UAL7",
     "setName": "Uncapped All-Rounder Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c7cd11ee-0214-4119-8a44-1591e372d628",
@@ -7197,7 +8155,9 @@
     "soldToName": null,
     "set": "UAL7",
     "setName": "Uncapped All-Rounder Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b81db5af-b1da-44b6-994e-fffdbb6d1f1e",
@@ -7212,7 +8172,9 @@
     "soldToName": null,
     "set": "UAL7",
     "setName": "Uncapped All-Rounder Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b64c7e7e-50f2-4140-b411-3c045824223b",
@@ -7227,7 +8189,9 @@
     "soldToName": null,
     "set": "UFA7",
     "setName": "Uncapped Fast Bowler Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "84892ff2-1127-4711-b9ca-20e31d8743b9",
@@ -7242,7 +8206,9 @@
     "soldToName": null,
     "set": "UFA7",
     "setName": "Uncapped Fast Bowler Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c1186653-3256-42a7-a49d-8c702d4305f0",
@@ -7257,7 +8223,9 @@
     "soldToName": null,
     "set": "UFA7",
     "setName": "Uncapped Fast Bowler Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e42b4fef-956d-4268-a18e-1b3781c9bd2b",
@@ -7272,7 +8240,9 @@
     "soldToName": null,
     "set": "UFA7",
     "setName": "Uncapped Fast Bowler Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c9a041b0-5a6a-47d0-9f2b-51b0a4605bfa",
@@ -7287,7 +8257,9 @@
     "soldToName": null,
     "set": "UFA7",
     "setName": "Uncapped Fast Bowler Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "5fba6b09-bc3a-4d2c-b30b-9a4f526b9e3e",
@@ -7302,7 +8274,9 @@
     "soldToName": null,
     "set": "UFA7",
     "setName": "Uncapped Fast Bowler Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "99c52987-3650-48bb-8eac-dd50ee00d1c9",
@@ -7317,7 +8291,9 @@
     "soldToName": null,
     "set": "UFA7",
     "setName": "Uncapped Fast Bowler Set 7",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f65bc556-6a43-4e8f-bb25-867ef86f8489",
@@ -7332,7 +8308,9 @@
     "soldToName": null,
     "set": "AL8",
     "setName": "All-Rounder Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "16ef7ce7-f039-4b64-8003-ac0f5c78861b",
@@ -7347,7 +8325,9 @@
     "soldToName": null,
     "set": "AL8",
     "setName": "All-Rounder Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7a57ab6f-911c-4f17-8bba-58c202cabcfb",
@@ -7362,7 +8342,9 @@
     "soldToName": null,
     "set": "AL8",
     "setName": "All-Rounder Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c56f355c-bace-4c7b-9670-f89978b0db7a",
@@ -7377,7 +8359,9 @@
     "soldToName": null,
     "set": "AL8",
     "setName": "All-Rounder Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "302f7a18-2615-409e-8f40-4ad90abcc0f3",
@@ -7392,7 +8376,9 @@
     "soldToName": null,
     "set": "AL8",
     "setName": "All-Rounder Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "682c4b37-b26c-4e50-8c78-415e3c46b01c",
@@ -7407,7 +8393,9 @@
     "soldToName": null,
     "set": "AL8",
     "setName": "All-Rounder Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "10e4b26b-0f4e-4a3d-8454-ec3a4b215bb0",
@@ -7422,7 +8410,9 @@
     "soldToName": null,
     "set": "AL8",
     "setName": "All-Rounder Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": "GT",
+    "rtmBought": false
   },
   {
     "id": "5a2a298b-c6e6-4659-9213-2937600004e2",
@@ -7437,7 +8427,9 @@
     "soldToName": null,
     "set": "FA8",
     "setName": "Fast Bowler Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "577777f5-2b12-41ce-92d6-2f30f8121f6a",
@@ -7452,7 +8444,9 @@
     "soldToName": null,
     "set": "FA8",
     "setName": "Fast Bowler Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ccde7982-02ae-4227-a2f4-644f8c94dad8",
@@ -7467,7 +8461,9 @@
     "soldToName": null,
     "set": "FA8",
     "setName": "Fast Bowler Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c994c0fb-3bb3-426d-8145-f72a6bebb632",
@@ -7482,7 +8478,9 @@
     "soldToName": null,
     "set": "FA8",
     "setName": "Fast Bowler Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "656db607-3e5d-46c4-bdda-048b259f13be",
@@ -7497,7 +8495,9 @@
     "soldToName": null,
     "set": "FA8",
     "setName": "Fast Bowler Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "31effa08-02da-452a-970b-c9c93dd6781e",
@@ -7512,7 +8512,9 @@
     "soldToName": null,
     "set": "FA8",
     "setName": "Fast Bowler Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "32f5afe1-c357-4456-97e6-4af59902c278",
@@ -7527,7 +8529,9 @@
     "soldToName": null,
     "set": "FA8",
     "setName": "Fast Bowler Set 8",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "87e134ae-dad3-4146-80a2-4fe74e8aea15",
@@ -7542,7 +8546,9 @@
     "soldToName": null,
     "set": "UBA8",
     "setName": "Uncapped Batter Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e9ab9c88-31f0-46f7-9f8e-1be55cc6f192",
@@ -7557,7 +8563,9 @@
     "soldToName": null,
     "set": "UBA8",
     "setName": "Uncapped Batter Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e0856db2-354e-4e60-a33d-405cf8a76696",
@@ -7572,7 +8580,9 @@
     "soldToName": null,
     "set": "UBA8",
     "setName": "Uncapped Batter Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "96e9d80e-7334-4858-aa0c-a8ce176adf65",
@@ -7587,7 +8597,9 @@
     "soldToName": null,
     "set": "UBA8",
     "setName": "Uncapped Batter Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f3101473-447f-41ed-aac7-539d9df8d6fe",
@@ -7602,7 +8614,9 @@
     "soldToName": null,
     "set": "UBA8",
     "setName": "Uncapped Batter Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "2f35e401-edc5-4e96-a6e3-af4f0bc53610",
@@ -7617,7 +8631,9 @@
     "soldToName": null,
     "set": "UBA8",
     "setName": "Uncapped Batter Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "02c4f6e3-a238-4a95-beb4-64ed1d61dad1",
@@ -7632,7 +8648,9 @@
     "soldToName": null,
     "set": "UAL8",
     "setName": "Uncapped All-Rounder Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "1bb0641c-e045-4c02-82e3-7f720748b1bc",
@@ -7647,7 +8665,9 @@
     "soldToName": null,
     "set": "UAL8",
     "setName": "Uncapped All-Rounder Set 8",
-    "cappedStatus": "Associate"
+    "cappedStatus": "Associate",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d9f310fb-bdc4-4153-ae17-61dabe44b5cb",
@@ -7662,7 +8682,9 @@
     "soldToName": null,
     "set": "UAL8",
     "setName": "Uncapped All-Rounder Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "5296a608-fe82-4bdb-80ad-fd387539ec05",
@@ -7677,7 +8699,9 @@
     "soldToName": null,
     "set": "UAL8",
     "setName": "Uncapped All-Rounder Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "3c0b2e1e-7b6b-44ca-b244-dd348e97cfb8",
@@ -7692,7 +8716,9 @@
     "soldToName": null,
     "set": "UAL8",
     "setName": "Uncapped All-Rounder Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "feeb89ae-cc4e-4971-af04-385c37f68db8",
@@ -7707,7 +8733,9 @@
     "soldToName": null,
     "set": "UAL8",
     "setName": "Uncapped All-Rounder Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "caa36c19-636a-4fbe-9547-c3d1e63bf141",
@@ -7722,7 +8750,9 @@
     "soldToName": null,
     "set": "UAL8",
     "setName": "Uncapped All-Rounder Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "4d73176b-276e-4ffa-9309-41c78508e889",
@@ -7737,7 +8767,9 @@
     "soldToName": null,
     "set": "UAL8",
     "setName": "Uncapped All-Rounder Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "11d4b2d9-834b-4da6-80e1-540bea503664",
@@ -7752,7 +8784,9 @@
     "soldToName": null,
     "set": "UFA8",
     "setName": "Uncapped Fast Bowler Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "5f7d33f6-6f07-480d-b2d1-4ca6e3b7ea68",
@@ -7767,7 +8801,9 @@
     "soldToName": null,
     "set": "UFA8",
     "setName": "Uncapped Fast Bowler Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "4a194b70-24f9-46b0-a930-47c11ebb93bf",
@@ -7782,7 +8818,9 @@
     "soldToName": null,
     "set": "UFA8",
     "setName": "Uncapped Fast Bowler Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "3040ff2c-c245-484e-9c93-3f96ab56a424",
@@ -7797,7 +8835,9 @@
     "soldToName": null,
     "set": "UFA8",
     "setName": "Uncapped Fast Bowler Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "77be1f53-1009-4804-8980-11b8728d6e22",
@@ -7812,7 +8852,9 @@
     "soldToName": null,
     "set": "UFA8",
     "setName": "Uncapped Fast Bowler Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "a070f802-ed08-4c64-a63a-21b338769720",
@@ -7827,7 +8869,9 @@
     "soldToName": null,
     "set": "UFA8",
     "setName": "Uncapped Fast Bowler Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "897a9c9e-5c84-4b33-bbf9-90a2146a663d",
@@ -7842,7 +8886,9 @@
     "soldToName": null,
     "set": "UFA8",
     "setName": "Uncapped Fast Bowler Set 8",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "06d4f953-abec-49ee-9c46-93eae4057646",
@@ -7857,7 +8903,9 @@
     "soldToName": null,
     "set": "AL9",
     "setName": "All-Rounder Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "a71cf445-7457-45aa-aadd-9a66318a432e",
@@ -7872,7 +8920,9 @@
     "soldToName": null,
     "set": "AL9",
     "setName": "All-Rounder Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "6bfbd3e4-b55e-4a10-a536-300339e916d6",
@@ -7887,7 +8937,9 @@
     "soldToName": null,
     "set": "AL9",
     "setName": "All-Rounder Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b332c2ae-dcdc-4162-bfbc-28b71340cc9c",
@@ -7902,7 +8954,9 @@
     "soldToName": null,
     "set": "AL9",
     "setName": "All-Rounder Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "dd54800e-da61-49d9-8974-e14534701416",
@@ -7917,7 +8971,9 @@
     "soldToName": null,
     "set": "AL9",
     "setName": "All-Rounder Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ca27ec8d-9a99-4f50-b75c-3308cd027ff8",
@@ -7932,7 +8988,9 @@
     "soldToName": null,
     "set": "AL9",
     "setName": "All-Rounder Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b605fdc3-341d-4ce3-b7c8-962fe8b0e36e",
@@ -7947,7 +9005,9 @@
     "soldToName": null,
     "set": "AL9",
     "setName": "All-Rounder Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d7bac792-ed53-4fb5-81d6-739192c98066",
@@ -7962,7 +9022,9 @@
     "soldToName": null,
     "set": "FA9",
     "setName": "Fast Bowler Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "8389f480-cc46-4593-9666-12a204053b39",
@@ -7977,7 +9039,9 @@
     "soldToName": null,
     "set": "FA9",
     "setName": "Fast Bowler Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d285f172-7944-4a59-a744-817739a2d0d0",
@@ -7992,7 +9056,9 @@
     "soldToName": null,
     "set": "FA9",
     "setName": "Fast Bowler Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f467c973-578f-4197-88ed-ed4a30fa294c",
@@ -8007,7 +9073,9 @@
     "soldToName": null,
     "set": "FA9",
     "setName": "Fast Bowler Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "a8c5568b-8c5b-4e74-870d-5c8a575e734c",
@@ -8022,7 +9090,9 @@
     "soldToName": null,
     "set": "FA9",
     "setName": "Fast Bowler Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f1d5e30f-556d-4814-ae74-f64a3ceb006b",
@@ -8037,7 +9107,9 @@
     "soldToName": null,
     "set": "FA9",
     "setName": "Fast Bowler Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c6592492-0bd3-414f-b92d-1ddb37697a9b",
@@ -8052,7 +9124,9 @@
     "soldToName": null,
     "set": "FA9",
     "setName": "Fast Bowler Set 9",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b076b583-be1b-4b62-a4a8-3ac31fc8c565",
@@ -8067,7 +9141,9 @@
     "soldToName": null,
     "set": "UBA9",
     "setName": "Uncapped Batter Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "bd5df448-1e83-4740-be28-b93c87a9bd78",
@@ -8082,7 +9158,9 @@
     "soldToName": null,
     "set": "UBA9",
     "setName": "Uncapped Batter Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "74251801-1b7d-4d44-b7c5-9deae74776ce",
@@ -8097,7 +9175,9 @@
     "soldToName": null,
     "set": "UBA9",
     "setName": "Uncapped Batter Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "74eb0fea-cc29-4927-80df-698dd13e08c0",
@@ -8112,7 +9192,9 @@
     "soldToName": null,
     "set": "UBA9",
     "setName": "Uncapped Batter Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f47e53ed-7baa-4b81-97c0-59d7d1dc606c",
@@ -8127,7 +9209,9 @@
     "soldToName": null,
     "set": "UBA9",
     "setName": "Uncapped Batter Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "3c370a0f-8af5-4594-bc28-682190982c0b",
@@ -8142,7 +9226,9 @@
     "soldToName": null,
     "set": "UBA9",
     "setName": "Uncapped Batter Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "RR",
+    "rtmBought": false
   },
   {
     "id": "83b4aec0-1a00-40af-9fa0-b23c97d66d36",
@@ -8157,7 +9243,9 @@
     "soldToName": null,
     "set": "UAL9",
     "setName": "Uncapped All-Rounder Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "a19a16e2-e446-460f-a77c-b109fc1f826a",
@@ -8172,7 +9260,9 @@
     "soldToName": null,
     "set": "UAL9",
     "setName": "Uncapped All-Rounder Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "8daae95e-19bb-4d56-8352-46aaaa858b7a",
@@ -8187,7 +9277,9 @@
     "soldToName": null,
     "set": "UAL9",
     "setName": "Uncapped All-Rounder Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "2e745525-1b2c-4197-9ab0-ab8438f591c0",
@@ -8202,7 +9294,9 @@
     "soldToName": null,
     "set": "UAL9",
     "setName": "Uncapped All-Rounder Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "8c625d63-38c8-4cc2-b04d-9ea4dff5030c",
@@ -8217,7 +9311,9 @@
     "soldToName": null,
     "set": "UAL9",
     "setName": "Uncapped All-Rounder Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f643fe94-2fe0-4eea-9b37-0a9ff1d48677",
@@ -8232,7 +9328,9 @@
     "soldToName": null,
     "set": "UAL9",
     "setName": "Uncapped All-Rounder Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b4efce70-d886-4e8f-a9b3-a68c6b98886b",
@@ -8247,7 +9345,9 @@
     "soldToName": null,
     "set": "UAL9",
     "setName": "Uncapped All-Rounder Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "a002036c-e12e-412a-8d31-1b6810c79b1e",
@@ -8262,7 +9362,9 @@
     "soldToName": null,
     "set": "UAL9",
     "setName": "Uncapped All-Rounder Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "de83dc3f-273b-4c41-8200-01489e4c6f00",
@@ -8277,7 +9379,9 @@
     "soldToName": null,
     "set": "UFA9",
     "setName": "Uncapped Fast Bowler Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f5acc949-f5cc-4783-8e0b-ab8afa4d88fd",
@@ -8292,7 +9396,9 @@
     "soldToName": null,
     "set": "UFA9",
     "setName": "Uncapped Fast Bowler Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "9cd3cab1-c6f8-4550-8333-22326a88a5de",
@@ -8307,7 +9413,9 @@
     "soldToName": null,
     "set": "UFA9",
     "setName": "Uncapped Fast Bowler Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "cb74fef0-bb58-4f74-bbf7-62cb6562980d",
@@ -8322,7 +9430,9 @@
     "soldToName": null,
     "set": "UFA9",
     "setName": "Uncapped Fast Bowler Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f049699a-37d3-462a-b407-d24042a9343d",
@@ -8337,7 +9447,9 @@
     "soldToName": null,
     "set": "UFA9",
     "setName": "Uncapped Fast Bowler Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e0b77978-0116-4393-8483-2525281f773d",
@@ -8352,7 +9464,9 @@
     "soldToName": null,
     "set": "UFA9",
     "setName": "Uncapped Fast Bowler Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d160f90a-fb5f-453b-b110-ef5c449dd0b3",
@@ -8367,7 +9481,9 @@
     "soldToName": null,
     "set": "UFA9",
     "setName": "Uncapped Fast Bowler Set 9",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "5686852a-5466-40e5-9882-79ff7b29c73d",
@@ -8382,7 +9498,9 @@
     "soldToName": null,
     "set": "AL10",
     "setName": "All-Rounder Set 10",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "a10214a3-bfb7-43f7-bad9-ac5f7669113e",
@@ -8397,7 +9515,9 @@
     "soldToName": null,
     "set": "AL10",
     "setName": "All-Rounder Set 10",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "734a1f2f-634b-4c8c-ae31-f4f48d89b241",
@@ -8412,7 +9532,9 @@
     "soldToName": null,
     "set": "AL10",
     "setName": "All-Rounder Set 10",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b27b818b-46bc-4cce-8ce1-fa28bcd23b31",
@@ -8427,7 +9549,9 @@
     "soldToName": null,
     "set": "AL10",
     "setName": "All-Rounder Set 10",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d47e164b-66d7-4f02-9e9f-79c8f50cfc0c",
@@ -8442,7 +9566,9 @@
     "soldToName": null,
     "set": "AL10",
     "setName": "All-Rounder Set 10",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ba630ade-4af0-4f99-a706-078137d91d14",
@@ -8457,7 +9583,9 @@
     "soldToName": null,
     "set": "AL10",
     "setName": "All-Rounder Set 10",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7aca19b0-c687-43cf-b615-5afff68bb6ef",
@@ -8472,7 +9600,9 @@
     "soldToName": null,
     "set": "AL10",
     "setName": "All-Rounder Set 10",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "5e5e7be2-a6a5-4685-ad4f-625881e51e09",
@@ -8487,7 +9617,9 @@
     "soldToName": null,
     "set": "AL10",
     "setName": "All-Rounder Set 10",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b3cb4846-2301-401e-9c54-a2e08634efec",
@@ -8502,7 +9634,9 @@
     "soldToName": null,
     "set": "FA10",
     "setName": "Fast Bowler Set 10",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "15f83289-c5f5-4bab-afb8-7575b5663600",
@@ -8517,7 +9651,9 @@
     "soldToName": null,
     "set": "FA10",
     "setName": "Fast Bowler Set 10",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c48782cd-d849-4838-8d5b-b635593f725f",
@@ -8532,7 +9668,9 @@
     "soldToName": null,
     "set": "FA10",
     "setName": "Fast Bowler Set 10",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "3ecc8a5b-fee5-415e-bff5-7d7fe7da8bad",
@@ -8547,7 +9685,9 @@
     "soldToName": null,
     "set": "FA10",
     "setName": "Fast Bowler Set 10",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "e82a1429-d54a-4e8b-a49e-ed6c0b08d447",
@@ -8562,7 +9702,9 @@
     "soldToName": null,
     "set": "FA10",
     "setName": "Fast Bowler Set 10",
-    "cappedStatus": "Capped"
+    "cappedStatus": "Capped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "14bd9c60-474d-4831-a38d-8b45f33c2702",
@@ -8577,7 +9719,9 @@
     "soldToName": null,
     "set": "UAL10",
     "setName": "Uncapped All-Rounder Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "1b0aefff-1ec9-49cf-83c7-ebad121f64d1",
@@ -8592,7 +9736,9 @@
     "soldToName": null,
     "set": "UAL10",
     "setName": "Uncapped All-Rounder Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "9998473e-a895-4770-8d9c-9d2720a6d4d8",
@@ -8607,7 +9753,9 @@
     "soldToName": null,
     "set": "UAL10",
     "setName": "Uncapped All-Rounder Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0ec5e4e1-5718-49bf-aa45-d38a3033a30c",
@@ -8622,7 +9770,9 @@
     "soldToName": null,
     "set": "UAL10",
     "setName": "Uncapped All-Rounder Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "00dd74c2-f432-4a8f-a217-c3f11a3c8823",
@@ -8637,7 +9787,9 @@
     "soldToName": null,
     "set": "UAL10",
     "setName": "Uncapped All-Rounder Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "39044a84-fc03-49a7-9f0f-11c70b5028a4",
@@ -8652,7 +9804,9 @@
     "soldToName": null,
     "set": "UAL10",
     "setName": "Uncapped All-Rounder Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "d0aa2d33-7ab2-4ddd-a2d1-28516dbbb89f",
@@ -8667,7 +9821,9 @@
     "soldToName": null,
     "set": "UAL10",
     "setName": "Uncapped All-Rounder Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "ae7e448f-bef4-4eef-90de-70b0b4810ded",
@@ -8682,7 +9838,9 @@
     "soldToName": null,
     "set": "UAL10",
     "setName": "Uncapped All-Rounder Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "40ec82eb-8990-4efe-b170-3f9f9b08b155",
@@ -8697,7 +9855,9 @@
     "soldToName": null,
     "set": "UFA10",
     "setName": "Uncapped Fast Bowler Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "1e45a205-4b5a-4d0e-8505-0b7d7ace0ba6",
@@ -8712,7 +9872,9 @@
     "soldToName": null,
     "set": "UFA10",
     "setName": "Uncapped Fast Bowler Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "SRH",
+    "rtmBought": false
   },
   {
     "id": "7c8052ca-e7c0-4319-8101-5d6e28c8f9d5",
@@ -8727,7 +9889,9 @@
     "soldToName": null,
     "set": "UFA10",
     "setName": "Uncapped Fast Bowler Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "2663dc77-9676-4a79-9d0e-3e1032407b31",
@@ -8742,7 +9906,9 @@
     "soldToName": null,
     "set": "UFA10",
     "setName": "Uncapped Fast Bowler Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "3d987691-e20b-467a-bc07-d5504b5f4daa",
@@ -8757,7 +9923,9 @@
     "soldToName": null,
     "set": "UFA10",
     "setName": "Uncapped Fast Bowler Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "1ccd263f-c0ac-493e-b767-d9d2011a2d3b",
@@ -8772,7 +9940,9 @@
     "soldToName": null,
     "set": "UFA10",
     "setName": "Uncapped Fast Bowler Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "32209d9b-c045-4108-91ee-7bf09ad529ce",
@@ -8787,7 +9957,9 @@
     "soldToName": null,
     "set": "UFA10",
     "setName": "Uncapped Fast Bowler Set 10",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "7b02ced0-9430-4faf-aa18-6fcac737073d",
@@ -8802,7 +9974,9 @@
     "soldToName": null,
     "set": "UAL11",
     "setName": "Uncapped All-Rounder Set 11",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "5e8a7ee2-39a8-4c9e-b4c5-eeea7f48ae10",
@@ -8817,7 +9991,9 @@
     "soldToName": null,
     "set": "UAL11",
     "setName": "Uncapped All-Rounder Set 11",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b79987cf-33aa-4cff-8968-09b26a2611e6",
@@ -8832,7 +10008,9 @@
     "soldToName": null,
     "set": "UAL11",
     "setName": "Uncapped All-Rounder Set 11",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "2ea9ac03-f8d2-4db5-b2f5-59f04fd97bf3",
@@ -8847,7 +10025,9 @@
     "soldToName": null,
     "set": "UAL11",
     "setName": "Uncapped All-Rounder Set 11",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "bea1bf7e-e396-492a-bbab-2f7e086e0e52",
@@ -8862,7 +10042,9 @@
     "soldToName": null,
     "set": "UAL11",
     "setName": "Uncapped All-Rounder Set 11",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "455cc1c0-3c60-4079-9920-cd0d8072758f",
@@ -8877,7 +10059,9 @@
     "soldToName": null,
     "set": "UAL11",
     "setName": "Uncapped All-Rounder Set 11",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "157bbc62-76f1-4f73-8139-034dca19b821",
@@ -8892,7 +10076,9 @@
     "soldToName": null,
     "set": "UAL11",
     "setName": "Uncapped All-Rounder Set 11",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "79e77e1b-0daf-452c-9066-e1b411bfb68e",
@@ -8907,7 +10093,9 @@
     "soldToName": null,
     "set": "UAL11",
     "setName": "Uncapped All-Rounder Set 11",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "cd02428b-5855-49f9-949a-9ba3bce9e783",
@@ -8922,7 +10110,9 @@
     "soldToName": null,
     "set": "UAL12",
     "setName": "Uncapped All-Rounder Set 12",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "82c83cfe-fdbb-4e8b-8184-444f216b22ce",
@@ -8937,7 +10127,9 @@
     "soldToName": null,
     "set": "UAL12",
     "setName": "Uncapped All-Rounder Set 12",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "a14c6036-de81-4644-ba03-92df6fb77c86",
@@ -8952,7 +10144,9 @@
     "soldToName": null,
     "set": "UAL12",
     "setName": "Uncapped All-Rounder Set 12",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "614a284a-334d-4067-9a6c-f41d0d222077",
@@ -8967,7 +10161,9 @@
     "soldToName": null,
     "set": "UAL12",
     "setName": "Uncapped All-Rounder Set 12",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "69c258df-7e24-42bc-a820-3718814f6a2b",
@@ -8982,7 +10178,9 @@
     "soldToName": null,
     "set": "UAL12",
     "setName": "Uncapped All-Rounder Set 12",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "a30255ad-1d0e-4a19-89e7-8c505decd6e3",
@@ -8997,7 +10195,9 @@
     "soldToName": null,
     "set": "UAL12",
     "setName": "Uncapped All-Rounder Set 12",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0ae18117-6d13-4538-8561-761f240bc945",
@@ -9012,7 +10212,9 @@
     "soldToName": null,
     "set": "UAL12",
     "setName": "Uncapped All-Rounder Set 12",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c4b582ee-d0bb-47b4-94c4-08ca8f2cc735",
@@ -9027,7 +10229,9 @@
     "soldToName": null,
     "set": "UAL12",
     "setName": "Uncapped All-Rounder Set 12",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "df8d17d4-3e0e-40cc-8160-c5db74b98efe",
@@ -9042,7 +10246,9 @@
     "soldToName": null,
     "set": "UAL13",
     "setName": "Uncapped All-Rounder Set 13",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "71e0ffb5-1309-46ad-8e65-05f5c18ef090",
@@ -9057,7 +10263,9 @@
     "soldToName": null,
     "set": "UAL13",
     "setName": "Uncapped All-Rounder Set 13",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "445a818d-05a1-47ac-9f7e-7c765c43e085",
@@ -9072,7 +10280,9 @@
     "soldToName": null,
     "set": "UAL13",
     "setName": "Uncapped All-Rounder Set 13",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "8df33146-1b54-417d-a2b8-37aaa5677ac6",
@@ -9087,7 +10297,9 @@
     "soldToName": null,
     "set": "UAL13",
     "setName": "Uncapped All-Rounder Set 13",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "fae55c58-0ce1-4c6c-83dc-96d5c4011672",
@@ -9102,7 +10314,9 @@
     "soldToName": null,
     "set": "UAL13",
     "setName": "Uncapped All-Rounder Set 13",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "3c020e71-35bb-48f0-a1ba-b9d11951abb6",
@@ -9117,7 +10331,9 @@
     "soldToName": null,
     "set": "UAL13",
     "setName": "Uncapped All-Rounder Set 13",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "103c5cad-f32a-4dee-bdf7-14cd53ab0492",
@@ -9132,7 +10348,9 @@
     "soldToName": null,
     "set": "UAL13",
     "setName": "Uncapped All-Rounder Set 13",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "96dc7c61-0545-42d8-81e8-e12e32eb3bb5",
@@ -9147,7 +10365,9 @@
     "soldToName": null,
     "set": "UAL13",
     "setName": "Uncapped All-Rounder Set 13",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c1bb79e0-5760-4a7f-a70d-d6344e2c9627",
@@ -9162,7 +10382,9 @@
     "soldToName": null,
     "set": "UAL14",
     "setName": "Uncapped All-Rounder Set 14",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "f9716277-8a12-429b-b6a2-e40881ad50a8",
@@ -9177,7 +10399,9 @@
     "soldToName": null,
     "set": "UAL14",
     "setName": "Uncapped All-Rounder Set 14",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "483f8a9c-7189-4195-95bf-e81133e699bd",
@@ -9192,7 +10416,9 @@
     "soldToName": null,
     "set": "UAL14",
     "setName": "Uncapped All-Rounder Set 14",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0ec83ace-5d2c-465a-871c-1069aed6d40d",
@@ -9207,7 +10433,9 @@
     "soldToName": null,
     "set": "UAL14",
     "setName": "Uncapped All-Rounder Set 14",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "120f5e44-97a1-433c-901a-78467b1e624d",
@@ -9222,7 +10450,9 @@
     "soldToName": null,
     "set": "UAL14",
     "setName": "Uncapped All-Rounder Set 14",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0755246b-88e0-48df-8492-cad5c32a14d7",
@@ -9237,7 +10467,9 @@
     "soldToName": null,
     "set": "UAL14",
     "setName": "Uncapped All-Rounder Set 14",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "b30e6450-a7f4-4fbb-bb85-563556060f60",
@@ -9252,7 +10484,9 @@
     "soldToName": null,
     "set": "UAL14",
     "setName": "Uncapped All-Rounder Set 14",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "DC",
+    "rtmBought": false
   },
   {
     "id": "effa0332-0ead-46ea-80be-04895410cf7d",
@@ -9267,7 +10501,9 @@
     "soldToName": null,
     "set": "UAL14",
     "setName": "Uncapped All-Rounder Set 14",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "92a3c114-ec51-4f1f-81e7-cddaa1139e89",
@@ -9282,7 +10518,9 @@
     "soldToName": null,
     "set": "UAL15",
     "setName": "Uncapped All-Rounder Set 15",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "0d8e7cd5-3578-469d-a9ed-543550780e2d",
@@ -9297,7 +10535,9 @@
     "soldToName": null,
     "set": "UAL15",
     "setName": "Uncapped All-Rounder Set 15",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "59573be1-cbc5-4076-a75c-806e0bc13fed",
@@ -9312,7 +10552,9 @@
     "soldToName": null,
     "set": "UAL15",
     "setName": "Uncapped All-Rounder Set 15",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "bf8413f4-df49-40dd-97ca-199fb0ec45b1",
@@ -9327,7 +10569,9 @@
     "soldToName": null,
     "set": "UAL15",
     "setName": "Uncapped All-Rounder Set 15",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "c1cdb241-a658-4cfb-9094-cb0bb7201abb",
@@ -9342,7 +10586,9 @@
     "soldToName": null,
     "set": "UAL15",
     "setName": "Uncapped All-Rounder Set 15",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "5e4dce16-4be4-4ec8-89be-357ade6b9af7",
@@ -9357,7 +10603,9 @@
     "soldToName": null,
     "set": "UAL15",
     "setName": "Uncapped All-Rounder Set 15",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": "MI",
+    "rtmBought": false
   },
   {
     "id": "684d1585-9103-4066-aa20-8fe254e75e23",
@@ -9372,7 +10620,9 @@
     "soldToName": null,
     "set": "UAL15",
     "setName": "Uncapped All-Rounder Set 15",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   },
   {
     "id": "53f334f8-2ff7-488b-8396-a0bd30f55f58",
@@ -9387,6 +10637,8 @@
     "soldToName": null,
     "set": "UAL15",
     "setName": "Uncapped All-Rounder Set 15",
-    "cappedStatus": "Uncapped"
+    "cappedStatus": "Uncapped",
+    "previousTeamId": null,
+    "rtmBought": false
   }
 ]

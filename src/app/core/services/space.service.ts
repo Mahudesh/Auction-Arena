@@ -120,6 +120,7 @@ export class SpaceService {
               ...bid,
               timestamp: bid.timestamp ? Timestamp.fromMillis(bid.timestamp) : Timestamp.now(),
             })),
+            rtm: biddingState.rtm ?? null,
           };
         })
       );

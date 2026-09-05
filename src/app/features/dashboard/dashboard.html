@@ -178,7 +178,7 @@
     <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between border-b border-slate-900 pb-8">
       <div>
         <div class="flex items-center gap-3">
-          <h1 class="text-3xl font-black tracking-tight text-white">Auction Spaces</h1>
+          <h1 class="text-3xl font-black tracking-tight text-white">IPL 2026 Auction Spaces</h1>
           @if (liveCount() > 0) {
             <span class="inline-flex items-center gap-1.5 rounded-full bg-red-950/60 border border-red-500/30 px-2.5 py-1 text-[11px] font-bold text-red-400">
               <span class="relative flex h-2 w-2">
@@ -189,7 +189,7 @@
             </span>
           }
         </div>
-        <p class="mt-2 text-sm text-slate-400">Join or create a live multiplayer bidding arena. Max 10 members per room.</p>
+        <p class="mt-2 text-sm text-slate-400">Join or create a live IPL 2026 multiplayer bidding arena. Max 10 members per room.</p>
       </div>
       <div class="flex items-center gap-3">
         <button
@@ -690,11 +690,11 @@
             <p role="alert" class="mt-3 text-xs text-red-400 font-semibold">{{ createError() }}</p>
           }
 
-          <div class="mt-8 flex justify-end gap-3 border-t border-slate-800/80 pt-5">
-            <button type="button" (click)="closeCreate()" [disabled]="creating()" class="rounded-xl border border-slate-800 bg-slate-950 hover:bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-400 transition">
+          <div class="mt-8 flex items-center justify-end gap-3 border-t border-slate-800/80 pt-5">
+            <button type="button" (click)="closeCreate()" [disabled]="creating()" class="h-11 px-5 rounded-xl border border-slate-800 bg-slate-950 hover:bg-slate-900 text-xs font-bold text-slate-400 transition">
               Cancel
             </button>
-            <button type="submit" [disabled]="creating()" class="flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 text-xs font-bold text-white transition disabled:opacity-60">
+            <button type="submit" [disabled]="creating()" class="h-11 px-5 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition disabled:opacity-60">
               @if (creating()) {
                 <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" aria-hidden="true">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />
@@ -738,11 +738,11 @@
             <p role="alert" class="mt-3 text-xs text-red-400 font-semibold">{{ joinError() }}</p>
           }
 
-          <div class="mt-8 flex justify-end gap-3 border-t border-slate-800/80 pt-5">
-            <button type="button" (click)="closeJoin()" [disabled]="joining()" class="rounded-xl border border-slate-800 bg-slate-950 hover:bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-400 transition">
+          <div class="mt-8 flex items-center justify-end gap-3 border-t border-slate-800/80 pt-5">
+            <button type="button" (click)="closeJoin()" [disabled]="joining()" class="h-11 px-5 rounded-xl border border-slate-800 bg-slate-950 hover:bg-slate-900 text-xs font-bold text-slate-400 transition">
               Cancel
             </button>
-            <button type="submit" [disabled]="joining()" class="flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 text-xs font-bold text-white transition disabled:opacity-60">
+            <button type="submit" [disabled]="joining()" class="h-11 px-5 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition disabled:opacity-60">
               @if (joining()) {
                 <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" aria-hidden="true">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />

@@ -313,6 +313,9 @@
                               } @else if (fData.topBuy && player.name === fData.topBuy.name) {
                                 <span class="absolute -top-1.5 -right-1.5 text-sm drop-shadow-[0_0_4px_rgba(250,204,21,0.6)]" title="Marquee Buy">⭐</span>
                               }
+                              @if (player.isRtmBuy) {
+                                <span class="absolute -top-1.5 -left-1.5 px-1 py-0.5 rounded text-[7px] font-black uppercase bg-amber-500 text-slate-950 leading-none" title="Bought via Right to Match">RTM</span>
+                              }
 
                               <!-- Price Tag -->
                               <span class="text-[9px] font-black font-mono px-2 py-0.5 rounded-full border bg-slate-900/95 shrink-0 mb-2.5">

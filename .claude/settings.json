@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:firebase.google.com)",
+      "WebFetch(domain:ai.google.dev)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}, Content-Type: %{content_type}\\\\n\" https://auction-arena-ex0.pages.dev/chunk-ZBO2WTH2.js)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}, Content-Type: %{content_type}\\\\n\" https://auction-arena-ex0.pages.dev/chunk-KCG6IALQ.js)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}, Content-Type: %{content_type}\\\\n\" https://auction-arena-ex0.pages.dev/chunk-3WQ6ASTY.js)",
+      "WebFetch(domain:developers.cloudflare.com)",
+      "Bash(python3 -)"
+    ]
+  }
+}

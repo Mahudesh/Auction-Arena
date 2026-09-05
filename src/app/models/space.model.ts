@@ -1,5 +1,5 @@
 import { Timestamp } from '@angular/fire/firestore';
-import { BidLog } from './auction.model';
+import { BidLog, RtmState } from './auction.model';
 
 /** Public spaces show up in Discover; private spaces are join-by-code only. */
 export type SpaceVisibility = 'public' | 'private';
@@ -51,6 +51,7 @@ export interface Space {
   currentBid?: number;
   currentBidderId?: string | null;
   currentBidderName?: string | null;
+  currentBidderTeamId?: string | null;
   biddingEndTime?: Timestamp | null;
   auctionStatus?: 'WAITING' | 'LIVE' | 'PAUSED' | 'CONCLUDED';
   bidTimer?: number;
@@ -73,5 +74,8 @@ export interface Space {
 
   /** Last 30 bid log entries stored inline to avoid a separate subcollection. */
   recentBids?: BidLog[];
+
+  /** Right to Match negotiation state for the player currently on the block, if any. */
+  rtm?: RtmState | null;
 }
 

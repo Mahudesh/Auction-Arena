@@ -44,6 +44,11 @@ import { Component, model, signal } from '@angular/core';
                 class="shrink-0 md:flex-initial text-left px-3 md:px-4 py-2 md:py-3 rounded-xl text-[10px] md:text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-1.5 md:gap-2">
                 🚫 Franchise Limits
               </button>
+              <button type="button" (click)="rulesTab.set('rtm')"
+                [class]="rulesTab() === 'rtm' ? 'bg-amber-500 text-slate-950 font-black' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'"
+                class="shrink-0 md:flex-initial text-left px-3 md:px-4 py-2 md:py-3 rounded-xl text-[10px] md:text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-1.5 md:gap-2">
+                ⚡ Right to Match (RTM)
+              </button>
               <button type="button" (click)="rulesTab.set('accelerate')"
                 [class]="rulesTab() === 'accelerate' ? 'bg-fuchsia-600 text-white font-black' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'"
                 class="shrink-0 md:flex-initial text-left px-3 md:px-4 py-2 md:py-3 rounded-xl text-[10px] md:text-xs font-bold uppercase tracking-wider transition whitespace-nowrap flex items-center gap-1.5 md:gap-2">
@@ -159,6 +164,83 @@ import { Component, model, signal } from '@angular/core';
                 </div>
               }
 
+              @if (rulesTab() === 'rtm') {
+                <div class="space-y-5 animate-fade-in">
+                  <h3 class="text-lg font-black text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+                    ⚡ Right to Match (RTM) Rules & Workflow
+                  </h3>
+                  <p>RTM allows franchises to re-claim former players who played for them in previous seasons by matching the winning auction bid.</p>
+
+                  <div class="grid gap-4 sm:grid-cols-3 text-center">
+                    <div class="bg-slate-950/40 border border-amber-500/30 p-4 rounded-2xl">
+                      <div class="text-2xl font-black text-amber-400">5 Cards</div>
+                      <div class="text-xs font-bold text-slate-200 mt-1">Total RTM Limit</div>
+                      <p class="text-[10px] text-slate-500 mt-1">Each franchise is allocated 5 RTM cards for the draft.</p>
+                    </div>
+                    <div class="bg-slate-950/40 border border-amber-500/30 p-4 rounded-2xl">
+                      <div class="text-2xl font-black text-amber-400">Max 2</div>
+                      <div class="text-xs font-bold text-slate-200 mt-1">Uncapped Indian Sub-limit</div>
+                      <p class="text-[10px] text-slate-500 mt-1">Maximum 2 out of 5 RTM cards can be used on uncapped Indian players.</p>
+                    </div>
+                    <div class="bg-slate-950/40 border border-amber-500/30 p-4 rounded-2xl">
+                      <div class="text-2xl font-black text-amber-400">Eligibility</div>
+                      <div class="text-xs font-bold text-slate-200 mt-1">Previous Franchise</div>
+                      <p class="text-[10px] text-slate-500 mt-1">Only available if the player previously belonged to your team.</p>
+                    </div>
+                  </div>
+
+                  <div class="bg-slate-950/50 border border-slate-850 p-5 rounded-2xl space-y-4">
+                    <h4 class="font-extrabold text-white text-xs uppercase tracking-wider text-amber-400">Step-by-Step Practical Example Flow</h4>
+
+                    <div class="space-y-4 text-xs">
+                      <div class="flex items-start gap-3">
+                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold text-[11px]">1</span>
+                        <div>
+                          <strong class="text-slate-200">RTM Declaration (Claim Phase)</strong>
+                          <p class="text-slate-400 mt-0.5">When <strong>Player A</strong> (who played for Franchise A) enters the block, Franchise A clicks the floating <strong>EXERCISE RTM</strong> button. Natural bidding continues as normal.</p>
+                        </div>
+                      </div>
+
+                      <div class="flex items-start gap-3">
+                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold text-[11px]">2</span>
+                        <div>
+                          <strong class="text-slate-200">Natural Bidding Closes</strong>
+                          <p class="text-slate-400 mt-0.5">Other managers bid. <strong>Franchise B</strong> holds the highest bid at <strong>₹10.00 Cr</strong> when the clock runs out.</p>
+                        </div>
+                      </div>
+
+                      <div class="flex items-start gap-3">
+                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold text-[11px]">3</span>
+                        <div>
+                          <strong class="text-slate-200">Counter-Offer Phase (10 Seconds)</strong>
+                          <p class="text-slate-400 mt-0.5">Instead of Franchise B winning immediately, Franchise B gets a 10s window to raise their bid with a final counter-offer (e.g. <strong>₹14.00 Cr</strong>).</p>
+                        </div>
+                      </div>
+
+                      <div class="flex items-start gap-3">
+                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold text-[11px]">4</span>
+                        <div>
+                          <strong class="text-slate-200">RTM Match Decision Phase (10 Seconds)</strong>
+                          <p class="text-slate-400 mt-0.5">Franchise A gets a 10s decision window to choose:</p>
+                          <ul class="list-disc pl-4 mt-1.5 space-y-1 text-[11px] text-slate-300">
+                            <li><strong class="text-emerald-400">MATCH (₹14.00 Cr):</strong> Franchise A matches the price, secures Player A for ₹14.00 Cr, and consumes 1 RTM card.</li>
+                            <li><strong class="text-rose-400">DECLINE:</strong> Franchise A declines. Franchise B wins Player A for ₹14.00 Cr, and Franchise A keeps their RTM card!</li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="bg-amber-950/20 border border-amber-500/20 p-4 rounded-2xl text-xs flex items-start gap-3">
+                    <span class="text-amber-400 text-lg">💡</span>
+                    <div>
+                      <h4 class="font-bold text-white">Unbid Players Rule</h4>
+                      <p class="text-slate-400 leading-relaxed mt-1">If Player A receives <strong>0 bids</strong> during natural bidding, RTM cannot be exercised (there is no bid to match). The RTM claim is voided with 0 cards deducted, and Player A is marked <strong>UNSOLD</strong>.</p>
+                    </div>
+                  </div>
+                </div>
+              }
+
               @if (rulesTab() === 'accelerate') {
                 <div class="space-y-5 animate-fade-in">
                   <h3 class="text-lg font-black text-white flex items-center gap-2 border-b border-slate-800 pb-2">⚡ Accelerated Draft Mode</h3>
@@ -248,5 +330,5 @@ import { Component, model, signal } from '@angular/core';
 })
 export class RulesBoardComponent {
   isOpen = model<boolean>(false);
-  protected readonly rulesTab = signal<'setup' | 'bidding' | 'limits' | 'accelerate' | 'analysis'>('setup');
+  protected readonly rulesTab = signal<'setup' | 'bidding' | 'limits' | 'rtm' | 'accelerate' | 'analysis'>('setup');
 }

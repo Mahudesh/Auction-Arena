@@ -39,6 +39,14 @@ export interface AuctionPlayer {
   set?: string;
   setName?: string;
   cappedStatus?: string;
+  /** The IPL franchise this player represented last season, if any — drives RTM eligibility. */
+  previousTeamId?: string | null;
+  /** Set once a player is bought via a successful Right to Match. */
+  isRtmBuy?: boolean;
+  rtmOriginalBidderUid?: string | null;
+  rtmOriginalBidderName?: string | null;
+  rtmOriginalBidderTeamId?: string | null;
+  rtmOriginalBidAmount?: number | null;
 }
 
 export interface AuctionParticipant {
@@ -48,6 +56,42 @@ export interface AuctionParticipant {
   budget: number; // in Lakhs, e.g. 12000 (representing 120.00 Cr)
   teamId?: string | null;
   teamName?: string | null;
+  /** RTM cards consumed so far (max 5 per franchise for the whole auction). */
+  rtmCardsUsed?: number;
+  /** Of the 5, how many were spent on Uncapped + Indian players (max 2). */
+  rtmUncappedIndianUsed?: number;
+}
+
+/** Phase of an in-flight Right to Match negotiation for the player currently on the block. */
+export type RtmPhase =
+  | 'CLAIMED'            // eligible franchise has exercised RTM; normal bidding still continues
+  | 'COUNTER_PENDING'    // bidding closed to someone else; waiting on the winner's final price
+  | 'DECISION_PENDING'   // waiting on the RTM franchise to accept/reject the named price
+  | 'RESOLVED_MATCHED'   // RTM franchise matched — they win the player
+  | 'RESOLVED_DECLINED'; // RTM franchise declined (or auto-declined) — original winner keeps it
+
+export type RtmDeclineReason = 'insufficient-budget' | 'rtm-limit-reached' | 'timeout' | 'declined';
+
+/**
+ * Ephemeral RTM negotiation state, nested inside RTD `biddingState.rtm` so it
+ * shares the same node's read/reset lifecycle as the live bid — zero extra
+ * listeners, and it's automatically cleared the moment the next player's
+ * `startPlayerAuction` overwrites the whole node.
+ */
+export interface RtmState {
+  phase: RtmPhase;
+  playerId: string;
+  claimantUid: string;
+  claimantTeamId: string;
+  claimantTeamName: string;
+  winnerUid: string | null;
+  winnerTeamId: string | null;
+  winnerName: string | null;
+  originalBid: number | null;
+  counterAmount: number | null;
+  counterDeadline: number | null;
+  decisionDeadline: number | null;
+  declineReason: RtmDeclineReason | null;
 }
 
 /**
@@ -74,6 +118,7 @@ export interface BidLog {
   timestamp: Timestamp | null;
   isSold?: boolean;
   isUnsold?: boolean;
+  isRtm?: boolean;
 }
 
 export interface ChatMessage {
