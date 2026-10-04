@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../core/services/auth.service';
@@ -21,7 +21,7 @@ interface FeatureCard {
     '(window:scroll)': 'onWindowScroll()'
   }
 })
-export class Landing {
+export class Landing implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
@@ -162,6 +162,10 @@ export class Landing {
       'code' in err &&
       (err as { code: string }).code === 'auth/popup-closed-by-user'
     );
+  }
+
+  ngOnInit(): void {
+    setTimeout(() => this.onWindowScroll(), 0);
   }
 
   protected onWindowScroll() {

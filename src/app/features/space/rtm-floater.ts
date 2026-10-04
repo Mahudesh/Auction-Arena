@@ -1,11 +1,10 @@
-import { Component, HostListener, computed, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal } from '@angular/core';
 
 /**
- * Miniature 3D RTM floater widget. Positioned fixed at the bottom-right of the
- * viewport during bidding for RTM-eligible players.
- * Displays clean 3D mini card with attached team-themed YES/NO controls down/outside the card.
- * Upon claiming YES → shows premium "RTM Exercised Successfully" badge with mini card & tick.
- * Upon clicking NO → emits `decline` so parent hides floater for this player entirely.
+ * Ultra-Premium Unified 3D RTM Floater HUD Widget.
+ * Positioned fixed at bottom-right of the viewport for RTM-eligible franchises.
+ * Features mobile-friendly compact layout, a top-left close (✕) button
+ * overlapping half inside and half outside the card corner, and a floating badge state.
  */
 @Component({
   selector: 'app-rtm-floater',
@@ -13,10 +12,9 @@ import { Component, HostListener, computed, input, output, signal } from '@angul
   template: `
     <div class="rtm-floater-container" [style.--team-glow]="effectiveTeamGlow()" [style.--team-hex]="effectiveTeamGlow()">
       @if (isClaimed()) {
-        <!-- ═══ Premium Claimed Success Card ═══ -->
-        <div class="rtm-success-card animate-success-entry">
-          <!-- Gold accent bar top -->
-          <div class="success-bar-top"></div>
+        <!-- ═══ Premium Claimed Success HUD Card ═══ -->
+        <div class="rtm-hud-card rtm-success-card animate-success-entry">
+          <div class="hud-accent-bar top-bar"></div>
 
           <!-- Animated check circle -->
           <div class="success-check-ring">
@@ -27,61 +25,100 @@ import { Component, HostListener, computed, input, output, signal } from '@angul
             </svg>
           </div>
 
-          <!-- RTM hero text -->
-          <div class="success-hero-text">RTM</div>
-          <div class="success-label">EXERCISED</div>
+          <div class="success-hero-text">RTM EXERCISED</div>
+          <div class="success-player-name" [title]="playerName()">{{ playerName() }}</div>
+          
+          <div class="success-status-badge">
+            <span class="status-dot"></span> CLAIM CONFIRMED
+          </div>
 
-          <!-- Player name -->
-          <div class="success-player" [title]="playerName()">{{ playerName() }}</div>
-
-          <!-- Gold accent bar bottom -->
-          <div class="success-bar-bottom"></div>
+          <div class="hud-accent-bar bottom-bar"></div>
         </div>
+      } @else if (isMinimized()) {
+        <!-- ═══ Floating Minimized RTM Badge Button ═══ -->
+        <button
+          type="button"
+          (click)="toggleMinimize($event)"
+          class="rtm-minimized-badge animate-badge-pop"
+          title="Click to expand RTM panel"
+        >
+          <span class="badge-icon">⚡</span>
+          <div class="badge-content">
+            <span class="badge-title">RTM ACTION</span>
+            <span class="badge-player" [title]="playerName()">{{ playerName() }}</span>
+          </div>
+          <span class="badge-expand-arrow">⤢</span>
+        </button>
       } @else {
-        <div class="rtm-floater-wrapper">
-          <!-- Mini 3D Card -->
-          <div class="rtm-card-scene" (click)="onCardClick($event)">
-            <div class="rtm-card-inner" [class.active]="showPopover()">
-              <div class="rtm-face rtm-back">
-                <div class="rtm-bar rtm-bar-top"></div>
-                <div class="rtm-back-body">
-                  <span class="rtm-back-hero">RTM</span>
-                  <span class="rtm-back-sub">EXERCISE</span>
-                </div>
-                <div class="rtm-bar rtm-bar-bottom"></div>
+        <!-- ═══ Unified Ultra-Premium RTM Floater HUD Card ═══ -->
+        <div class="rtm-hud-card animate-hud-entry" (click)="$event.stopPropagation()">
+          <!-- Floating Top-Left Close (✕) Button (Half inside, half outside) -->
+          <button
+            type="button"
+            (click)="toggleMinimize($event)"
+            class="hud-close-btn"
+            title="Minimize RTM Panel"
+          >
+            ✕
+          </button>
+
+          <div class="hud-sweep-wrapper">
+            <div class="hud-gold-sweep"></div>
+          </div>
+          <div class="hud-accent-bar top-bar"></div>
+
+          <!-- Header Bar: Privilege Tag & RTM Counter -->
+          <div class="hud-header">
+            <div class="hud-privilege-tag">RTM PRIVILEGE</div>
+            @if (rtmLeft() !== null) {
+              <div class="hud-cards-counter">
+                <span class="count-num">{{ rtmLeft() }}</span>
+                <span class="count-label">LEFT</span>
               </div>
+            }
+          </div>
+
+          <!-- Main Emblem & Prompt -->
+          <div class="hud-emblem-section">
+            <div class="emblem-shield">
+              <span class="emblem-text">RTM</span>
+            </div>
+            <div class="hud-prompt-title">EXERCISE RIGHT TO MATCH?</div>
+          </div>
+
+          <!-- Hero Player Spotlight Card -->
+          <div class="hud-player-spotlight">
+            <div class="player-spotlight-inner">
+              <div class="spotlight-tag">TARGET PLAYER</div>
+              <div class="player-name-text" [title]="playerName()">{{ playerName() }}</div>
             </div>
           </div>
 
-          <!-- RTM Left indicator -->
-          @if (rtmLeft() !== null) {
-            <div class="rtm-left-badge">
-              <span class="rtm-left-count">{{ rtmLeft() }}</span>
-              <span class="rtm-left-label">RTM LEFT</span>
-            </div>
-          }
+          <!-- Interactive High-Contrast Action Buttons -->
+          <div class="hud-action-row">
+            <button
+              type="button"
+              (click)="confirm()"
+              [disabled]="loading()"
+              class="hud-btn hud-btn-yes"
+            >
+              @if (loading()) {
+                <span class="btn-spinner"></span>
+              } @else {
+                <span class="btn-icon">✓</span> YES, CLAIM
+              }
+            </button>
+            <button
+              type="button"
+              (click)="declineRtm()"
+              [disabled]="loading()"
+              class="hud-btn hud-btn-no"
+            >
+              <span class="btn-icon">✕</span> NO, PASS
+            </button>
+          </div>
 
-          <!-- Down Popover action box below the card -->
-          @if (showPopover()) {
-            <div class="rtm-down-popover" (click)="$event.stopPropagation()">
-              <div class="popover-title">CLAIM RTM?</div>
-              <div class="popover-name" [title]="playerName()">{{ playerName() }}</div>
-              <div class="popover-actions">
-                <button
-                  type="button"
-                  (click)="confirm()"
-                  [disabled]="loading()"
-                  class="popover-btn popover-btn-yes"
-                >{{ loading() ? '…' : 'YES' }}</button>
-                <button
-                  type="button"
-                  (click)="declineRtm()"
-                  [disabled]="loading()"
-                  class="popover-btn popover-btn-no"
-                >NO</button>
-              </div>
-            </div>
-          }
+          <div class="hud-accent-bar bottom-bar"></div>
         </div>
       }
     </div>
@@ -93,290 +130,493 @@ import { Component, HostListener, computed, input, output, signal } from '@angul
       display: flex;
       flex-direction: column;
       align-items: flex-end;
+      font-family: 'Barlow Condensed', 'Inter', sans-serif;
     }
 
-    /* ═══════════════════════════════════════════
-       Premium RTM Exercised Success Card
-       ═══════════════════════════════════════════ */
-    .rtm-success-card {
-      width: 150px;
+    /* ═════════════════════════════════════════════════════════════
+       UNIFIED ULTRA-PREMIUM HUD CARD
+       ═════════════════════════════════════════════════════════════ */
+    .rtm-hud-card {
+      width: 260px;
+      padding: 16px 18px 14px;
+      border-radius: 20px;
+      background: linear-gradient(165deg, rgba(15, 23, 42, 0.96) 0%, rgba(10, 15, 30, 0.98) 50%, rgba(6, 10, 20, 0.99) 100%);
+      box-shadow:
+        0 0 35px color-mix(in srgb, var(--team-glow, #fbbf24) 40%, transparent),
+        0 0 70px color-mix(in srgb, var(--team-glow, #fbbf24) 15%, transparent),
+        0 20px 50px rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(20px);
+      position: relative;
+      overflow: visible;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      padding: 0;
-      border-radius: 18px;
-      background: linear-gradient(165deg, #0c1a2a 0%, #0a1420 40%, #081018 100%);
-      border: 2px solid var(--team-glow, #fbbf24);
-      box-shadow:
-        0 0 30px color-mix(in srgb, var(--team-glow, #fbbf24) 40%, transparent),
-        0 0 60px color-mix(in srgb, var(--team-glow, #fbbf24) 15%, transparent),
-        0 12px 40px rgba(0,0,0,0.8);
-      overflow: hidden;
-      position: relative;
+      gap: 12px;
     }
 
-    .success-bar-top, .success-bar-bottom {
-      width: 100%;
+    /* Top-Left Close (✕) Button: Overlapping half inside and half outside top-left */
+    .hud-close-btn {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid var(--team-glow, #fbbf24);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+      z-index: 40;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      line-height: 1;
+      padding: 0;
+    }
+    .hud-close-btn:hover {
+      background: #ef4444;
+      border-color: #f87171;
+      color: #ffffff;
+      transform: scale(1.18);
+    }
+
+    /* Gold light sweep container (clipped to card bounds) */
+    .hud-sweep-wrapper {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hud-gold-sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(108deg, transparent 30%, rgba(251, 191, 36, 0.12) 48%, rgba(255, 255, 255, 0.15) 50%, rgba(251, 191, 36, 0.12) 52%, transparent 70%);
+      transform: translateX(-140%);
+      animation: sweep-light 3.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes sweep-light {
+      0% { transform: translateX(-140%); }
+      100% { transform: translateX(230%); }
+    }
+
+    .hud-accent-bar {
+      position: absolute;
+      left: 0; right: 0;
       height: 3px;
       background: linear-gradient(90deg, transparent 5%, var(--team-glow, #fbbf24) 50%, transparent 95%);
-      opacity: 0.8;
+      opacity: 0.85;
     }
+    .top-bar { top: 0; }
+    .bottom-bar { bottom: 0; }
 
-    .success-check-ring {
-      width: 40px;
-      height: 40px;
-      margin-top: 14px;
-    }
-    .success-check-svg {
+    /* ── Header Bar ── */
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       width: 100%;
-      height: 100%;
-    }
-    .check-ring-bg {
-      fill: none;
-      stroke: rgba(52, 211, 153, 0.1);
-      stroke-width: 2;
-    }
-    .check-ring-stroke {
-      fill: none;
-      stroke: #34d399;
-      stroke-width: 2.5;
-      stroke-dasharray: 151;
-      stroke-dashoffset: 151;
-      stroke-linecap: round;
-      animation: ring-draw 0.6s 0.2s ease-out forwards;
-    }
-    .check-tick {
-      fill: none;
-      stroke: #34d399;
-      stroke-width: 3;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-dasharray: 40;
-      stroke-dashoffset: 40;
-      animation: tick-draw 0.4s 0.7s ease-out forwards;
-    }
-    @keyframes ring-draw {
-      to { stroke-dashoffset: 0; }
-    }
-    @keyframes tick-draw {
-      to { stroke-dashoffset: 0; }
+      padding-bottom: 2px;
+      padding-left: 12px;
     }
 
-    .success-hero-text {
-      margin-top: 8px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 28px;
+    .hud-privilege-tag {
+      display: inline-flex;
+      align-items: center;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #fef08a;
+      text-transform: uppercase;
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.3));
+    }
+
+    .hud-cards-counter {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+    }
+    .count-num {
+      font-size: 13px;
       font-weight: 900;
-      letter-spacing: 0.12em;
-      line-height: 1;
-      background: linear-gradient(180deg, #ffffff 0%, #fff3b0 30%, #ffd700 65%, #b8860b 100%);
+      color: #fef08a;
+    }
+    .count-label {
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: rgba(254, 240, 138, 0.7);
+      text-transform: uppercase;
+    }
+
+    /* ── Main Emblem & Prompt ── */
+    .hud-emblem-section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .emblem-shield {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2) 0%, rgba(201, 144, 42, 0.08) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px color-mix(in srgb, var(--team-glow, #fbbf24) 30%, transparent);
+      flex-shrink: 0;
+    }
+    .emblem-text {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      background: linear-gradient(180deg, #ffffff 0%, #ffd700 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.5));
     }
-    .success-label {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 10px;
+    .hud-prompt-title {
+      font-size: 12px;
       font-weight: 900;
-      letter-spacing: 0.18em;
-      color: var(--team-glow, #fbbf24);
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.95);
       text-transform: uppercase;
-      margin-top: 1px;
-    }
-
-    .success-player {
-      margin-top: 8px;
-      padding: 0 12px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #ffffff;
-      text-align: center;
-      max-width: 140px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
       line-height: 1.2;
     }
 
-    .success-confirmed {
-      margin-top: 8px;
-      margin-bottom: 12px;
+    /* ── Hero Player Spotlight ── */
+    .hud-player-spotlight {
+      width: 100%;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.85) 100%);
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.5), 0 0 12px rgba(251, 191, 36, 0.1);
+      padding: 10px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .player-spotlight-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+    }
+    .spotlight-tag {
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: #fbbf24;
+      text-transform: uppercase;
+      opacity: 0.85;
+      text-align: center;
+    }
+    .player-name-text {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #ffffff !important;
+      text-transform: uppercase;
+      line-height: 1.15;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+      width: 100%;
+      filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.6));
+    }
+
+    /* ── Action Buttons ── */
+    .hud-action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .hud-btn {
+      flex: 1;
+      height: 38px;
+      border-radius: 10px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-icon {
+      font-size: 13px;
+    }
+
+    /* YES Button: Golden Gradient Glow */
+    .hud-btn-yes {
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #f59e0b 100%) !important;
+      color: #090d16 !important;
+      font-weight: 900 !important;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.65), 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+    }
+    .hud-btn-yes:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.85), 0 6px 16px rgba(0, 0, 0, 0.5) !important;
+    }
+    .hud-btn-yes:active {
+      transform: translateY(0) scale(0.98);
+    }
+    .hud-btn-yes:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* NO Button: Frosted Dark Glass */
+    .hud-btn-no {
+      background: rgba(30, 41, 59, 0.85) !important;
+      color: #f1f5f9 !important;
+      border: 1px solid rgba(148, 163, 184, 0.35) !important;
+      font-weight: 800 !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+    }
+    .hud-btn-no:hover {
+      background: rgba(51, 65, 85, 0.95) !important;
+      border-color: rgba(203, 213, 225, 0.6) !important;
+      color: #ffffff !important;
+      transform: translateY(-1px);
+    }
+    .hud-btn-no:active {
+      transform: translateY(0) scale(0.98);
+    }
+    .hud-btn-no:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Spinner */
+    .btn-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(9, 13, 22, 0.3);
+      border-top-color: #090d16;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ═════════════════════════════════════════════════════════════
+       FLOATING MINIMIZED BADGE
+       ═════════════════════════════════════════════════════════════ */
+    .rtm-minimized-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(10, 15, 30, 0.98) 100%);
+      border: 1.5px solid var(--team-glow, #fbbf24);
+      box-shadow:
+        0 0 25px color-mix(in srgb, var(--team-glow, #fbbf24) 45%, transparent),
+        0 8px 25px rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      backdrop-filter: blur(16px);
+    }
+    .rtm-minimized-badge:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow:
+        0 0 35px color-mix(in srgb, var(--team-glow, #fbbf24) 65%, transparent),
+        0 12px 30px rgba(0, 0, 0, 0.85);
+    }
+    .badge-icon {
+      font-size: 16px;
+      color: #fbbf24;
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.8));
+    }
+    .badge-content {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+    .badge-title {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #fef08a;
+      text-transform: uppercase;
+    }
+    .badge-player {
+      font-size: 12px;
+      font-weight: 900;
+      color: #ffffff;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .badge-expand-arrow {
+      font-size: 13px;
+      color: rgba(254, 240, 138, 0.8);
+      margin-left: 2px;
+    }
+
+    /* ═════════════════════════════════════════════════════════════
+       SUCCESS CARD
+       ═════════════════════════════════════════════════════════════ */
+    .rtm-success-card {
+      align-items: center;
+      text-align: center;
+      padding: 16px 14px;
+      gap: 8px;
+    }
+    .success-check-ring {
+      width: 44px;
+      height: 44px;
+    }
+    .success-check-svg { width: 100%; height: 100%; }
+    .check-ring-bg { fill: none; stroke: rgba(52, 211, 153, 0.15); stroke-width: 2; }
+    .check-ring-stroke {
+      fill: none; stroke: #34d399; stroke-width: 2.5;
+      stroke-dasharray: 151; stroke-dashoffset: 151; stroke-linecap: round;
+      animation: ring-draw 0.6s 0.15s ease-out forwards;
+    }
+    .check-tick {
+      fill: none; stroke: #34d399; stroke-width: 3;
+      stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 40; stroke-dashoffset: 40;
+      animation: tick-draw 0.4s 0.6s ease-out forwards;
+    }
+    @keyframes ring-draw { to { stroke-dashoffset: 0; } }
+    @keyframes tick-draw { to { stroke-dashoffset: 0; } }
+
+    .success-hero-text {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #34d399;
+      filter: drop-shadow(0 0 10px rgba(52, 211, 153, 0.5));
+    }
+    .success-player-name {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .success-status-badge {
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 9px;
-      font-weight: 700;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
       color: #a7f3d0;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      background: rgba(52, 211, 153, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 3px 10px;
+      border-radius: 12px;
     }
-    .confirmed-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
       background: #34d399;
-      box-shadow: 0 0 6px rgba(52, 211, 153, 0.7);
+      box-shadow: 0 0 8px #34d399;
       animation: dot-pulse 1.5s ease-in-out infinite;
     }
     @keyframes dot-pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.85); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* Animations */
+    .animate-hud-entry {
+      animation: hud-pop-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes hud-pop-in {
+      0% { opacity: 0; transform: translateY(16px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-badge-pop {
+      animation: badge-pop-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes badge-pop-in {
+      0% { opacity: 0; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
     .animate-success-entry {
       animation: success-pop 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
     @keyframes success-pop {
-      0% { transform: scale(0.5) translateY(20px); opacity: 0; }
+      0% { transform: scale(0.8) translateY(15px); opacity: 0; }
       100% { transform: scale(1) translateY(0); opacity: 1; }
     }
 
-    /* ═══════════════════════════════════════════
-       RTM Left Badge (below card, before popover)
-       ═══════════════════════════════════════════ */
-    .rtm-left-badge {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      border-radius: 8px;
-      background: rgba(10, 16, 28, 0.9);
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      backdrop-filter: blur(8px);
-    }
-    .rtm-left-count {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 13px;
-      font-weight: 900;
-      color: #fbbf24;
-    }
-    .rtm-left-label {
-      font-size: 8px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: rgba(255,255,255,0.5);
-      text-transform: uppercase;
-    }
-
-    /* ═══════════════════════════════════════════
-       Floater Wrapper & Popover
-       ═══════════════════════════════════════════ */
-    .rtm-floater-wrapper {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-    }
-
-    /* Down Popover Box - below card */
-    .rtm-down-popover {
-      width: 140px;
-      padding: 10px;
-      border-radius: 14px;
-      background: rgba(10, 16, 28, 0.98);
-      border: 2px solid var(--team-glow, #fbbf24);
-      box-shadow: 0 0 25px color-mix(in srgb, var(--team-glow, #fbbf24) 50%, transparent), 0 10px 30px rgba(0,0,0,0.9);
-      backdrop-filter: blur(16px);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      text-align: center;
-      z-index: 100;
-      animation: slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    @keyframes slide-down {
-      from { transform: translateY(-8px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .popover-title {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 12px; font-weight: 900; letter-spacing: 0.08em;
-      color: #fff; text-transform: uppercase;
-    }
-    .popover-name {
-      font-size: 11px; font-weight: 800; color: var(--team-glow, #fbbf24);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .popover-actions {
-      display: flex;
-      gap: 6px;
-      margin-top: 4px;
-    }
-    .popover-btn {
-      flex: 1;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 12px; font-weight: 900; letter-spacing: 0.06em;
-      text-transform: uppercase; border-radius: 8px;
-      padding: 7px 6px; border: none; cursor: pointer; line-height: 1;
-      transition: all 0.2s ease;
-    }
-    .popover-btn-yes {
-      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%) !important;
-      color: #000000 !important;
-      font-weight: 900 !important;
-      box-shadow: 0 0 16px rgba(251, 191, 36, 0.7) !important;
-    }
-    .popover-btn-yes:hover { transform: translateY(-1px); scale: 1.05; }
-    .popover-btn-yes:disabled { opacity: 0.6; }
-    .popover-btn-no {
-      background: rgba(255, 255, 255, 0.15) !important;
-      color: #ffffff !important;
-      border: 1px solid rgba(255, 255, 255, 0.3) !important;
-      font-weight: 800 !important;
-    }
-    .popover-btn-no:hover { background: rgba(255, 255, 255, 0.3) !important; }
-
-    /* ═══════════════════════════════════════════
-       Clean 3D Mini Card Scene
-       ═══════════════════════════════════════════ */
-    .rtm-card-scene {
-      width: 76px;
-      height: 102px;
-      perspective: 600px;
-      cursor: pointer;
-      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.8));
-      transition: transform 0.25s ease;
-    }
-    .rtm-card-scene:hover {
-      transform: scale(1.05);
-    }
-    .rtm-card-inner {
-      width: 100%; height: 100%; position: relative;
-      transform-style: preserve-3d;
-      transition: transform 0.4s ease;
-    }
-    .rtm-card-inner.active {
-      transform: scale(1.04);
-    }
-    .rtm-face {
-      position: absolute; inset: 0; border-radius: 14px;
-      overflow: hidden; display: flex; flex-direction: column;
-    }
-    .rtm-back {
-      background: linear-gradient(160deg, #0a1320 0%, #101c2e 55%, #080e18 100%);
-      border: 2px solid var(--team-glow, #fbbf24);
-      box-shadow: 0 0 20px color-mix(in srgb, var(--team-glow, #fbbf24) 50%, transparent);
-      justify-content: space-between; align-items: center;
-    }
-    .rtm-bar {
-      width: 100%; height: 4px;
-      background: linear-gradient(90deg, transparent, #c9902a, #ffe566, #c9902a, transparent);
-    }
-    .rtm-back-body {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    }
-    .rtm-back-hero {
-      font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 900;
-      letter-spacing: 0.1em;
-      background: linear-gradient(180deg, #ffffff 0%, #fff3b0 30%, #ffd700 65%, #b8860b 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-      filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.6)); line-height: 1;
-    }
-    .rtm-back-sub {
-      font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--team-glow, #fbbf24); text-align: center; line-height: 1.1;
+    /* ═════════════════════════════════════════════════════════════
+       MOBILE RESPONSIVENESS
+       ═════════════════════════════════════════════════════════════ */
+    @media (max-width: 640px) {
+      .rtm-hud-card {
+        width: 220px;
+        padding: 10px 12px 10px;
+        gap: 8px;
+        border-radius: 16px;
+      }
+      .hud-close-btn {
+        top: -9px;
+        left: -9px;
+        width: 22px;
+        height: 22px;
+        font-size: 10px;
+      }
+      .hud-emblem-section {
+        gap: 8px;
+      }
+      .emblem-shield {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+      }
+      .emblem-text {
+        font-size: 13px;
+      }
+      .hud-prompt-title {
+        font-size: 10.5px;
+      }
+      .hud-player-spotlight {
+        padding: 6px 8px;
+        border-radius: 10px;
+      }
+      .player-name-text {
+        font-size: 14px;
+      }
+      .hud-btn {
+        height: 32px;
+        font-size: 11px;
+      }
+      .rtm-minimized-badge {
+        padding: 6px 12px;
+      }
+      .badge-player {
+        font-size: 11px;
+        max-width: 95px;
+      }
     }
   `],
 })
@@ -387,10 +627,20 @@ export class RtmFloaterComponent {
   teamHex = input<string>('#fbbf24');
   teamGlow = input<string>('#fbbf24');
   rtmLeft = input<number | null>(null);
+  forceOpen = input<boolean>(false);
   exercise = output<void>();
   decline = output<void>();
 
-  protected readonly showPopover = signal(false);
+  protected readonly isMinimized = signal(false);
+
+  constructor() {
+    effect(() => {
+      // Whenever target player changes, default to expanded card
+      if (this.playerName()) {
+        this.isMinimized.set(false);
+      }
+    });
+  }
 
   protected readonly effectiveTeamGlow = computed(() => {
     const g = this.teamGlow() || this.teamHex();
@@ -400,27 +650,16 @@ export class RtmFloaterComponent {
     return '#fbbf24';
   });
 
-  @HostListener('document:click')
-  onDocumentClick(): void {
-    this.showPopover.set(false);
-  }
-
-  protected onCardClick(event: MouseEvent): void {
+  protected toggleMinimize(event: Event): void {
     event.stopPropagation();
-    if (!this.isClaimed()) {
-      this.showPopover.set(!this.showPopover());
-    }
+    this.isMinimized.update(val => !val);
   }
 
   protected confirm(): void {
-    this.showPopover.set(false);
     this.exercise.emit();
   }
 
   protected declineRtm(): void {
-    this.showPopover.set(false);
     this.decline.emit();
   }
 }
-
-

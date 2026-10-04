@@ -461,7 +461,9 @@ export class AuctionService {
 
     // SAFETY GUARD: If an RTM flow is active or matched for this player, DO NOT execute a standard SOLD action!
     if (rtm && rtm.playerId === playerId) {
-      if (action === 'SOLD' && rtm.phase !== 'RESOLVED_DECLINED') {
+      const claimantIsWinner = (rtm.claimantUid && rtm.claimantUid === biddingState?.currentBidderId) ||
+                               (rtm.claimantTeamId && rtm.claimantTeamId === biddingState?.currentBidderTeamId);
+      if (action === 'SOLD' && rtm.phase !== 'RESOLVED_DECLINED' && !claimantIsWinner) {
         return; // finalizeRtmSale owns the resolution for this player
       }
     }

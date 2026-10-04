@@ -170,6 +170,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
   protected readonly soldOverlay = signal<{
     show: boolean;
     playerName: string;
+    photoUrl?: string;
     status: 'SOLD' | 'UNSOLD' | 'FETCHING';
     price?: number;
     teamName?: string;
@@ -520,8 +521,13 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     return 5 - (myP.rtmCardsUsed ?? 0);
   });
 
+  /** Testing flag: set false for production production behavior so RTM floater only shows when eligible in live auction. */
+  protected readonly TEST_FORCE_SHOW_RTM = signal(false);
+
   /** Show the floating "Exercise RTM?" button on bottom-right of viewport for eligible franchise. */
   protected readonly canShowRtmFloater = computed(() => {
+    if (this.TEST_FORCE_SHOW_RTM()) return true;
+
     const cp = this.currentPlayer();
     if (!cp || cp.status !== 'IN_PROGRESS') return false;
     const rtm = this.rtmState();
@@ -832,6 +838,7 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
           const overlayData = {
             show: true,
             playerName: p.name,
+            photoUrl: p.photoUrl,
             status: p.status as 'SOLD' | 'UNSOLD',
             price: p.status === 'SOLD' ? p.soldPrice : undefined,
             teamName: p.status === 'SOLD' ? (p.soldToTeamName || p.soldToName || 'Unknown Team') : undefined,
@@ -939,6 +946,38 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
           this.redirectTimeout = null;
         }
       }
+    });
+
+    // Real-time toast notifications when participants join or leave during auction
+    let prevParticipantsMap: Map<string, AuctionParticipant> | null = null;
+    effect(() => {
+      const currList = this.participants() || [];
+      const currMap = new Map<string, AuctionParticipant>();
+      for (const p of currList) {
+        currMap.set(p.uid, p);
+      }
+
+      if (prevParticipantsMap !== null) {
+        const currentUserUid = this.user()?.uid;
+
+        // Check for joined participants
+        for (const [uid, p] of currMap.entries()) {
+          if (!prevParticipantsMap.has(uid) && uid !== currentUserUid) {
+            const label = p.teamName && !p.displayName.includes(p.teamName) ? `${p.displayName} (${p.teamName})` : p.displayName;
+            this.toast.info(`${label} joined the auction space`);
+          }
+        }
+
+        // Check for left participants
+        for (const [uid, p] of prevParticipantsMap.entries()) {
+          if (!currMap.has(uid) && uid !== currentUserUid) {
+            const label = p.teamName && !p.displayName.includes(p.teamName) ? `${p.displayName} (${p.teamName})` : p.displayName;
+            this.toast.info(`${label} left the auction space`);
+          }
+        }
+      }
+
+      prevParticipantsMap = currMap;
     });
 
     // Real-time listener for space deletion
@@ -1574,10 +1613,14 @@ export class SpaceDetail implements OnDestroy, CanDeactivateComponent {
     // RTM HANDOFF GUARD: If an RTM state exists for this player, hand off to RTM flow & NEVER execute standard sale!
     if (s.rtm && s.rtm.playerId === cp.id) {
       if (s.rtm.phase === 'CLAIMED') {
-        const claimantIsWinner = s.rtm.claimantTeamId === s.currentBidderTeamId;
+        const claimantIsWinner = (s.rtm.claimantTeamId && s.rtm.claimantTeamId === s.currentBidderTeamId) ||
+                                 (s.rtm.claimantUid && s.rtm.claimantUid === s.currentBidderId);
         if (!claimantIsWinner && s.currentBidderId) {
           const started = await this.auctionService.beginRtmCounterPhase(this.spaceId, cp.id);
           if (started) return;
+        } else if (claimantIsWinner) {
+          // RTM claimant is the highest natural bidder: clear RTM state so normal sale proceeds without deducting RTM card
+          await this.auctionService.clearRtmState(this.spaceId);
         }
       } else {
         // RTM negotiation (COUNTER_PENDING / DECISION_PENDING / RESOLVED) is active.
