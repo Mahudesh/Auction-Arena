@@ -98,27 +98,6 @@ Host a full IPL-style franchise auction with friends: create a room, claim a fra
 
 ---
 
-## 🧑‍💻 Run locally
-
-```bash
-git clone https://github.com/Mahudesh/Auction-Arena.git
-cd Auction-Arena
-npm install
-npm start          # http://localhost:4200
-```
-
-Add your Firebase config in `src/environments/`.
-
-**AI worker** (optional):
-```bash
-cd worker
-npx wrangler secret put GEMINI_API_KEY
-npx wrangler secret put FIREBASE_SERVICE_ACCOUNT
-npx wrangler deploy
-```
-
----
-
 ## 🗺️ Roadmap
 - [ ] Push notifications for auction start and outbid alerts (FCM)
 - [ ] Auction replays and bid history timeline
