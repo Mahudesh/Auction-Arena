@@ -72,7 +72,6 @@ Host a full IPL-style franchise auction with friends: create a room, claim a fra
    │ chat · picks          │   │ budgets · analyses    │
    └───────────────────────┘   └───────────▲───────────┘
                                            │ writes report
-   POST /analyze (Firebase ID token)       │
    ──────────────────────────► ┌───────────┴───────────┐
                                │  Cloudflare Worker    │──► Google Gemini
                                │  auth · host check ·  │    (structured JSON)
